@@ -157,6 +157,42 @@
     return result.data;
   }
 
+  const historyButton = $('assignment-history-button');
+  if (historyButton) {
+    const holder = document.createElement('div');
+    holder.innerHTML = `<div class="modal fade" tabindex="-1" aria-label="Assignment history"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Assignment history</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body" data-history></div></div></div></div>`;
+    const element = holder.firstElementChild;
+    document.body.append(element);
+    const modal = new bootstrap.Modal(element);
+    const body = element.querySelector('[data-history]');
+    let requestNumber = 0;
+    historyButton.addEventListener('click', async () => {
+      const id = getAssignmentConversationId();
+      if (!id) { warningModal.show(); return; }
+      const number = ++requestNumber;
+      body.textContent = 'Loading assignment history…';
+      modal.show();
+      try {
+        const events = await api(`/conversations/${encodeURIComponent(id)}/assignment-history`);
+        if (number !== requestNumber || id !== getAssignmentConversationId()) { if (number === requestNumber) body.textContent = 'Conversation changed. Reopen history.'; return; }
+        body.replaceChildren();
+        if (!events.length) body.textContent = 'No recorded assignment events.';
+        for (const event of events) {
+          const item = document.createElement('div');
+          item.className = 'border-bottom py-3';
+          const lines = [
+            `Agent: ${event.fromAgentName || 'Unassigned'} → ${event.toAgentName || 'Unassigned'}`,
+            `Team: ${event.fromTeamName || 'Unassigned'} → ${event.toTeamName || 'Unassigned'}`,
+            `By: ${event.actorName || 'Unavailable user'}`,
+            new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Riyadh' }).format(new Date(event.createdAt)) + ' (Riyadh)',
+          ];
+          lines.forEach((line, index) => { const row = document.createElement('div'); row.className = index === 0 ? 'fw-semibold' : 'small text-muted'; row.textContent = line; item.append(row); });
+          body.append(item);
+        }
+      } catch (error) { if (number === requestNumber) body.textContent = error.message; }
+    });
+  }
+
   function showError(message) {
     const element = $('assignError');
     element.textContent = message;
