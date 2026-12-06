@@ -1,0 +1,321 @@
+
+:root {
+    --sip-primary: #2563eb;
+    --sip-text: #172b4d;
+    --sip-muted: #8290a4;
+    --sip-border: #e7ebf2;
+}
+
+body {
+    min-height: 100vh;
+    background: #f5f7fb !important;
+    color: var(--sip-text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.softphone-brand-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border-radius: 20px;
+    background: #eaf1ff;
+    color: var(--sip-primary);
+    font-size: 30px;
+}
+
+.card {
+    border: 1px solid var(--sip-border) !important;
+}
+
+.form-control,
+.input-group-text {
+    border-color: #e1e8f2;
+    min-height: 44px;
+}
+
+.form-control:focus {
+    border-color: #9bb9ff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+}
+
+.input-group-text {
+    color: #64748b;
+    min-width: 44px;
+    justify-content: center;
+}
+
+.softphone-number {
+    height: 64px;
+    border-radius: 14px;
+    font-size: 29px;
+    letter-spacing: 2px;
+    color: #172b4d;
+}
+
+.softphone-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 320px;
+}
+
+.softphone-key {
+    height: 68px;
+    border: 1px solid #e5eaf2;
+    border-radius: 15px;
+    background: #f8faff;
+    color: #263853;
+    font-size: 23px;
+    font-weight: 650;
+    transition: background .15s, transform .15s;
+}
+
+.softphone-key:hover {
+    background: #eaf1ff;
+    color: #2563eb;
+    border-color: #cddfff;
+}
+
+.softphone-key:active {
+    transform: scale(.96);
+}
+
+.softphone-key:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.softphone-incoming {
+    background: #effaf4;
+    border: 1px solid #c8ead6;
+}
+
+.softphone-incoming-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #d1fae5;
+    color: #059669;
+    font-size: 27px;
+    animation: sip-ring 1.4s ease-in-out infinite;
+}
+
+.sip-live-call-ui { 
+    margin: 16px 0; 
+    padding: 16px; 
+    border: 1px solid #d9e7e2; 
+    border-radius: 16px; 
+    background: #f5fbf8; 
+}
+
+.sip-live-call-ui[hidden] { display: none !important; }
+
+.sip-live-heading { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 12px; 
+    color: #166534; 
+}
+
+#sip-call-timer { 
+    font-variant-numeric: tabular-nums; 
+    font-size: 24px; 
+}
+
+.sip-live-progress { height: 4px; margin: 12px 0; border-radius: 6px; overflow: hidden; background: #dcebe4; }
+.sip-live-progress span { display: block; height: 100%; width: 100%; background: #10b981; }
+.sip-live-call-ui.is-connecting .sip-live-progress span { width: 35%; animation: sip-progress 1.2s ease-in-out infinite alternate; }
+#sip-waveform { display: block; width: 100%; height: 64px; }
+#sip-waveform-label { display: block; color: #64748b; text-align: center; }
+@keyframes sip-progress { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) { .sip-live-call-ui.is-connecting .sip-live-progress span { animation: none; } }
+
+@keyframes sip-ring {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+.softphone-notice {
+    font-size: 13px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+.softphone-notice:empty {
+    display: none;
+}
+
+.softphone-notice.error {
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: #b42318;
+    background: #fff1f0;
+    border: 1px solid #ffd9d5;
+}
+
+.softphone-notice.success {
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+}
+
+#sip-status {
+    font-size: 11px;
+    text-transform: capitalize;
+    letter-spacing: .2px;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.btn-success {
+    background: #059669;
+    border-color: #059669;
+}
+
+.btn-success:hover {
+    background: #047857;
+    border-color: #047857;
+}
+
+.btn-danger {
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+@media (max-width: 576px) {
+    main.container {
+        padding: 12px !important;
+    }
+
+    .card-body {
+        padding: 20px !important;
+    }
+
+    .softphone-keypad {
+        gap: 9px;
+    }
+
+    .softphone-key {
+        height: 59px;
+        font-size: 21px;
+    }
+
+    .softphone-number {
+        height: 58px;
+        font-size: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .softphone-incoming-icon {
+        animation: none;
+    }
+
+    .softphone-key {
+        transition: none;
+    }
+}
+
+.sip-incoming-details {
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.sip-incoming-details[hidden] {
+  display: none !important;
+}
+
+.sip-caller-name {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.sip-caller-number {
+  font-size: 14px;
+  opacity: 0.75;
+  margin-bottom: 12px;
+  direction: ltr;
+}
+
+.sip-ring-group {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bs-tertiary-bg, #f1f5f9);
+}
+ 
+.softphone-audio-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.softphone-audio-actions .btn {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+
+.softphone-audio-actions .btn i {
+  font-size: 18px;
+}
+
+.softphone-audio-actions .btn span {
+  overflow-wrap: anywhere;
+}
+/* Compact dialer controls */
+.softphone-audio-actions{display:flex;justify-content:center;gap:12px}
+.softphone-audio-actions .btn{width:44px;height:44px;min-height:44px;padding:0;flex:0 0 44px}
+.softphone-audio-actions .btn i{font-size:20px}
+.bevatel-compact-phone .softphone-keypad{gap:6px;margin-bottom:12px!important}
+.bevatel-compact-phone .softphone-key{height:44px;min-height:44px;font-size:19px}
+.bevatel-compact-phone .softphone-number{height:48px;font-size:22px}
+.softphone-number::placeholder{font-size:14px;font-weight:400;color:#94a3b8}
+.bevatel-compact-phone .card-body hr{margin:12px 0!important}
+.bevatel-compact-phone .card-body{padding:12px!important}

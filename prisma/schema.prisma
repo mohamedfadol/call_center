@@ -1,0 +1,1393 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  SUPERVISOR
+  AGENT
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum ChannelType {
+  WHATSAPP
+  FACEBOOK
+  INSTAGRAM
+  SMS
+  EMAIL
+  WEBCHAT
+  PHONE
+}
+
+enum ContactStatus {
+  ACTIVE
+  BLOCKED
+  ARCHIVED
+}
+
+enum ConversationStatus {
+  OPEN
+  PENDING
+  RESOLVED
+  CLOSED
+  SNOOZED
+}
+
+enum MessagePurpose {
+  NORMAL
+  FOLLOW_UP
+}
+
+enum ConversationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+  INTERNAL
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  AUDIO
+  VIDEO
+  DOCUMENT
+  LOCATION
+  CONTACT
+  STICKER
+  TEMPLATE
+  INTERACTIVE
+  SYSTEM
+  NOTE
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  RECEIVED
+}
+
+enum ConversationEventType {
+  CREATED
+  ASSIGNED
+  UNASSIGNED
+  RESOLVED
+  REOPENED
+  CLOSED
+  STATUS_CHANGED
+  AUTO_REOPENED
+  SNOOZE_EXPIRED
+  MESSAGE_RECEIVED
+  MESSAGE_SENT
+  NOTE_ADDED
+}
+
+enum ChannelAccountStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum NotificationType {
+  NEW_MESSAGE
+  CONVERSATION_ASSIGNED
+  CONVERSATION_UNASSIGNED
+  CONVERSATION_RESOLVED
+  CONVERSATION_REOPENED
+  MENTION
+  SYSTEM
+}
+
+enum PbxConfigStatus {
+  PENDING
+  PROCESSING
+  SYNCED
+  MANUAL_REQUIRED
+  FAILED
+}
+
+model Organization {
+  deviceTokens DeviceToken[]
+  id           String        @id @default(uuid()) @db.VarChar(36)
+  name         String
+  slug         String        @unique
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  users           User[]
+  contacts        Contact[]
+  identities      ContactIdentity[]
+  channelAccounts ChannelAccount[]
+  conversations   Conversation[]
+  messages        Message[]
+  events          ConversationEvent[]
+
+  teams              Team[]
+  inboxes            Inbox[]
+  labels             Label[]
+  conversationLabels ConversationLabel[]
+  conversationReads  ConversationRead[]
+  campaigns          Campaign[]
+  campaignRecipients CampaignRecipient[]
+  contactLabels      ContactLabel[]
+  pbxCallRecordings  PbxCallRecording[]
+  webChatWidgets     WebChatWidget[]
+  webChatSessions    WebChatSession[]
+  notifications      Notification[]
+  pbxCalls           PbxCall[]
+  sipConnections     SipConnection[]
+  sipAgentExtensions SipAgentExtension[]
+
+  pbxPhoneNumbers   PbxPhoneNumber[]
+  pbxConfigJobs     PbxConfigJob[]
+  pbxOutboundRoutes PbxOutboundRoute[]
+  pbxOutboundJobs   PbxOutboundConfigJob[]
+
+  pbxTrunks PbxTrunk[]
+
+  rbacRoles           Role[]
+  permissionAuditLogs PermissionAuditLog[]
+
+  authSessions AuthSession[]
+
+  @@map("organization")
+}
+
+model User {
+  deviceTokens   DeviceToken[]
+  id             String        @id @default(uuid()) @db.VarChar(36)
+  organizationId String        @db.VarChar(36)
+
+  name         String
+  email        String
+  passwordHash String
+  role         UserRole   @default(AGENT)
+  status       UserStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  assignedConversations Conversation[]      @relation("AssignedAgent")
+  sentMessages          Message[]
+  conversationEvents    ConversationEvent[]
+
+  teamMembers        TeamMember[]
+  conversationReads  ConversationRead[]
+  notifications      Notification[]
+  sipAgentExtensions SipAgentExtension[]
+
+  roleAssignments UserRoleAssignment[]
+
+  authSessions AuthSession[]
+
+  @@unique([organizationId, id], map: "rbac_user_org_id_uq")
+  @@unique([organizationId, email])
+  @@index([organizationId])
+  @@map("user")
+}
+
+model Contact {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+
+  displayName String
+  firstName   String?
+  lastName    String?
+  phone       String?
+  email       String?
+  company     String?
+  bio         String? @db.Text
+
+  attributes Json?
+
+  status ContactStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  identities         ContactIdentity[]
+  conversations      Conversation[]
+  messages           Message[]
+  campaignRecipients CampaignRecipient[]
+  contactLabels      ContactLabel[]
+
+  @@index([organizationId])
+  @@index([organizationId, phone])
+  @@index([organizationId, email])
+  @@map("contact")
+}
+
+model ContactIdentity {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+  contactId      String @db.VarChar(36)
+
+  channel    ChannelType
+  externalId String
+
+  username String?
+  phone    String?
+  email    String?
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, channel, externalId])
+  @@index([contactId])
+  @@map("contactidentity")
+}
+
+model ChannelAccount {
+  id                 String      @id @default(uuid()) @db.VarChar(36)
+  organizationId     String      @db.VarChar(36)
+  channel            ChannelType
+  name               String
+  externalAccountId  String?
+  phoneNumberId      String?
+  pageId             String?
+  instagramAccountId String?
+
+  accessToken String               @db.Text
+  status      ChannelAccountStatus @default(ACTIVE)
+  metadata    Json?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  conversations Conversation[]
+  inboxes       Inbox[]
+  campaigns     Campaign[]
+
+  webChatWidgets WebChatWidget[]
+
+  @@index([organizationId])
+  @@index([channel])
+  @@map("channelaccount")
+}
+
+model Conversation {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+
+  contactId        String  @db.VarChar(36)
+  channelAccountId String? @db.VarChar(36)
+  assignedUserId   String? @db.VarChar(36)
+
+  channel ChannelType
+
+  status   ConversationStatus   @default(OPEN)
+  priority ConversationPriority @default(NORMAL)
+
+  subject String?
+
+  openedAt      DateTime  @default(now())
+  lastMessageAt DateTime?
+  resolvedAt    DateTime?
+  closedAt      DateTime?
+
+  snoozedUntil      DateTime?
+  statusChangedAt   DateTime  @default(now())
+  statusChangedById String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  contact        Contact         @relation(fields: [contactId], references: [id])
+  channelAccount ChannelAccount? @relation(fields: [channelAccountId], references: [id])
+
+  assignedUser User? @relation("AssignedAgent", fields: [assignedUserId], references: [id])
+
+  messages Message[]
+  events   ConversationEvent[]
+
+  inboxId String? @db.VarChar(36)
+
+  inbox Inbox? @relation(fields: [inboxId], references: [id])
+
+  activities    ConversationActivity[]
+  labels        ConversationLabel[]
+  reads         ConversationRead[]
+  notifications Notification[]
+
+  @@index([inboxId])
+  @@index([organizationId])
+  @@index([contactId])
+  @@index([assignedUserId])
+  @@index([organizationId, status])
+  @@index([organizationId, channel])
+  @@index([lastMessageAt])
+  @@map("conversation")
+}
+
+model Message {
+  id             String           @id @default(uuid()) @db.VarChar(36)
+  organizationId String           @db.VarChar(36)
+  conversationId String           @db.VarChar(36)
+  contactId      String           @db.VarChar(36)
+  senderUserId   String?          @db.VarChar(36)
+  direction      MessageDirection
+  type           MessageType
+
+  body String? @db.Text
+
+  mediaUrl String? @db.Text
+  mimeType String?
+
+  externalMessageId String?
+  replyToMessageId  String?
+
+  status MessageStatus @default(QUEUED)
+
+  purpose   MessagePurpose @default(NORMAL)
+  metadata  Json?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  contact      Contact      @relation(fields: [contactId], references: [id])
+
+  senderUser User? @relation(fields: [senderUserId], references: [id])
+
+  @@unique([organizationId, externalMessageId])
+  @@index([conversationId, createdAt])
+  @@index([contactId])
+  @@map("message")
+}
+
+model ConversationEvent {
+  id             String  @id @default(uuid()) @db.VarChar(36)
+  organizationId String  @db.VarChar(36)
+  conversationId String  @db.VarChar(36)
+  actorUserId    String? @db.VarChar(36)
+
+  type       ConversationEventType
+  metadata   Json?
+  fromStatus ConversationStatus?
+  toStatus   ConversationStatus?
+  reason     String?
+
+  createdAt DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  actorUser    User?        @relation(fields: [actorUserId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@index([organizationId, conversationId, createdAt])
+  @@map("conversationevent")
+}
+
+model WebhookReceipt {
+  id              String    @id @default(uuid()) @db.VarChar(36)
+  source          String
+  externalEventId String?
+  payload         Json
+  processedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([source])
+  @@index([externalEventId])
+  @@map("webhookreceipt")
+}
+
+enum TeamMemberRole {
+  MEMBER
+  LEAD
+}
+
+enum InboxStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum AgentPresenceStatus {
+  ONLINE
+  AWAY
+  BUSY
+  OFFLINE
+}
+
+model Team {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  members TeamMember[]
+  inboxes Inbox[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("team")
+}
+
+model TeamMember {
+  id String @id @default(uuid()) @db.VarChar(36)
+
+  teamId String @db.VarChar(36)
+  userId String @db.VarChar(36)
+
+  role TeamMemberRole @default(MEMBER)
+
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@map("teammember")
+}
+
+model Inbox {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+
+  teamId           String? @db.VarChar(36)
+  channelAccountId String? @db.VarChar(36)
+
+  name String
+
+  status InboxStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  team Team? @relation(fields: [teamId], references: [id])
+
+  channelAccount ChannelAccount? @relation(fields: [channelAccountId], references: [id])
+
+  conversations Conversation[]
+
+  @@index([organizationId])
+  @@index([teamId])
+  @@index([channelAccountId])
+  @@map("inbox")
+}
+
+model Label {
+  id             String              @id @default(uuid()) @db.VarChar(36)
+  organizationId String              @db.VarChar(36)
+  name           String
+  color          String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  organization   Organization        @relation(fields: [organizationId], references: [id])
+  conversations  ConversationLabel[]
+  contacts       ContactLabel[]
+  campaigns      Campaign[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("label")
+}
+
+model ConversationLabel {
+  id String @id @default(uuid()) @db.VarChar(36)
+
+  organizationId String       @db.VarChar(36)
+  conversationId String       @db.VarChar(36)
+  labelId        String       @db.VarChar(36)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  label          Label        @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, labelId])
+  @@index([organizationId])
+  @@index([labelId])
+  @@map("conversationlabel")
+}
+
+model ConversationRead {
+  id String @id @default(uuid()) @db.VarChar(36)
+
+  organizationId String @db.VarChar(36)
+  conversationId String @db.VarChar(36)
+  userId         String @db.VarChar(36)
+
+  lastReadMessageId String? @db.VarChar(36)
+
+  readAt DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+  @@map("conversationread")
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  RUNNING
+  COMPLETED
+  PAUSED
+  CANCELLED
+  FAILED
+}
+
+enum CampaignAudienceType {
+  ALL_CONTACTS
+  LABEL
+}
+
+enum CampaignRecipientStatus {
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SKIPPED
+}
+
+model ContactLabel {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  organizationId String   @db.VarChar(36)
+  contactId      String   @db.VarChar(36)
+  labelId        String   @db.VarChar(36)
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  label        Label        @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId, labelId])
+  @@index([organizationId])
+  @@index([labelId])
+  @@map("contactlabel")
+}
+
+model Campaign {
+  id               String  @id @default(uuid()) @db.VarChar(36)
+  organizationId   String  @db.VarChar(36)
+  channelAccountId String  @db.VarChar(36)
+  createdByUserId  String  @db.VarChar(36)
+  audienceLabelId  String? @db.VarChar(36)
+
+  title        String
+  channel      ChannelType          @default(WHATSAPP)
+  audienceType CampaignAudienceType @default(ALL_CONTACTS)
+
+  templateName         String
+  templateLanguageCode String @default("en")
+  templateComponents   Json?
+
+  status      CampaignStatus @default(DRAFT)
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  totalRecipients Int @default(0)
+  queuedCount     Int @default(0)
+  sentCount       Int @default(0)
+  deliveredCount  Int @default(0)
+  readCount       Int @default(0)
+  failedCount     Int @default(0)
+  skippedCount    Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization   Organization        @relation(fields: [organizationId], references: [id])
+  channelAccount ChannelAccount      @relation(fields: [channelAccountId], references: [id])
+  audienceLabel  Label?              @relation(fields: [audienceLabelId], references: [id])
+  recipients     CampaignRecipient[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+  @@index([channelAccountId])
+  @@index([scheduledAt])
+  @@map("campaign")
+}
+
+model CampaignRecipient {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+  campaignId     String @db.VarChar(36)
+  contactId      String @db.VarChar(36)
+
+  recipientExternalId String
+  status              CampaignRecipientStatus @default(QUEUED)
+  externalMessageId   String?
+  errorMessage        String?                 @db.Text
+  attempts            Int                     @default(0)
+  sentAt              DateTime?
+  deliveredAt         DateTime?
+  readAt              DateTime?
+  failedAt            DateTime?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  campaign     Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, contactId])
+  @@unique([organizationId, externalMessageId])
+  @@index([campaignId, status])
+  @@index([organizationId])
+  @@index([contactId])
+  @@map("campaignrecipient")
+}
+
+enum WebChatWidgetStatus {
+  ACTIVE
+  DISABLED
+}
+
+model WebChatWidget {
+  id               String @id @default(uuid()) @db.VarChar(36)
+  organizationId   String @db.VarChar(36)
+  channelAccountId String @db.VarChar(36)
+
+  name      String
+  publicKey String @unique @db.VarChar(100)
+
+  title          String  @default("Chat with us")
+  welcomeMessage String? @db.Text
+
+  primaryColor String @default("#2563eb")
+  position     String @default("RIGHT")
+
+  status WebChatWidgetStatus @default(ACTIVE)
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  channelAccount ChannelAccount @relation(fields: [channelAccountId], references: [id], onDelete: Cascade)
+
+  allowedDomains WebChatAllowedDomain[]
+  sessions       WebChatSession[]
+
+  @@index([organizationId])
+  @@index([channelAccountId])
+  @@map("webchatwidget")
+}
+
+model WebChatAllowedDomain {
+  id       String @id @default(uuid()) @db.VarChar(36)
+  widgetId String @db.VarChar(36)
+
+  domain String @db.VarChar(190)
+
+  createdAt DateTime @default(now())
+
+  widget WebChatWidget @relation(fields: [widgetId], references: [id], onDelete: Cascade)
+
+  @@unique([widgetId, domain])
+  @@index([widgetId])
+  @@map("webchatalloweddomain")
+}
+
+model WebChatSession {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+  widgetId       String @db.VarChar(36)
+
+  visitorId String @db.VarChar(64)
+
+  contactId      String? @db.VarChar(36)
+  conversationId String? @db.VarChar(36)
+
+  userAgent String? @db.Text
+  ipHash    String? @db.VarChar(128)
+
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  widget       WebChatWidget @relation(fields: [widgetId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([widgetId])
+  @@index([visitorId])
+  @@index([conversationId])
+  @@map("webchatsession")
+}
+
+model Notification {
+  id             String  @id @default(uuid()) @db.VarChar(36)
+  organizationId String  @db.VarChar(36)
+  userId         String  @db.VarChar(36)
+  conversationId String? @db.VarChar(36)
+
+  type  NotificationType
+  title String           @db.VarChar(191)
+  body  String           @db.Text
+
+  isRead    Boolean   @default(false)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, userId, isRead, createdAt])
+  @@index([conversationId])
+  @@map("Notification")
+}
+
+model ConversationActivity {
+  id             String   @id @default(cuid()) @db.VarChar(191)
+  conversationId String   @db.VarChar(36)
+  type           String   @db.VarChar(50)
+  actorId        String?  @db.VarChar(191)
+  actorName      String?  @db.VarChar(191)
+  reason         String?  @db.Text
+  metadata       Json?
+  createdAt      DateTime @default(now()) @db.DateTime(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("conversationactivity")
+}
+
+model SupportTeam {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+
+  name        String  @db.VarChar(100)
+  description String? @db.Text
+  isActive    Boolean @default(true)
+
+  members SupportTeamMember[]
+
+  @@index([organizationId])
+  @@index([organizationId, id])
+  @@map("supportteam")
+}
+
+model SupportTeamMember {
+  id        String      @id @default(uuid())
+  teamId    String
+  userId    String
+  createdAt DateTime    @default(now())
+  team      SupportTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@map("supportteammember")
+}
+
+model ConversationAssignment {
+  id             String  @id @default(uuid()) @db.VarChar(36)
+  organizationId String  @db.VarChar(36)
+  conversationId String  @db.VarChar(36)
+  teamId         String? @db.VarChar(36)
+  agentId        String? @db.VarChar(36)
+
+  @@index([organizationId, conversationId])
+  @@index([organizationId, teamId])
+  @@index([organizationId, agentId])
+  @@map("conversationassignment")
+}
+
+model ConversationAssignmentEvent {
+  id             String   @id @default(uuid())
+  organizationId String
+  conversationId String
+  actorId        String
+  fromTeamId     String?
+  fromAgentId    String?
+  toTeamId       String?
+  toAgentId      String?
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, conversationId, createdAt], map: "AssignmentEvent_org_conv_created_idx")
+  @@map("conversationassignmentevent")
+}
+
+enum ChannelCategory {
+  BUSINESS_MESSAGING
+  CALLS
+  SMS
+  EMAIL
+  LIVE_CHAT
+}
+
+model ChannelProvider {
+  id          String          @id @default(uuid())
+  key         String          @unique
+  name        String
+  description String?         @db.Text
+  category    ChannelCategory
+
+  logoUrl String?
+  color   String? @db.VarChar(20)
+
+  isEnabled Boolean @default(true)
+  isPopular Boolean @default(false)
+  isNew     Boolean @default(false)
+
+  isSupported Boolean @default(false)
+
+  sortOrder    Int   @default(0)
+  configSchema Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category, isEnabled, sortOrder])
+  @@map("channelprovider")
+}
+
+enum PbxCallStatus {
+  REQUESTED
+  INITIATED
+  RINGING
+  ANSWERED
+  ENDED
+  FAILED
+  NO_ANSWER
+  CANCELLED
+}
+
+enum PbxCallDirection {
+  INTERNAL
+  INBOUND
+  OUTBOUND
+  UNKNOWN
+}
+
+enum PbxCallOrigin {
+  API
+  PBX
+}
+
+model PbxCall {
+  id       String @id @default(uuid()) @db.VarChar(36)
+  provider String @default("GRANDSTREAM") @db.VarChar(30)
+
+  caller String @db.VarChar(30)
+  callee String @db.VarChar(50)
+
+  origin    PbxCallOrigin    @default(API)
+  direction PbxCallDirection @default(UNKNOWN)
+  status    PbxCallStatus    @default(REQUESTED)
+
+  initiatedById  String? @db.VarChar(191)
+  providerCallId String? @db.VarChar(191)
+
+  failureReason String? @db.Text
+  hangupCause   String? @db.VarChar(100)
+
+  requestedAt DateTime  @default(now())
+  initiatedAt DateTime?
+  ringingAt   DateTime?
+  answeredAt  DateTime?
+  endedAt     DateTime?
+
+  durationSeconds Int?
+  talkSeconds     Int?
+
+  recordingUrl String? @db.VarChar(2048)
+
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  recordings     PbxCallRecording[]
+  organizationId String             @db.VarChar(36)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  pbxServerId String? @db.VarChar(36)
+  pbxServer PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "pbx_calls_context_fk")
+
+  @@index([pbxServerId], map: "pbx_calls_context_idx")
+  @@unique([provider, providerCallId], map: "pbx_calls_provider_call_unique")
+  @@unique([pbxServerId, provider, providerCallId], map: "pbx_calls_scoped_identity_uq")
+  @@index([caller, createdAt])
+  @@index([callee, createdAt])
+  @@index([status, createdAt])
+  @@index([origin, createdAt])
+  @@index([direction, createdAt])
+  @@index([initiatedById, createdAt])
+  @@map("pbx_calls")
+}
+
+enum PbxRecordingStatus {
+  PENDING
+  AVAILABLE
+  MISSING
+  FAILED
+}
+
+model PbxCallRecording {
+  id String @id @default(uuid()) @db.VarChar(36)
+
+  organizationId String @db.VarChar(36)
+  pbxCallId      String @db.VarChar(36)
+
+  provider            String  @default("GRANDSTREAM") @db.VarChar(30)
+  providerRecordingId String? @db.VarChar(191)
+  cdrId               String? @db.VarChar(191)
+
+  fileName   String? @db.VarChar(255)
+  storageKey String? @db.VarChar(1024)
+  mimeType   String? @db.VarChar(100)
+
+  durationSeconds Int?
+  fileSizeBytes   BigInt?
+
+  status PbxRecordingStatus @default(PENDING)
+
+  recordedAt   DateTime?
+  lastSyncedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  call PbxCall @relation(fields: [pbxCallId], references: [id], onDelete: Restrict)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, providerRecordingId])
+  @@index([organizationId, recordedAt])
+  @@index([organizationId, status])
+  @@index([pbxCallId])
+  @@index([cdrId])
+  @@map("pbx_call_recordings")
+}
+
+enum AgentAvailability {
+  AVAILABLE
+  BUSY
+  AWAY
+}
+
+model AgentPresence {
+  id             String            @id @default(uuid()) @db.VarChar(36)
+  organizationId String            @db.VarChar(191)
+  userId         String            @db.VarChar(191)
+  availability   AgentAvailability @default(AVAILABLE)
+  updatedById    String?           @db.VarChar(191)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([organizationId, userId])
+  @@index([organizationId, availability])
+  @@map("agent_presence")
+}
+
+model AgentPresenceEvent {
+  id             String             @id @default(uuid()) @db.VarChar(36)
+  organizationId String             @db.VarChar(191)
+  userId         String             @db.VarChar(191)
+  actorId        String?            @db.VarChar(191)
+  fromStatus     AgentAvailability?
+  toStatus       AgentAvailability
+  reason         String?            @db.VarChar(500)
+  createdAt      DateTime           @default(now())
+
+  @@index([organizationId, userId, createdAt])
+  @@map("agent_presence_events")
+}
+
+model SipConnection {
+  id                   String   @id @default(uuid()) @db.VarChar(36)
+  organizationId       String   @db.VarChar(36)
+  name                 String   @db.VarChar(120)
+  provider             String   @db.VarChar(30)
+  sipDomain            String   @db.VarChar(255)
+  websocketUrl         String   @db.VarChar(500)
+  extension            String?  @db.VarChar(50)
+  authUsername         String?  @db.VarChar(100)
+  sipPasswordEncrypted String?  @db.Text
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agentExtensions SipAgentExtension[]
+
+  pbxServerId String? @db.VarChar(36)
+  pbxServer PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "sipconnection_context_fk")
+
+  @@index([pbxServerId], map: "sipconnection_context_idx")
+  @@index([organizationId], map: "sipconnection_org_idx")
+  @@map("sipconnection")
+}
+
+model SipAgentExtension {
+  id              String @id @default(uuid()) @db.VarChar(36)
+  organizationId  String @db.VarChar(36)
+  userId          String @db.VarChar(36)
+  sipConnectionId String @db.VarChar(36)
+
+  extension    String @db.VarChar(50)
+  authUsername String @db.VarChar(100)
+
+  passwordEncrypted String  @db.Text
+  enabled           Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sipConnection SipConnection @relation(fields: [sipConnectionId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@unique([sipConnectionId, extension])
+  @@index([organizationId])
+  @@index([userId])
+  @@index([sipConnectionId])
+  @@map("sipagentextension")
+}
+
+model PbxRingGroup {
+  id             String   @id @default(cuid()) @db.VarChar(36)
+  organizationId String   @db.VarChar(36)
+  name           String   @db.VarChar(120)
+  extension      String   @db.VarChar(20)
+  strategy       String   @default("ring_all") @db.VarChar(30)
+  ringTimeout    Int      @default(30)
+  enabled        Boolean  @default(true)
+  pbxConfigured  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  members      PbxRingGroupMember[]
+  phoneNumbers PbxPhoneNumber[]
+
+  pbxServerId String? @db.VarChar(36)
+  pbxServer PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "pbxringgroup_context_fk")
+
+  @@index([pbxServerId], map: "pbxringgroup_context_idx")
+  @@unique([organizationId, extension])
+  @@index([organizationId, enabled])
+  @@map("pbxringgroup")
+}
+
+model PbxRingGroupMember {
+  id          String   @id @default(cuid()) @db.VarChar(36)
+  ringGroupId String   @db.VarChar(36)
+  userId      String   @db.VarChar(36)
+  extension   String   @db.VarChar(20)
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  group PbxRingGroup @relation(fields: [ringGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([ringGroupId, userId])
+  @@index([ringGroupId, enabled])
+  @@map("pbxringgroupmember")
+}
+
+model PbxPhoneNumber {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+
+  phoneNumber String  @unique @db.VarChar(20)
+  ringGroupId String  @db.VarChar(36)
+  trunkKey    String? @db.VarChar(100)
+
+  enabled Boolean @default(true)
+  version Int     @default(1)
+
+  syncStatus   PbxConfigStatus @default(PENDING)
+  lastSyncedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  ringGroup PbxRingGroup @relation(fields: [ringGroupId], references: [id], onDelete: Restrict)
+
+  jobs PbxConfigJob[]
+
+  pbxTrunkId String? @db.VarChar(36)
+  pbxTrunk PbxTrunk? @relation(fields: [pbxTrunkId], references: [id], onDelete: Restrict, map: "pbxphonenumber_context_fk")
+
+  @@index([pbxTrunkId], map: "pbxphonenumber_context_idx")
+  @@index([organizationId, ringGroupId])
+  @@map("pbxphonenumber")
+}
+
+model PbxConfigJob {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+  phoneNumberId  String @db.VarChar(36)
+  version        Int
+
+  status       PbxConfigStatus @default(PENDING)
+  attempts     Int             @default(0)
+  errorMessage String?         @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  phoneNumber PbxPhoneNumber @relation(fields: [phoneNumberId], references: [id], onDelete: Restrict)
+
+  @@unique([phoneNumberId, version])
+  @@index([status, createdAt])
+  @@map("pbxconfigjob")
+}
+
+model PbxOutboundRoute {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+
+  name        String @db.VarChar(120)
+  dialPattern String @db.VarChar(100)
+  trunkKey    String @db.VarChar(100)
+
+  stripDigits   Int     @default(0)
+  prependDigits String  @default("") @db.VarChar(30)
+  callerId      String? @db.VarChar(30)
+
+  enabled  Boolean @default(true)
+  priority Int     @default(100)
+
+  version      Int             @default(1)
+  syncStatus   PbxConfigStatus @default(PENDING)
+  lastSyncedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  jobs PbxOutboundConfigJob[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, enabled, priority])
+  @@map("pbxoutboundroute")
+}
+
+model PbxOutboundConfigJob {
+  id             String @id @default(uuid()) @db.VarChar(36)
+  organizationId String @db.VarChar(36)
+  routeId        String @db.VarChar(36)
+  version        Int
+
+  status       PbxConfigStatus @default(PENDING)
+  attempts     Int             @default(0)
+  errorMessage String?         @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  route PbxOutboundRoute @relation(fields: [routeId], references: [id], onDelete: Restrict)
+
+  @@unique([routeId, version])
+  @@index([status, createdAt])
+  @@map("pbxoutboundconfigjob")
+}
+
+model Role {
+  id             String               @id @default(uuid()) @db.VarChar(36)
+  organizationId String               @db.VarChar(36)
+  name           String               @db.VarChar(100)
+  description    String?              @db.VarChar(255)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  permissions    RolePermission[]
+  assignments    UserRoleAssignment[]
+
+  @@unique([organizationId, name], map: "rbac_role_org_name_uq")
+  @@unique([organizationId, id], map: "rbac_role_org_id_uq")
+  @@map("role")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.VarChar(36)
+  key         String           @unique @db.VarChar(120)
+  description String           @db.VarChar(255)
+  roles       RolePermission[]
+
+  @@map("permission")
+}
+
+model RolePermission {
+  roleId       String     @db.VarChar(36)
+  permissionId String     @db.VarChar(36)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("rolepermission")
+}
+
+model UserRoleAssignment {
+  organizationId String   @db.VarChar(36)
+  userId         String   @db.VarChar(36)
+  roleId         String   @db.VarChar(36)
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict, map: "rbac_assignment_user_fk")
+  role           Role     @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict, map: "rbac_assignment_role_fk")
+
+  @@id([organizationId, userId, roleId])
+  @@index([organizationId, roleId])
+  @@map("userroleassignment")
+}
+
+model PermissionAuditLog {
+  id             String       @id @default(uuid()) @db.VarChar(36)
+  organizationId String       @db.VarChar(36)
+  actorUserId    String       @db.VarChar(36)
+  action         String       @db.VarChar(100)
+  targetId       String?      @db.VarChar(36)
+  details        Json?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@map("permissionauditlog")
+}
+
+enum PbxTrunkType {
+  SIP
+  ANALOG
+}
+
+model PbxTrunk {
+  trunkType PbxTrunkType @default(SIP)
+  id              String       @id @default(uuid()) @db.VarChar(36)
+  organizationId  String       @db.VarChar(36)
+  pbxServerKey    String       @db.VarChar(100)
+  externalTrunkId String       @db.VarChar(50)
+  name            String       @db.VarChar(100)
+  enabled         Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  server          PbxServer?   @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "pbxtrunk_server_fk")
+  pbxServerId     String?      @db.VarChar(36)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  phoneNumbers PbxPhoneNumber[]
+
+  @@unique([pbxServerKey, trunkType, externalTrunkId], map: "pbxtrunk_server_external_uq")
+  @@unique([pbxServerKey, name], map: "pbxtrunk_server_name_uq")
+  @@index([pbxServerId], map: "pbxtrunk_server_idx")
+  @@index([organizationId], map: "pbxtrunk_org_idx")
+  @@map("pbxtrunk")
+}
+
+model PbxServer {
+  id                String     @id @default(uuid()) @db.VarChar(36)
+  code              String     @unique(map: "pbxserver_code_uq") @db.VarChar(100)
+  name              String     @db.VarChar(100)
+  host              String     @db.VarChar(45)
+  port              Int
+  username          String     @db.VarChar(100)
+  passwordEncrypted String     @db.Text
+  enabled           Boolean    @default(false)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  trunks            PbxTrunk[]
+
+  calls PbxCall[]
+  sipConnections SipConnection[]
+  ringGroups PbxRingGroup[]
+
+  @@unique([host, port], map: "pbxserver_endpoint_uq")
+  @@map("pbxserver")
+}
+
+model DeviceToken {
+  id             String       @id @default(uuid()) @db.VarChar(36)
+  organizationId String       @db.VarChar(36)
+  userId         String       @db.VarChar(36)
+  tokenHash      String       @unique @db.Char(64)
+  token          String       @db.Text
+  expiresAt      DateTime
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId, expiresAt])
+  @@map("devicetoken")
+}
+
+enum AuthSessionPlatform {
+  IOS
+  ANDROID
+  WEB
+}
+
+model AuthSession {
+  id                       String              @id @default(uuid()) @db.VarChar(36)
+  organizationId           String              @db.VarChar(36)
+  userId                   String              @db.VarChar(36)
+  refreshTokenHash         String              @unique @db.VarChar(64)
+  previousRefreshTokenHash String?             @unique @db.VarChar(64)
+  rotatedAt                DateTime?           @db.DateTime(3)
+  platform                 AuthSessionPlatform
+  deviceId                 String              @db.VarChar(128)
+  deviceName               String?             @db.VarChar(191)
+  appVersion               String?             @db.VarChar(32)
+  ipAddress                String?             @db.VarChar(64)
+  userAgent                String?             @db.VarChar(512)
+  lastUsedAt               DateTime            @default(now()) @db.DateTime(3)
+  expiresAt                DateTime            @db.DateTime(3)
+  revokedAt                DateTime?           @db.DateTime(3)
+  revokedReason            String?             @db.VarChar(40)
+  createdAt                DateTime            @default(now()) @db.DateTime(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([userId, deviceId])
+  @@index([organizationId])
+  @@index([expiresAt])
+  @@map("auth_session")
+}

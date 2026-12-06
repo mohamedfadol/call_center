@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Users | Tiara</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="/admin/assets/shared.css">
+        <link rel="stylesheet" href="/admin/assets/css/bevatel-sidebar.css?v=6">
+        <link rel="stylesheet" href="/admin/assets/css/toast.css?v=3">
+        <link rel="stylesheet" href="/admin/assets/css/global-softphone.css?v=5">
+        <link rel="stylesheet" href="/admin/assets/css/users.css?v=4"> 
+
+    </head>
+<body class="bg-light">
+    <bevatel-sidebar active="users">
+
+    </bevatel-sidebar>
+    <main class="users-shell container-fluid px-3 px-lg-5 py-4">
+
+        <bevatel-header
+        title="User Management"
+        subtitle="Manage access, roles and team members."
+        eyebrow="Workspace / Settings"
+        icon="👥"
+        show-menu="true">
+
+        <div slot="actions">
+            <button id="newUser"
+            class="btn btn-primary rounded-3 px-4">
+            ＋ Add user
+            </button>
+        </div>
+        </bevatel-header>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span>Total users</span>
+                    <strong id="totalUsers">0</strong>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span>Active users</span>
+                    <strong id="activeUsers">0</strong>
+                </div> 
+            </div>  
+            <div class="col-md-4">
+                <div class="stat-card"> 
+                    <span>Inactive users</span>
+                    <strong id="inactiveUsers">0</strong>
+                </div>
+            </div>
+        </div>
+        <section class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold m-0">Team members</h2>
+                    <button id="reloadUsers" class="btn btn-outline-secondary btn-sm">↻ Refresh</button>
+                </div><div class="row g-2 mb-3"><div class="col-md-5">
+                    <input id="userSearch" class="form-control" placeholder="Search by name or email..."></div>
+                    <div class="col-md-3"><select id="roleFilter" class="form-select">
+                        <option value="">All roles</option>
+                        <option>SUPER_ADMIN</option>
+                        <option>ADMIN</option>
+                        <option>SUPERVISOR</option>
+                        <option>AGENT</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select id="statusFilter" class="form-select">
+                        <option value="">All statuses</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="SUSPENDED">Inactive</option>
+                    </select>
+                </div>
+                </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    <th class="text-end">Actions</th>
+                                </tr></thead>
+                                <tbody id="usersRows">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5 text-secondary">Loading users...</td>
+                                    </tr></tbody>
+                                </table>
+                            </div>
+            <p id="usersCount" class="text-secondary small mb-0"></p>
+        </div>
+        </section>
+    </main>
+    <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0">
+            <form id="userForm">
+                <div class="modal-header border-0"><h5 id="userModalTitle" class="modal-title fw-bold">Add user</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div><div class="modal-body"><div class="mb-3"><label class="form-label">Full name</label>
+                    <input id="userName" class="form-control" minlength="2" maxlength="120" required></div>
+                    <div class="mb-3"><label class="form-label">Email address</label>
+                        <input id="userEmail" type="email" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Role</label>
+                            <select id="userRole" class="form-select" required>
+                                <option value="AGENT">Agent</option>
+                                <option value="SUPERVISOR">Supervisor</option>
+                                <option value="ADMIN">Admin</option>
+                                <option value="SUPER_ADMIN">Super Admin</option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="passwordGroup">
+                            <label class="form-label">Initial password</label>
+                            <input id="userPassword" type="password" class="form-control" autocomplete="new-password" minlength="12">
+                            <div class="form-text">Minimum 12 characters. Share credentials securely.</div>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input id="userActive" class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label" for="userActive">Active account</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button id="saveUser" class="btn btn-primary" type="submit">Save user</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content border-0 rounded-4">
+            <div class="modal-body p-4 text-center"><div class="display-5 mb-2">⚠️</div>
+            <h5 class="fw-bold">Delete user?</h5><p id="deleteDescription" class="text-secondary small"></p>
+            <div class="d-flex gap-2">
+                <button class="btn btn-light flex-fill" data-bs-dismiss="modal">Cancel</button>
+                <button id="confirmDelete" class="btn btn-danger flex-fill">Delete</button>
+            </div>
+        </div>
+    </div>
+    </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script><script src="/admin/assets/js/bevatel-sidebar.js?v=9">
+    </script><script src="/admin/assets/js/toast.js?v=6"></script> 
+    <script src="/admin/assets/js/api.js?v=6"></script>
+    <script src="/admin/assets/js/global-softphone.js?v=9-persistent"></script>
+    <script src="/admin/components/bevatel-header.js?v=8"></script>
+    <script src="/socket.io/socket.io.js"></script>
+<script defer src="/admin/assets/js/notifications.js?v=8"></script>
+    <script src="/admin/assets/js/users.js?v=8"></script>
+    </body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Tiara</title>
+  <link rel="stylesheet" href="/admin/assets/css/dashboard.css?v=6">
+  <link rel="stylesheet" href="/admin/assets/css/bevatel-sidebar.css?v=9">
+  <link rel="stylesheet" href="/admin/assets/css/toast.css?v=1">
+  <link rel="stylesheet" href="/admin/assets/css/global-softphone.css?v=4">
+  <link rel="stylesheet" href="/admin/assets/css/notifications-page.css?v=5">
+  <link rel="stylesheet" href="/admin/assets/css/bevatel-layout.css?v=1">
+</head>
+<body>
+<div class="app-shell"> 
+  <bevatel-sidebar active="dashboard"></bevatel-sidebar>
+  <div class="page">
+  <bevatel-header
+    title="Dashboard"
+    subtitle="Monitor conversations and your team's availability."
+    eyebrow="Workspace Overview"
+    icon="▦"
+    show-menu="true">
+
+    <div slot="actions">
+      <span class="realtime-pill">
+        <span class="realtime-dot"></span>
+        Live overview
+      </span>
+
+      <button id="refreshDashboard"
+        class="refresh-button"
+        type="button">
+        ↻ Refresh
+      </button>
+    </div>
+  </bevatel-header>
+
+
+    <main class="dashboard-content">
+      <section class="dashboard-main" aria-label="Conversation dashboard">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">OVERVIEW</p>
+            <h2 class="section-title">Conversation status</h2>
+            <p class="section-description">Your inbox activity at a glance</p>
+          </div>
+          <span class="section-tag">All channels</span>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card stat-card-open">
+            <div class="stat-content">
+              <span class="stat-label">Open conversations</span>
+              <strong id="openCount" class="stat-number">0</strong>
+              <span class="stat-hint">
+                <span class="stat-hint-dot"></span> Active conversations
+              </span>
+            </div>
+            <div class="stat-icon stat-icon-open">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16v13H7l-3 3V4Zm2 2v9.2L6.2 15H18V6H6Z"/></svg>
+            </div>
+          </article>
+          <article class="stat-card stat-card-resolved">
+            <div class="stat-content">
+              <span class="stat-label">Resolved</span>
+              <strong id="resolvedCount" class="stat-number">0</strong>
+              <span class="stat-hint"><span class="stat-hint-dot">
+
+              </span> Completed conversations</span>
+            </div>
+            <div class="stat-icon stat-icon-resolved">
+              <svg viewBox="0 0 24 24">
+                <path d="m9.5 16.2-4-4L7 10.8l2.5 2.5L17 5.8l1.5 1.4-9 9ZM12 22a10 10 0 1 1 8.7-5l-1.8-1A8 8 0 1 0 12 20a8 8 0 0 0 7.7-5.8l1.9.5A10 10 0 0 1 12 22Z"/></svg>
+              </div>
+          </article>
+          <article class="stat-card stat-card-snoozed">
+            <div class="stat-content">
+              <span class="stat-label">Snoozed</span>
+              <strong id="snoozedCount" class="stat-number">0</strong>
+              <span class="stat-hint">
+                <span class="stat-hint-dot">
+
+              </span>
+               Waiting to resume
+              </span>
+            </div>
+            <div class="stat-icon stat-icon-snoozed">
+              <svg viewBox="0 0 24 24">
+                <path d="M7 3h10v2H7V3Zm1 4h8v2h-3l3 4v4h-3v4h-2v-4H8v-4l3-4H8V7Zm2 7v1h4v-1l-2-2.7L10 14Z"/></svg>
+              </div>
+          </article>
+        </div>
+
+        <div class="section-heading table-heading">
+          <div>
+            <p class="eyebrow">TEAM ACTIVITY</p>
+            <h2 class="section-title">Agent performance</h2>
+            <p class="section-description">Conversation workload by agent</p>
+          </div>
+          <span class="section-tag">Agent overview</span>
+        </div>
+        <section class="agents-table-card" aria-label="Agent performance table">
+          <div class="table-wrapper"><table>
+            <thead>
+              <tr>
+              <th>Agent</th>
+              <th class="number-column">Open</th>
+              <th class="number-column">Resolved</th>
+              <th class="number-column">Snoozed</th>
+            </tr>
+          </thead>
+            <tbody id="agentsTableBody">
+              <tr>
+                <td colspan="4" class="loading-cell">Loading dashboard...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+          <div class="table-footer">
+            <div class="pagination">
+              <button id="previousPage" class="pagination-button" type="button" aria-label="Previous page">‹</button>
+              <button id="nextPage" class="pagination-button" type="button" aria-label="Next page">›</button>
+              <span>Page</span>
+              <input id="pageInput" class="page-input" type="number" value="1" min="1" aria-label="Page number">
+              <span id="totalPagesLabel">- 1</span>
+            </div>
+            <div id="tableResults" class="results-label">Results: 0 Of 0</div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="agent-status-column" aria-label="Agent availability">
+        <div class="section-heading">
+          <div>
+          <p class="eyebrow">LIVE PRESENCE</p>
+          <h2 class="section-title">Agent status</h2>
+          <p class="section-description">See who's available right now</p>
+        </div>
+      </div>
+        <section class="agent-status-card">
+          <div class="presence-summary">
+            <div class="presence-stat">
+              <div class="presence-icon online-icon">●</div>
+              <strong id="onlineCount">0</strong>
+              <span>Online</span>
+            </div>
+            <div class="presence-stat">
+              <div class="presence-icon busy-icon">●</div>
+              <strong id="busyCount">0</strong>
+              <span>Busy</span>
+            </div>
+            <div class="presence-stat">
+              <div class="presence-icon offline-icon">●</div>
+              <strong id="offlineCount">0</strong>
+              <span>Offline</span>
+            </div>
+          </div>
+          <div class="agents-list-heading">
+            <span>Agents list</span>
+            <span class="agents-list-icon" aria-hidden="true">☷</span>
+          </div>
+          <div class="agent-filters">
+            <select id="teamFilter" aria-label="Filter by team">
+              <option value="">All teams</option>
+            </select>
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="ONLINE">Online</option>
+              <option value="BUSY">Busy</option>
+              <option value="OFFLINE">Offline</option>
+            </select>
+          </div>
+          <div id="agentsResultCount" class="agents-result-count">Showing 0 results</div>
+          <div id="agentsPresenceList" class="agents-presence-list" aria-live="polite"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/admin/assets/js/toast.js?v=5"></script>
+<script src="/admin/components/bevatel-header.js?v=6"></script>
+<script src="/admin/assets/js/dashboard.js?v=7"></script>
+<script src="/admin/assets/js/bevatel-sidebar.js?v=9"></script>
+<script src="/admin/assets/js/api.js?v=6"></script> 
+<script src="/admin/assets/js/global-softphone.js?v=9-persistent"></script>
+<script defer src="/admin/assets/js/notifications.js?v=9"></script>
+</body>
+</html>

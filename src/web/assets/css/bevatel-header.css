@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: Inter, "DM Sans", Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.bv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 22px 28px;
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 18px;
+  box-shadow: 0 5px 24px rgba(24, 39, 75, .035);
+  margin-bottom: 24px;
+}
+
+.bv-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.bv-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+  color: #4f46e5;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.bv-heading {
+  min-width: 0;
+}
+
+.bv-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #6366f1;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.bv-title {
+  margin: 0;
+  color: #17233c;
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+
+.bv-subtitle {
+  margin: 6px 0 0;
+  color: #8490a5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.bv-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+::slotted([slot="actions"]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bv-menu {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+  color: #334155;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.bv-menu:hover {
+  background: #f1f5f9;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 700px) {
+  .bv-header {
+    padding: 17px;
+    border-radius: 14px;
+    align-items: flex-start;
+  }
+
+  .bv-header-left {
+    gap: 10px;
+  }
+
+  .bv-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .bv-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

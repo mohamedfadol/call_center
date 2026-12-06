@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { GrandstreamEventCorrelation } from '../src/modules/grandstream/grandstream-event-correlation';
+const a = new GrandstreamEventCorrelation();
+const b = new GrandstreamEventCorrelation();
+assert.equal(a.observe({linkedid:'1', uniqueid:'1', channel:'DAHDI/o1-1', inbound_trunk_name:'STC'})?.rootLinkedId,'1');
+assert.equal(a.observe({linkedid:'1', uniqueid:'2', channel:'PJSIP/2003-000000ab'})?.rootLinkedId,'1');
+assert.equal(a.observe({channel1:'DAHDI/o1-1', channel2:'PJSIP/2003-000000ab', chantype:'bridge'})?.rootLinkedId,'1');
+a.observe({action:'delete',channel:'PJSIP/2003-000000ab'});
+assert.equal(a.observe({uniqueid:'2', linkedid:'', channel:'PJSIP/2003-000000ab'})?.rootLinkedId,'1');
+assert.equal(b.observe({uniqueid:'2'}) ,null);
+assert.equal(a.observe({linkedid:'3', uniqueid:'3', channel:'DAHDI/o1-1'})?.rootLinkedId,'3');
+assert.equal(a.observe({uniqueid1:'2', uniqueid2:'3', chantype:'bridge'}),null);
+console.log('Correlation fixtures passed');

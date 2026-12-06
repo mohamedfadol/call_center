@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WhatsApp Campaigns | Tiara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/assets/css/bevatel-sidebar.css?v=9">
+  <link rel="stylesheet" href="/admin/assets/css/toast.css?v=1">
+  <link rel="stylesheet" href="/admin/assets/css/campaigns.css?v=10">
+  <link rel="stylesheet" href="/admin/assets/css/global-softphone.css?v=9">
+  <link rel="stylesheet" href="/admin/assets/css/notifications-page.css?v=9">
+</head>
+<body>
+  <bevatel-sidebar active="campaigns"></bevatel-sidebar>
+  <main class="campaigns-page">
+    <bevatel-header title="WhatsApp Campaigns" subtitle="Create, schedule and monitor outbound WhatsApp campaigns." eyebrow="Marketing / Campaigns" icon="📣" show-menu="true">
+      <div slot="actions" class="campaign-header-actions">
+        <span class="campaign-secure-note"><span class="campaign-secure-dot"></span> WhatsApp marketing</span>
+        <button id="refresh-campaigns" class="btn campaign-btn-outline" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        <button id="create-campaign-button" class="btn campaign-btn-primary" type="button"><i class="bi bi-plus-lg"></i> Create campaign</button>
+      </div>
+    </bevatel-header>
+
+    <div class="campaign-page-body">
+      <section class="campaign-intro-banner">
+        <div class="campaign-intro-icon"><i class="bi bi-megaphone"></i></div>
+        <div class="campaign-intro-copy"><strong>Reach the right people, at the right time.</strong>
+          <p>Turn approved WhatsApp templates into targeted campaigns and track every delivery.</p>
+        </div>
+        <div class="campaign-intro-art" aria-hidden="true"><i class="bi bi-chat-heart"></i></div>
+      </section>
+
+      <section class="campaign-stats" aria-label="Campaign overview">
+        <article class="campaign-stat-card">
+          <span class="campaign-stat-icon purple">
+            <i class="bi bi-collection"></i>
+          </span>
+          <div>
+            <strong id="campaign-total">0</strong>
+            <span>Total campaigns</span>
+          </div>
+        </article>
+        <article class="campaign-stat-card">
+          <span class="campaign-stat-icon blue">
+            <i class="bi bi-send"></i></span><div><strong id="campaign-sent">0</strong><span>Messages sent</span></div></article>
+        <article class="campaign-stat-card">
+          <span class="campaign-stat-icon green">
+            <i class="bi bi-check2-all"></i></span><div><strong id="campaign-delivered">0</strong><span>Delivered</span></div></article>
+        <article class="campaign-stat-card">
+          <span class="campaign-stat-icon orange">
+            <i class="bi bi-eye"></i></span><div><strong id="campaign-read">0</strong><span>Read</span></div></article>
+      </section>
+
+      <section class="campaign-workspace">
+        <div class="campaign-section-top">
+          <div>
+            <span class="campaign-eyebrow">CAMPAIGN WORKSPACE</span>
+            <h2>All campaigns 
+              <span id="campaign-result-count" class="campaign-count">0</span>
+            </h2>
+            <p>View campaign performance, delivery status, and scheduled sends.</p>
+          </div>
+          <label class="campaign-search">
+            <i class="bi bi-search"></i>
+            <input id="campaign-search" type="search" placeholder="Search campaigns..." aria-label="Search campaigns">
+            <kbd>/</kbd>
+          </label>
+        </div>
+        <div class="campaign-filter-row">
+          <div class="campaign-filter-tabs" aria-label="Campaign status filters">
+            <button type="button" class="campaign-filter-tab active" data-campaign-status="" aria-pressed="true">All campaigns</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="SCHEDULED" aria-pressed="false">Scheduled</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="RUNNING" aria-pressed="false">Ongoing</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="COMPLETED" aria-pressed="false">Completed</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="FAILED" aria-pressed="false">Failed</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="CANCELLED" aria-pressed="false">Cancelled</button>
+          </div>
+          <div class="campaign-filter-actions">
+              <select id="status-filter" aria-label="Status" class="form-select form-select-sm">
+              <option value="">All statuses</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="RUNNING">Ongoing</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="FAILED">Failed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <button id="clear-filter" class="btn campaign-btn-outline" type="button"><i class="bi bi-x-circle"></i> Clear</button>
+          </div>
+        </div>
+        <div id="campaign-message" class="campaign-message hidden" role="alert"></div>
+        <div class="campaign-list-card">
+          <div class="campaign-list-header">
+            <div>
+              <h3>Campaign performance</h3>
+              <p>Monitor delivery results across your WhatsApp campaigns.</p>
+            </div>
+            <span class="campaign-table-label">
+              <i class="bi bi-table"></i> Campaign list
+            </span>
+          </div>
+          <div class="campaign-table-wrap">
+            <table class="campaign-table">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Channel</th>
+                  <th>Audience</th>
+                  <th>Status</th>
+                  <th>Scheduled</th>
+                  <th>Recipients</th>
+                  <th>Sent</th>
+                  <th>Delivered</th>
+                  <th>Read</th>
+                  <th>Failed</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="campaign-table-body"></tbody>
+            </table>
+          </div>
+          <div id="campaign-empty" class="campaign-empty hidden">
+            <span class="campaign-empty-icon">
+              <i class="bi bi-megaphone"></i>
+            </span>
+            <h3>No campaigns found</h3>
+            <p>Create a campaign or change your filters to see results here.</p>
+            <button type="button" class="btn campaign-btn-primary" data-create-campaign>
+              <i class="bi bi-plus-lg"></i> Create campaign
+            </button>
+          </div>
+          <div class="campaign-table-footer">
+            <span id="campaign-table-summary">Showing 0 campaigns</span>
+            <span>WhatsApp Campaign Manager</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="campaign-modal" class="campaign-modal hidden" role="dialog" aria-modal="true" aria-labelledby="campaign-modal-title">
+    <div class="campaign-modal-backdrop" data-close-modal></div>
+    <div class="campaign-modal-panel">
+      <div class="campaign-modal-header">
+        <div class="campaign-modal-title-row">
+          <span class="campaign-modal-icon">
+            <i class="bi bi-megaphone"></i>
+          </span>
+          <div>
+            <span class="campaign-eyebrow">NEW OUTBOUND CAMPAIGN</span>
+            <h2 id="campaign-modal-title">Create a campaign</h2><p>Send approved WhatsApp templates to your audience.</p>
+          </div>
+        </div>
+        <button class="campaign-close" type="button" data-close-modal aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <form id="campaign-form">
+        <div class="campaign-modal-body">
+          <div class="campaign-form-section-title">
+            <span>01</span>
+            <div>
+              <strong>Campaign details</strong>
+              <small>Choose a channel and give this campaign a name.</small>
+            </div>
+          </div>
+          <div class="campaign-field-grid">
+            <label class="campaign-field"><span>WhatsApp channel <em>*</em></span>
+            <select id="channel-account-id" required>
+              <option value="">Select WhatsApp channel</option>
+            </select>
+          </label>
+          <label class="campaign-field">
+            <span>Campaign title <em>*</em></span>
+            <input id="campaign-title" type="text" maxlength="160" placeholder="e.g. November special offer" required>
+          </label>
+        </div>
+          <div class="campaign-form-divider"></div>
+          <div class="campaign-form-section-title">
+            <span>02</span>
+            <div>
+              <strong>Audience</strong>
+              <small>Select the contacts who will receive this campaign.</small>
+            </div>
+          </div>
+          <div class="campaign-field-grid">
+            <label class="campaign-field">
+              <span>Target audience</span>
+              <select id="audience-type">
+                <option value="ALL_CONTACTS">All Contacts</option>
+                <option value="LABEL">Contacts by Label</option>
+              </select>
+            </label>
+            <label id="label-field" class="campaign-field hidden">
+              <span>Contact label</span>
+              <select id="audience-label-id">
+                <option value="">Select label</option>
+              </select>
+            </label>
+          </div>
+          <button id="refresh-labels" class="campaign-refresh" type="button">
+            <i class="bi bi-arrow-clockwise"></i> 
+            Refresh channels and labels
+          </button>
+          <div class="campaign-form-divider"></div>
+          <div class="campaign-form-section-title">
+            <span>03</span>
+            <div>
+              <strong>Message template</strong>
+              <small>Use a WhatsApp template approved for your account.</small>
+            </div>
+          </div>
+          <div class="campaign-template-grid">
+            <label class="campaign-field">
+              <span>Template name <em>*</em></span>
+              <input id="template-name" type="text" placeholder="e.g. promotion_offer" required>
+            </label>
+            <label class="campaign-field">
+              <span>Language <em>*</em></span>
+              <input id="template-language" type="text" value="en" placeholder="en" required>
+            </label>
+          </div>
+          <label class="campaign-field">
+            <span>Template components JSON <small>(optional)</small></span>
+            <textarea id="template-components" rows="4" spellcheck="false" placeholder='[{"type":"body","parameters":[{"type":"text","text":"Customer"}]}]'></textarea>
+            <small>Include template variables only when required by your approved template.</small>
+          </label>
+          <div class="campaign-form-divider"></div>
+          <div class="campaign-form-section-title">
+            <span>04</span>
+            <div>
+              <strong>Delivery schedule</strong>
+              <small>Start immediately or choose a future date and time.</small>
+            </div>
+          </div>
+          <label class="campaign-field">
+            <span>Scheduled time <small>(optional)</small></span>
+            <input id="scheduled-at" type="datetime-local">
+            <small>Leave empty to start now.</small>
+          </label>
+          <div id="form-error" class="campaign-form-error hidden" role="alert"></div>
+        </div>
+        <div class="campaign-modal-footer">
+          <button class="btn campaign-btn-outline" type="button" data-close-modal>Cancel</button>
+          <button id="campaign-submit" class="btn campaign-btn-primary" type="submit">
+            <i class="bi bi-send"></i> Create campaign
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/admin/assets/js/bevatel-sidebar.js?v=10"></script>
+  <script src="/admin/assets/js/toast.js?v=5"></script>
+  <script src="/admin/assets/js/api.js?v=6"></script>
+  <script src="/admin/assets/js/global-softphone.js?v=9-persistent"></script>
+  <script src="/admin/components/bevatel-header.js?v=6"></script>
+  <script src="/admin/assets/js/campaigns.js?v=10"></script>
+  <script src="/socket.io/socket.io.js"></script>
+<script defer src="/admin/assets/js/notifications.js?v=9"></script>
+</body>
+</html>

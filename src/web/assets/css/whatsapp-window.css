@@ -1,0 +1,7 @@
+[hidden]{display:none!important}
+.wa-window-status{
+    display:inline-flex;
+    align-items:center;gap:.3rem;font-size:.72rem;font-variant-numeric:tabular-nums;border:1px solid currentColor;border-radius:999px;padding:.15rem .5rem;white-space:nowrap}
+    .wa-window-status[data-state=open]{color:#15803d}.wa-window-status[data-state=soon]{color:#b45309}.wa-window-status[data-state=closed]{color:#b91c1c}.wa-window-notice{padding:.6rem .8rem;border-inline-start:3px solid #b45309;font-size:.82rem;margin:.35rem 0;background:rgba(180,83,9,.08)}.wa-template-open{align-self:flex-start;margin:.25rem 0}.wa-template-dialog{width:min(520px,calc(100vw - 2rem));max-height:85vh;overflow:auto;border:1px solid var(--bs-border-color,#888);border-radius:12px;background:var(--bs-body-bg,Canvas);color:var(--bs-body-color,CanvasText);padding:1.25rem}.wa-template-dialog::backdrop{background:#0007}.wa-template-dialog form{display:grid;gap:.8rem}.wa-dialog-heading{display:flex;justify-content:space-between;align-items:center}.wa-template-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(22,163,74,.08);padding:.8rem;border-radius:8px}.wa-template-dialog label{
+    display:block;font-size:.85rem}.wa-template-dialog input{margin-bottom:.5rem}
+    #message-form.wa-locked .composer-editor-shell{opacity:.65}

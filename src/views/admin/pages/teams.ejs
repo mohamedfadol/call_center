@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head> 
+  <%- include('../partials/head.ejs') %>
+</head>
+<body>
+  <bevatel-sidebar active="teams"></bevatel-sidebar>
+  <main class="teams-page container-fluid">
+
+  <bevatel-header
+    title="Teams & Agents"   
+    subtitle="Organize your support teams and manage their people in one place."
+    eyebrow="Workspace / Support"
+    icon="👨‍💻"
+    show-menu="true">
+
+    <div slot="actions">
+      <button type="button"
+        class="btn btn-primary btn-lg"
+        id="newTeam">
+        <i class="bi bi-plus-lg me-2"></i>
+        New team
+      </button>
+    </div>
+  </bevatel-header>
+
+    <div id="notice" role="alert" aria-live="polite"></div>
+    <section class="row g-3 metrics-row" aria-label="Team summary">
+      <div class="col-sm-4">
+        <div class="metric-card">
+          <span>Total teams</span>
+          <strong id="totalTeams">0</strong>
+          <i class="bi bi-people"></i>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="metric-card">
+          <span>Active teams</span>
+          <strong id="activeTeams">0</strong>
+          <i class="bi bi-check2-circle"></i>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="metric-card">
+          <span>Inactive teams</span>
+          <strong id="inactiveTeams">0</strong>
+          <i class="bi bi-pause-circle"></i>
+        </div>
+      </div>
+    </section>
+    <section class="row g-4 teams-grid">
+      <div class="col-12 col-xl-4"><div class="workspace-card h-100">
+        <div class="card-heading">
+          <div>
+            <h2>Support teams</h2>
+            <p>Choose a team to manage its agents</p>
+          </div>
+          <span class="count-pill" id="teamsCount">0</span>
+        </div>
+        <div class="px-4 pb-3">
+          <div class="search-field">
+            <i class="bi bi-search"></i>
+            <input id="teamSearch" class="form-control" placeholder="Search teams..." aria-label="Search teams">
+          </div>
+        </div>
+        <div id="teamsList" class="team-list" aria-live="polite">
+          <div class="loading-state">
+            <span class="spinner-border spinner-border-sm"></span> Loading teams...
+          </div>
+        </div>
+      </div>
+    </div>
+      <div class="col-12 col-xl-8">
+        <div class="workspace-card h-100">
+        <div class="card-heading detail-heading">
+          <div>
+            <div class="eyebrow">TEAM DETAILS</div>
+            <h2 id="teamHeading">Select a team</h2>
+          </div>
+          <div id="teamStatus"></div>
+        </div>
+        <div id="teamDetail" class="team-detail">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="bi bi-person-workspace"></i>
+            </div>
+            <h3>Select a team</h3>
+            <p>Choose a team on the left to view its members and settings.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="teamDialog" tabindex="-1" aria-labelledby="dialogHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+      <form id="teamForm">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow">TEAM MANAGEMENT</div>
+            <h2 class="modal-title fs-5" id="dialogHeading">New team</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="teamName" class="form-label">Team name <span class="text-danger">*</span></label>
+          <input id="teamName" class="form-control" required minlength="2" maxlength="100" placeholder="e.g. Customer Success">
+        </div>
+        <div>
+          <label for="teamDescription" class="form-label">Description</label>
+          <textarea id="teamDescription" class="form-control" rows="4" maxlength="1000" placeholder="What does this team handle?"></textarea>
+          <div class="form-text">A short description helps other managers understand the team's role.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" id="cancelDialog" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveTeamBtn"><i class="bi bi-check2 me-1"></i>Save team</button>
+      </div>
+    </form>
+    </div>
+  </div>
+  </div> 
+
+  <div class="modal fade" id="agentDialog" tabindex="-1" aria-labelledby="agentDialogHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+      <div class="modal-header"><div>
+        <div class="eyebrow">TEAM MEMBERS</div>
+        <h2 class="modal-title fs-5" id="agentDialogHeading">Add agent</h2>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+      <form id="agentForm">
+        <div class="modal-body">
+          <p class="text-secondary small">Choose an available agent to add to this team.</p>
+          <label for="agentSelect" class="form-label">Available agents</label>
+          <select id="agentSelect" class="form-select" required disabled>
+            <option value="">Loading agents...</option>
+          </select>
+          <div id="agentHelp" class="form-text mt-2">
+          </div>
+        </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" id="addAgent" class="btn btn-primary" disabled>
+              <i class="bi bi-person-plus me-1"></i>Add agent
+            </button>
+          </div>
+        </form>
+    </div>
+  </div>
+  </div>
+
+  <div class="modal fade" id="confirmDialog" tabindex="-1" aria-labelledby="confirmHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="confirmHeading">Confirm action</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmMessage" class="mb-0"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmAction">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <%- include('../partials/scripts.ejs') %>
+</body>
+</html>

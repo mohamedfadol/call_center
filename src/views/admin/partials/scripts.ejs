@@ -1,0 +1,48 @@
+<% const version = typeof assetVersion !== 'undefined' ? assetVersion : '1'; %>
+
+<% if (typeof toast !== 'undefined' && toast) { %>
+    <div id="toast-container" class="toast-container"></div>
+<% } %>
+
+<% if ((typeof socket !== 'undefined' && socket) || (typeof notifications !== 'undefined' && notifications)) { %>
+    <script src="/socket.io/socket.io.js"></script>
+<% } %>
+
+<% if (typeof quill !== 'undefined' && quill) { %>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<% } %>
+
+<% if (typeof bootstrap !== 'undefined' && bootstrap) { %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<% } %>
+
+<% if (typeof toast !== 'undefined' && toast) { %>
+    <script src="/admin/assets/js/toast.js?v=<%= version %>"></script>
+<% } %>
+
+<script src="/admin/assets/js/api.js?v=<%= version %>"></script>
+
+<% if (typeof sidebar !== 'undefined' && sidebar) { %>
+    <script src="/admin/assets/js/bevatel-sidebar.js?v=<%= version %>"></script>
+<% } %>
+
+<% if (typeof header !== 'undefined' && header) { %>
+    <script src="/admin/components/bevatel-header.js?v=<%= version %>"></script>
+<% } %>
+
+<% if (typeof softphone !== 'undefined' && softphone) { %>
+    <script src="/admin/assets/js/global-softphone.js?v=9-persistent"></script>
+<% } %>
+
+<% (typeof pageScripts !== 'undefined' ? pageScripts : []).forEach(function(file) {
+    const item = typeof file === 'string' ? { src: file } : file;
+    const src = item.src.startsWith('/admin/') ? item.src : '/admin/assets/js/' + item.src;
+%>
+
+    <script<% if (item.defer) { %> defer<% } %> src="<%= src %>?v=<%= version %>"></script>
+
+<% }); %>
+
+<% if (typeof notifications !== 'undefined' && notifications) { %>
+    <script defer src="/admin/assets/js/notifications.js?v=<%= version %>"></script>
+<% } %>

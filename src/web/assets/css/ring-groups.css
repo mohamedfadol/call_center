@@ -1,0 +1,982 @@
+:root {
+  --rg-bg: #f7f9fd;
+  --rg-white: #ffffff;
+  --rg-ink: #18243b;
+  --rg-muted: #77849a;
+  --rg-border: #e8edf5;
+
+  --rg-primary: #5549e8;
+  --rg-primary-hover: #493bd5;
+  --rg-primary-light: #f0eeff;
+
+  --rg-success: #14a87b;
+  --rg-success-light: #eafaf4;
+
+  --rg-info: #2c82db;
+  --rg-info-light: #ebf5ff;
+
+  --rg-shadow: 0 5px 20px rgba(25, 40, 80, 0.035);
+
+  --rg-sidebar: var(
+    --app-sidebar-width,
+    var(--sidebar-width, 58px)
+  );
+}
+
+body {
+  margin: 0;
+  background: var(--rg-bg);
+  font-family: "DM Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* =========================================================
+   2. PAGE LAYOUT
+========================================================= */
+
+.ring-groups-page {
+  margin-left: var(--rg-sidebar);
+  min-height: 100vh;
+  min-width: 0;
+  width: auto;
+
+  background: var(--rg-bg);
+  color: var(--rg-ink);
+
+  font-family:
+    "DM Sans",
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+.ring-groups-page,
+.ring-groups-page *,
+.ring-groups-page *::before,
+.ring-groups-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   3. HEADER
+========================================================= */
+
+.ring-groups-page > bevatel-header {
+  display: block;
+  width: 100%;
+
+  background: var(--rg-white);
+  border-bottom: 1px solid var(--rg-border);
+}
+
+/*
+   Header component internal structure.
+   These selectors apply when the component uses Light DOM.
+*/
+
+.ring-groups-page > bevatel-header .page-header,
+.ring-groups-page > bevatel-header .app-page-header,
+.ring-groups-page > bevatel-header .header-container {
+  padding: 27px 40px 24px;
+  background: var(--rg-white);
+  border-bottom: 0;
+}
+
+.ring-groups-page > bevatel-header h1 {
+  margin: 0;
+  color: var(--rg-ink);
+
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.ring-groups-page > bevatel-header p {
+  color: var(--rg-muted);
+  font-size: 13px;
+}
+
+.ring-groups-page #rg-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 9px 14px;
+
+  background: #fff;
+  border: 1px solid #dfe5ee;
+  border-radius: 9px;
+
+  color: #52627a;
+  font-size: 12px;
+  font-weight: 700;
+
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.ring-groups-page #rg-refresh:hover {
+  background: #f5f7fb;
+  border-color: #cec7ff;
+  color: var(--rg-primary);
+}
+
+/* =========================================================
+   4. CONTENT CONTAINER
+   Same width and spacing as Channels
+========================================================= */
+
+.ring-groups-page .page-body,
+.ring-groups-page .rg-page-body {
+  width: 100%;
+  max-width: 1700px;
+
+  margin: 0 auto;
+  padding: 27px 40px 60px;
+}
+
+.ring-groups-page .rg-page-body > section {
+  width: 100%;
+  margin-bottom: 24px !important;
+}
+
+/* =========================================================
+   5. STATISTICS OVERVIEW
+========================================================= */
+
+.ring-groups-page .rg-overview {
+  margin-top: 0 !important;
+  margin-bottom: 24px !important;
+}
+
+.ring-groups-page .rg-stat-card {
+  height: 100%;
+
+  background: var(--rg-white);
+  border: 1px solid var(--rg-border);
+  border-radius: 13px;
+
+  box-shadow: var(--rg-shadow);
+
+  overflow: hidden;
+
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+.ring-groups-page .rg-stat-card:hover {
+  border-color: #d8dded;
+  box-shadow: 0 10px 25px rgba(30, 45, 80, 0.06);
+}
+
+.ring-groups-page .rg-stat-card .card-body {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+  padding: 19px 21px;
+}
+
+.ring-groups-page .rg-stat-icon {
+  width: 43px;
+  height: 43px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 11px;
+  font-size: 21px;
+}
+
+.ring-groups-page .rg-stat-icon.bg-primary-subtle {
+  background: var(--rg-primary-light) !important;
+  color: #6154e8 !important;
+}
+
+.ring-groups-page .rg-stat-icon.bg-success-subtle {
+  background: var(--rg-success-light) !important;
+  color: var(--rg-success) !important;
+}
+
+.ring-groups-page .rg-stat-icon.bg-info-subtle {
+  background: var(--rg-info-light) !important;
+  color: var(--rg-info) !important;
+}
+
+.ring-groups-page .rg-stat-card .text-secondary {
+  color: var(--rg-muted) !important;
+  font-size: 11px;
+}
+
+.ring-groups-page .rg-stat-card .fs-3 {
+  margin-top: 3px;
+
+  color: var(--rg-ink);
+
+  font-size: 23px !important;
+  font-weight: 800 !important;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+
+/* =========================================================
+   6. MAIN CONTENT CARDS
+========================================================= */
+
+.ring-groups-page .rg-card {
+  background: var(--rg-white);
+
+  border: 1px solid var(--rg-border);
+  border-radius: 14px;
+
+  box-shadow: var(--rg-shadow);
+
+  overflow: hidden;
+}
+
+.ring-groups-page .rg-card > .card-header {
+  padding: 20px 24px !important;
+
+  background: #fff !important;
+  border-bottom: 1px solid #edf0f6;
+}
+
+.ring-groups-page .rg-card .card-header h5 {
+  margin: 0;
+
+  color: var(--rg-ink);
+
+  font-size: 16px;
+  font-weight: 800 !important;
+  letter-spacing: -0.35px;
+}
+
+.ring-groups-page .rg-card .card-header small {
+  display: block;
+
+  margin-top: 5px;
+
+  color: var(--rg-muted) !important;
+  font-size: 12px;
+}
+
+.ring-groups-page .rg-card > .card-body {
+  padding: 24px !important;
+}
+
+/* Keep table cards edge-to-edge */
+
+.ring-groups-page .rg-card > .card-body.p-0 {
+  padding: 0 !important;
+}
+
+/* =========================================================
+   7. SECTION ICON
+========================================================= */
+
+.ring-groups-page .rg-section-icon {
+  width: 40px;
+  height: 40px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  background: var(--rg-primary-light);
+  color: #5c51e7;
+
+  border-radius: 12px;
+  font-size: 19px;
+}
+
+/* =========================================================
+   8. FORM LABELS
+========================================================= */
+
+.ring-groups-page .form-label {
+  display: inline-block;
+
+  margin-bottom: 8px;
+
+  color: #52617a;
+
+  font-size: 12px;
+  font-weight: 700 !important;
+}
+
+.ring-groups-page .form-label .text-danger {
+  color: #e05252 !important;
+}
+
+/* =========================================================
+   9. FORM INPUTS
+========================================================= */
+
+.ring-groups-page .form-control {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+
+  padding: 10px 13px;
+
+  background: #fff;
+  border: 1px solid #dfe5ee;
+  border-radius: 9px;
+
+  color: #2e3c53;
+  font-size: 13px;
+
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.ring-groups-page .form-control::placeholder {
+  color: #a1aabc;
+}
+
+.ring-groups-page .form-control:hover {
+  border-color: #cfd7e5;
+}
+
+.ring-groups-page .form-control:focus {
+  outline: none;
+
+  border-color: #8279f3;
+
+  box-shadow: 0 0 0 3px rgba(129, 121, 243, 0.11);
+}
+
+.ring-groups-page .form-text {
+  margin-top: 7px;
+
+  color: #8d99aa;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   10. INPUT GROUPS
+========================================================= */
+
+.ring-groups-page .input-group {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+.ring-groups-page .input-group-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 43px;
+
+  padding: 10px 13px;
+
+  background: #f8f9fc;
+  border: 1px solid #dfe5ee;
+  border-radius: 9px;
+
+  color: #8190a5;
+  font-size: 12px;
+}
+
+.ring-groups-page .input-group > .form-control {
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+
+.ring-groups-page .input-group > .input-group-text:first-child {
+  border-radius: 9px 0 0 9px;
+}
+
+.ring-groups-page .input-group > .input-group-text:first-child
+  + .form-control {
+  border-radius: 0 9px 9px 0;
+}
+
+.ring-groups-page .input-group > .form-control:first-child {
+  border-radius: 9px 0 0 9px;
+}
+
+.ring-groups-page .input-group > .form-control:first-child
+  + .input-group-text {
+  border-radius: 0 9px 9px 0;
+}
+
+/* =========================================================
+   11. STATUS SWITCH
+========================================================= */
+
+.ring-groups-page .rg-switch-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+  min-height: 43px;
+
+  padding: 10px 14px;
+
+  background: #fff;
+  border: 1px solid #dfe5ee;
+  border-radius: 9px;
+}
+
+.ring-groups-page .rg-switch-box .form-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ring-groups-page .rg-switch-box .form-check-input {
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.ring-groups-page .rg-switch-box .form-check-input:checked {
+  background-color: var(--rg-primary);
+  border-color: var(--rg-primary);
+}
+
+.ring-groups-page .rg-switch-box .form-check-label {
+  color: #52617a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ring-groups-page .rg-switch-box small {
+  color: var(--rg-muted) !important;
+  font-size: 11px;
+}
+
+/* =========================================================
+   12. GROUP MEMBERS TEXTAREA
+========================================================= */
+
+.ring-groups-page .rg-members-input {
+  min-height: 135px;
+
+  padding: 13px 15px;
+
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+
+  font-size: 12px;
+  line-height: 1.8;
+
+  resize: vertical;
+}
+
+.ring-groups-page .form-text code {
+  padding: 3px 6px;
+
+  background: #f0eeff;
+  color: #574ae5;
+
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+/* =========================================================
+   13. BUTTONS
+========================================================= */
+
+.ring-groups-page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  border-radius: 9px;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+
+.ring-groups-page .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ring-groups-page .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ring-groups-page .btn-primary {
+  background: #574be7;
+  border-color: #574be7;
+  color: #fff;
+}
+
+.ring-groups-page .btn-primary:hover,
+.ring-groups-page .btn-primary:focus {
+  background: #493bd5;
+  border-color: #493bd5;
+  color: #fff;
+}
+
+.ring-groups-page .btn-outline-secondary {
+  background: #fff;
+
+  border: 1px solid #dfe5ee;
+
+  color: #52627a;
+}
+
+.ring-groups-page .btn-outline-secondary:hover {
+  background: #f5f7fb;
+  border-color: #cec7ff;
+  color: #5144d5;
+}
+
+.ring-groups-page #rg-submit,
+.ring-groups-page #rg-cancel {
+  min-height: 41px;
+  padding: 10px 18px;
+}
+
+/* =========================================================
+   14. INFORMATION ALERT
+========================================================= */
+
+.ring-groups-page .alert-info {
+  display: flex;
+  align-items: flex-start;
+
+  padding: 15px 17px;
+
+  background: #f6f5ff;
+  border: 1px solid #e9e6ff;
+  border-radius: 10px;
+
+  color: #635c95;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.ring-groups-page .alert-info > i {
+  margin-top: 2px;
+
+  color: #6154e8;
+  font-size: 17px;
+}
+
+.ring-groups-page .alert-info strong {
+  color: #5145a4;
+  font-weight: 800;
+}
+
+/* =========================================================
+   15. SEARCH INPUT
+========================================================= */
+
+.ring-groups-page .rg-search {
+  width: 310px;
+  max-width: 100%;
+}
+
+.ring-groups-page .rg-search .form-control {
+  font-size: 12px;
+}
+
+.ring-groups-page .rg-search .input-group-text {
+  background: #fff !important;
+}
+
+/* =========================================================
+   16. GROUPS TABLE
+========================================================= */
+
+.ring-groups-page .rg-card .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ring-groups-page .rg-card .table {
+  width: 100%;
+  margin-bottom: 0;
+
+  border-collapse: collapse;
+}
+
+.ring-groups-page .rg-card .table th {
+  padding: 16px 18px;
+
+  background: #f8fafd;
+
+  border-bottom: 1px solid #e9edf4;
+
+  color: #8190a5;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+
+  white-space: nowrap;
+}
+
+.ring-groups-page .rg-card .table td {
+  padding: 17px 18px;
+
+  border-bottom: 1px solid #edf0f6;
+
+  color: #334155;
+
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.ring-groups-page .rg-card .table tbody tr {
+  transition: background-color 0.15s;
+}
+
+.ring-groups-page .rg-card .table tbody tr:hover td {
+  background: #fafaff;
+}
+
+.ring-groups-page .rg-card .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* =========================================================
+   17. EXTENSION BADGE
+========================================================= */
+
+.ring-groups-page .rg-extension-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 6px 10px;
+
+  background: #f0eeff;
+  border-radius: 8px;
+
+  color: #574ae5;
+
+  font-family:
+    ui-monospace,
+    Consolas,
+    monospace;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* =========================================================
+   18. MEMBER BADGES
+========================================================= */
+
+.ring-groups-page .rg-member-badge {
+  display: inline-flex;
+  align-items: center;
+
+  margin: 2px;
+  padding: 5px 9px;
+
+  background: #f8fafc;
+  border: 1px solid #e8edf5;
+  border-radius: 7px;
+
+  color: #66748a;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   19. TABLE ACTIONS
+========================================================= */
+
+.ring-groups-page .rg-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ring-groups-page .rg-row-actions .btn {
+  white-space: nowrap;
+  padding: 7px 11px;
+  font-size: 11px;
+}
+
+/* =========================================================
+   20. CONFIRMATION MODAL
+========================================================= */
+
+#rg-confirm-modal .modal-content {
+  border: 1px solid #e8edf5 !important;
+  border-radius: 17px;
+
+  overflow: hidden;
+}
+
+#rg-confirm-modal .modal-header {
+  padding: 20px 24px;
+
+  background: #fff;
+  border-bottom: 1px solid #edf0f6;
+}
+
+#rg-confirm-modal .modal-title {
+  color: #18243b;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#rg-confirm-modal .modal-body {
+  padding: 24px;
+
+  color: #66748a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#rg-confirm-modal .modal-footer {
+  padding: 16px 24px;
+
+  background: #fff;
+  border-top: 1px solid #edf0f6;
+}
+
+#rg-confirm-modal .btn {
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 10px 16px;
+}
+
+#rg-confirm-modal .btn-primary {
+  background: #574be7;
+  border-color: #574be7;
+}
+
+#rg-confirm-modal .btn-primary:hover {
+  background: #493bd5;
+  border-color: #493bd5;
+}
+
+/* =========================================================
+   21. LARGE SCREENS
+========================================================= */
+
+@media (min-width: 1700px) {
+  .ring-groups-page .page-body,
+  .ring-groups-page .rg-page-body {
+    max-width: 1700px;
+  }
+}
+
+/* =========================================================
+   22. TABLET
+========================================================= */
+
+@media (max-width: 1050px) {
+  .ring-groups-page .page-body,
+  .ring-groups-page .rg-page-body {
+    padding: 25px;
+  }
+
+  .ring-groups-page > bevatel-header .page-header,
+  .ring-groups-page > bevatel-header .app-page-header,
+  .ring-groups-page > bevatel-header .header-container {
+    padding: 24px 25px;
+  }
+
+  .ring-groups-page .rg-card > .card-header {
+    padding: 18px 20px !important;
+  }
+
+  .ring-groups-page .rg-card > .card-body {
+    padding: 20px !important;
+  }
+
+  .ring-groups-page .rg-card > .card-body.p-0 {
+    padding: 0 !important;
+  }
+}
+
+/* =========================================================
+   23. MOBILE
+========================================================= */
+
+@media (max-width: 767.98px) {
+  .ring-groups-page .page-body,
+  .ring-groups-page .rg-page-body {
+    padding: 20px 14px 40px;
+  }
+
+  .ring-groups-page > bevatel-header .page-header,
+  .ring-groups-page > bevatel-header .app-page-header,
+  .ring-groups-page > bevatel-header .header-container {
+    padding: 20px;
+  }
+
+  .ring-groups-page > bevatel-header h1 {
+    font-size: 21px;
+  }
+
+  /* Statistics */
+
+  .ring-groups-page .rg-overview {
+    margin-bottom: 20px !important;
+  }
+
+  .ring-groups-page .rg-stat-card .card-body {
+    padding: 15px;
+  }
+
+  .ring-groups-page .rg-stat-icon {
+    width: 38px;
+    height: 38px;
+
+    font-size: 18px;
+  }
+
+  .ring-groups-page .rg-stat-card .fs-3 {
+    font-size: 20px !important;
+  }
+
+  /* Cards */
+
+  .ring-groups-page .rg-card {
+    border-radius: 12px;
+  }
+
+  .ring-groups-page .rg-card > .card-header {
+    padding: 17px !important;
+  }
+
+  .ring-groups-page .rg-card > .card-body {
+    padding: 18px !important;
+  }
+
+  .ring-groups-page .rg-card > .card-body.p-0 {
+    padding: 0 !important;
+  }
+
+  .ring-groups-page .rg-card .card-header h5 {
+    font-size: 15px;
+  }
+
+  /* Search */
+
+  .ring-groups-page .rg-search {
+    width: 100%;
+  }
+
+  /* Switch */
+
+  .ring-groups-page .rg-switch-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  /* Table */
+
+  .ring-groups-page .rg-card .table {
+    min-width: 850px;
+  }
+
+  /* Buttons */
+
+  .ring-groups-page #rg-submit,
+  .ring-groups-page #rg-cancel {
+    min-height: 42px;
+  }
+
+  /* Section icon */
+
+  .ring-groups-page .rg-section-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+}
+
+/* =========================================================
+   24. SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .ring-groups-page .page-body,
+  .ring-groups-page .rg-page-body {
+    padding: 16px 12px 35px;
+  }
+
+  .ring-groups-page .rg-card > .card-header {
+    padding: 15px !important;
+  }
+
+  .ring-groups-page .rg-card > .card-body {
+    padding: 15px !important;
+  }
+
+  .ring-groups-page .rg-card > .card-body.p-0 {
+    padding: 0 !important;
+  }
+
+  .ring-groups-page .rg-stat-card .card-body {
+    gap: 11px;
+    padding: 13px;
+  }
+
+  .ring-groups-page .rg-stat-card .text-secondary {
+    font-size: 10px;
+  }
+
+  .ring-groups-page .rg-stat-card .fs-3 {
+    font-size: 19px !important;
+  }
+
+  .ring-groups-page .rg-row-actions {
+    gap: 5px;
+  }
+
+  .ring-groups-page .rg-row-actions .btn {
+    padding: 6px 9px;
+  }
+}
+
+/* =========================================================
+   25. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-groups-page *,
+  .ring-groups-page *::before,
+  .ring-groups-page *::after,
+  #rg-confirm-modal * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

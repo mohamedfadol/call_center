@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports | Tiara</title>
+  <link rel="stylesheet" href="/admin/assets/shared.css">
+  <link rel="stylesheet" href="/admin/assets/css/reports.css?v=6">
+  <link rel="stylesheet" href="/admin/assets/css/bevatel-sidebar.css?v=9">
+  <link rel="stylesheet" href="/admin/assets/css/global-softphone.css?v=4">
+  <link rel="stylesheet" href="/admin/assets/css/notifications-page.css?v=4">
+</head>
+<body>
+  <div class="app-shell">
+    <bevatel-sidebar active="reports"></bevatel-sidebar>
+    <main class="reports-main">
+
+    <bevatel-header
+      title="Reports & Insights"
+      subtitle="Monitor performance, conversations and agent activity."
+      eyebrow="Analytics Overview"
+      icon="📊"
+      show-menu="true">
+
+      <div slot="actions">
+        <span class="report-live-indicator">
+          <span></span> Live dashboard
+        </span>
+
+        <button id="download-report"
+          class="download-button"
+          type="button">
+          ↓ Export CSV
+        </button>
+      </div>
+    </bevatel-header>
+
+
+      <section class="filter-panel" aria-label="Report date filters">
+        <div class="filter-description"><span class="filter-icon" aria-hidden="true">▦</span><div><strong>Reporting period</strong> 
+        </div>
+      </div>
+        <div class="reports-filter">
+          <label>From date <input id="report-from" type="date"></label>
+          <label>To date <input id="report-to" type="date"></label>
+          <button id="apply-report-filter" type="button">Apply filters <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <div id="report-error" class="report-error" role="alert" hidden></div>
+
+      <section class="report-section" aria-labelledby="conversation-heading">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">01 / CONVERSATIONS</span>
+            <h2 id="conversation-heading">Conversation overview</h2> 
+        </div><span class="section-tag">Status breakdown</span>
+      </div>
+        <div id="conversation-status" class="status-grid">
+          <article class="metric metric-open">
+            <div class="metric-top">
+              <span class="metric-symbol">↗</span>
+              <span class="metric-label">Open</span>
+            </div>
+            <strong id="status-open">0</strong>
+            <span class="metric-foot">Active conversations</span>
+          </article>
+          <article class="metric metric-unattended">
+            <div class="metric-top">
+              <span class="metric-symbol">!</span>
+              <span class="metric-label">Unattended</span>
+            </div>
+            <strong id="status-unattended">0</strong>
+            <span class="metric-foot">Needs attention</span>
+          </article>
+          <article class="metric metric-resolved">
+            <div class="metric-top">
+              <span class="metric-symbol">✓</span>
+              <span class="metric-label">Resolved</span>
+            </div>
+            <strong id="status-resolved">0</strong>
+            <span class="metric-foot">Successfully handled</span>
+          </article>
+          <article class="metric metric-closed">
+            <div class="metric-top">
+              <span class="metric-symbol">■</span>
+              <span class="metric-label">Closed</span>
+            </div>
+            <strong id="status-closed">0</strong>
+            <span class="metric-foot">Completed threads</span>
+          </article>
+          <article class="metric metric-unassigned">
+            <div class="metric-top">
+              <span class="metric-symbol">◎</span>
+              <span class="metric-label">Unassigned</span>
+            </div>
+            <strong id="status-unassigned">0</strong>
+            <span class="metric-foot">Waiting for an owner</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="report-section" aria-labelledby="agents-heading">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">02 / TEAM PRESENCE</span>
+            <h2 id="agents-heading">Agent availability</h2> 
+        </div>
+        <span class="report-live-indicator small"><span>
+
+        </span> Live status</span>
+      </div>
+        <div class="agent-status-grid">
+          <article class="agent-metric">
+            <span class="presence-dot online"></span>
+            <div>
+              <span>Online agents</span>
+              <strong id="agents-online">0</strong>
+            </div>
+            <span class="presence-icon">↗</span>
+          </article>
+          <article class="agent-metric">
+            <span class="presence-dot busy"></span>
+            <div><span>Busy agents</span>
+              <strong id="agents-busy">0</strong>
+            </div>
+            <span class="presence-icon">◷</span>
+          </article>
+          <article class="agent-metric">
+            <span class="presence-dot offline"></span>
+            <div>
+              <span>Offline agents</span>
+              <strong id="agents-offline">0</strong>
+            </div>
+            <span class="presence-icon">☾</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="report-card traffic-card" aria-labelledby="traffic-heading">
+        <div class="card-heading">
+          <div>
+            <span class="section-kicker">03 / ACTIVITY</span>
+            <h2 id="traffic-heading">Conversation traffic</h2>
+            <p>Conversation volume by day and hour</p>
+          </div>
+          <div class="heatmap-legend">
+            <span>Less</span>
+            <i class="legend-0"></i>
+            <i class="legend-1"></i>
+            <i class="legend-2"></i>
+            <i class="legend-3"></i>
+            <i class="legend-4"></i>
+            <i class="legend-5"></i>
+            <span>More</span>
+          </div>
+        </div>
+        <div id="traffic-container" class="traffic-scroll">
+          <div id="traffic-heatmap" class="traffic-heatmap">
+
+          </div>
+        </div>
+        <div class="traffic-footnote">Hover over a cell to see the exact conversation count.</div>
+      </section>
+
+      <div class="report-bottom-grid">
+        <section class="report-card agent-report-card" aria-labelledby="agent-performance-heading">
+          <div class="card-heading">
+            <div>
+              <span class="section-kicker">04 / PERFORMANCE</span>
+              <h2 id="agent-performance-heading">Conversations by agent</h2>
+              <p>Workload and conversation outcomes by teammate</p>
+            </div>
+            <span class="section-tag">Agent report</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="agents-table">
+              <thead>
+                <tr>
+                  <th>Agent</th>
+                  <th>Open</th>
+                  <th>Pending</th>
+                  <th>Resolved</th>
+                  <th>Closed</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="agents-report-body">
+                <tr>
+                  <td colspan="6" class="empty-table">Loading reports...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="report-card channels-card" aria-labelledby="channels-heading">
+          <div class="card-heading">
+            <div>
+              <span class="section-kicker">05 / CHANNELS</span>
+              <h2 id="channels-heading">Channel breakdown</h2>
+              <p>Where your conversations originate</p>
+            </div>
+          </div>
+          <div id="channel-report" class="channel-report"></div>
+        </section>
+      </div>
+      <footer class="reports-footer">
+        <span>Fadol Analytics</span>
+        <span>Insights powered by your conversation data</span>
+      </footer>
+    </main>
+  </div>
+  <script src="/admin/components/bevatel-header.js?v=6"></script>
+  <script src="/admin/assets/js/reports.js?v=7"></script>
+  <script src="/admin/assets/js/bevatel-sidebar.js?v=8"></script>
+  <script src="/admin/assets/js/api.js?v=6"></script>
+  <script src="/admin/assets/js/global-softphone.js?v=9-persistent"></script>
+  <script src="/socket.io/socket.io.js"></script>
+<script defer src="/admin/assets/js/notifications.js?v=7"></script>
+</body>
+</html>

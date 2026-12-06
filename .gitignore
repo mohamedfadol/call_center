@@ -1,0 +1,36 @@
+# Ignore environment variables and secrets
+.env 
+node_modules/
+*.env.backup
+*.tar.gz
+
+ 
+# ==============================
+# Build Output
+# ==============================
+/dist/
+/build/
+
+# ==============================
+# Electron Desktop
+# ==============================
+/desktop/dist/
+/desktop/build/
+/desktop/release/
+/desktop/node_modules/
+
+ 
+
+# ==============================
+# Logs and Cache
+# ==============================
+*.log
+logs/
+.cache/
+coverage/
+
+# ==============================
+# Operating System
+# ==============================
+.DS_Store
+Thumbs.db

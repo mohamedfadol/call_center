@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <%- include('../partials/head.ejs') %>
+    </head>
+    <body>
+<bevatel-sidebar active="whatsapp-templates"></bevatel-sidebar>
+<main class="wt-page">
+<bevatel-header title="WhatsApp Templates" subtitle="Create, review and manage your approved message templates." eyebrow="Workspace / WhatsApp" icon="💬" show-menu="true"></bevatel-header>
+<div class="wt-content">
+    <section class="wt-banner">
+        <div>
+            <h2>Message templates</h2>
+            <p>Manage templates per WhatsApp Business Account. Meta reviews new and edited templates.</p>
+        </div>
+        <button id="wtNew" class="btn btn-success" disabled>+ New template</button>
+    </section>
+    <div id="wtNotice" role="status" class="alert alert-info" hidden></div>
+    <section class="wt-panel">
+        <div class="wt-toolbar">
+            <label>WhatsApp account
+                <select id="wtAccount" class="form-select"></select>
+            </label>
+            <label>Template name
+                <input id="wtSearch" class="form-control" placeholder="Search by exact name">
+            </label>
+            <button id="wtFind" class="btn btn-outline-secondary">Search / Refresh</button>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Language</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="wtRows"></tbody>
+            </table>
+        </div>
+        <div class="wt-toolbar">
+            <span id="wtCount"></span>
+            <button id="wtPrev" class="btn btn-outline-secondary" disabled>Previous</button>
+            <button id="wtNext" class="btn btn-outline-secondary" disabled>Next</button>
+        </div>
+    </section>
+</div>
+</main>
+<div class="modal fade" id="wtModal" tabindex="-1" aria-labelledby="wtTitle">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="wtTitle">Template</h2>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <form id="wtForm">
+                            <div class="row g-3">
+                                <label class="col-md-8">Name<input id="wtName" class="form-control" required pattern="[a-z0-9_]+" maxlength="512"></label>
+                                <label class="col-md-4">Language code<input id="wtLanguage" class="form-control" value="ar" required></label>
+                                <label class="col-12">
+                                    Category
+                                    <select id="wtCategory" class="form-select">
+                                        <option>UTILITY</option>
+                                        <option>MARKETING</option>
+                                    </select>
+                                </label>
+                                <label class="col-12">Header (optional)<input id="wtHeader" class="form-control" maxlength="60"></label>
+                                <label class="col-12">
+                                    Body
+                                    <textarea id="wtBody" class="form-control" rows="5" maxlength="1024" required dir="auto"></textarea>
+                                    <small>Use {{1}}, {{2}} for numbered variables.</small>
+                                </label>
+                                <label class="col-12">
+                                    Variable samples (one per line)
+                                    <textarea id="wtExamples" class="form-control" rows="3"></textarea>
+                                </label>
+                                <label class="col-12">
+                                    Footer
+                                    <input id="wtFooter" class="form-control" maxlength="60">
+                                </label><div class="col-12">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Buttons</strong>
+                                        <button type="button" id="wtAddButton" class="btn btn-sm btn-outline-secondary">+ Add button</button>
+                                    </div>
+                                    <div id="wtButtons">
+
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="wt-phone">
+                            <div class="wt-phone-top">WhatsApp preview</div>
+                            <div class="wt-bubble" dir="auto">
+                                <strong id="wtPreviewHeader"></strong>
+                                <div id="wtPreviewBody">
+
+                                </div>
+                                <small id="wtPreviewFooter"></small>
+                                <div id="wtPreviewButtons">
+
+                                </div>
+                            </div>
+                        </div>
+                        <p class="small text-secondary mt-3">Preview only. Meta determines approval and delivery eligibility.</p>
+                        <pre id="wtRaw" hidden></pre>
+                    </div>
+                </div>
+                <div id="wtFormError" class="alert alert-danger mt-3" hidden></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button id="wtSave" form="wtForm" class="btn btn-success" type="submit">Submit to Meta</button></div></div></div></div>
+<%- include('../partials/scripts.ejs') %>
+</body>
+</html>

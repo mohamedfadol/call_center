@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications | Tiara</title>
+  <link rel="stylesheet" href="/admin/assets/css/global-softphone.css?v=4">
+    <link rel="stylesheet" href="/admin/assets/css/bevatel-sidebar.css?v=9">
+
+  <link rel="stylesheet" href="/admin/assets/css/notifications-page.css?v=4"> 
+  <style>
+    body { margin: 0; background: #f5f7fb; font-family: Arial,sans-serif; color: #24364b; }
+    .page { max-width: 1050px; margin: 48px auto; padding: 0 20px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .page-header h1 { margin: 0; font-size: 26px; }
+    .page-header button { padding: 10px 16px; background: #2563eb; border: 0; border-radius: 8px; color: white; cursor: pointer; }
+    .page-card { background: white; border-radius: 12px; box-shadow: 0 3px 15px rgba(0,0,0,.04); overflow: hidden; }
+    .page-filters { display: flex; align-items: center; gap: 10px; padding: 20px; border-bottom: 1px solid #e5e7eb; }
+    .page-filters button { padding: 8px 16px; border: 1px solid #e2e8f0; background: white; border-radius: 8px; cursor: pointer; }
+    .page-filters button.active { background: #eff6ff; border-color: #2563eb; color: #2563eb; }
+    .page-pagination { display: flex; align-items: center; justify-content: center; gap: 15px; padding: 20px; }
+    .page-pagination button { padding: 8px 15px; cursor: pointer; }
+    .page-pagination button:disabled { opacity: .45; cursor: not-allowed; }
+    .back-link { display: inline-block; margin-bottom: 18px; color: #2563eb; text-decoration: none; }
+    #unreadCountText { margin-left: auto; color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="back-link" href="/admin/">← Back to dashboard</a>
+    
+    <bevatel-header
+      title="Notifications"
+      subtitle="Stay up to date with your workspace activity."
+      eyebrow="Workspace / Activity"
+      icon="🔔"
+      show-menu="false">
+
+      <div slot="actions">
+        <button id="markAll" type="button">
+          Mark all as read
+        </button>
+      </div>
+    </bevatel-header>
+
+    <section class="page-card">
+      <div class="page-filters">
+        <button id="filterAll" class="active" type="button">All</button>
+        <button id="filterUnread" type="button">Unread</button>
+        <span id="unreadCountText"></span>
+      </div>
+      <div id="allNotifications" aria-live="polite"></div>
+      <div class="page-pagination">
+        <button id="previousPage" type="button">Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="nextPage" type="button">Next</button>
+      </div>
+    </section>
+  </main>
+
+    <script src="/admin/assets/js/bevatel-sidebar.js?v=9"></script>
+
+  <script src="/admin/assets/js/global-softphone.js?v=9-persistent"></script>
+  <script src="/admin/components/bevatel-header.js?v=6"></script>
+  <script src="/admin/assets/js/api.js?v=6"></script>
+  <script defer src="/admin/assets/js/notifications-page.js?v=9"></script>
+</body>
+</html>

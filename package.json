@@ -1,0 +1,52 @@
+{
+  "name": "bevatel",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "prisma:format": "prisma format",
+    "prisma:validate": "prisma validate",
+    "seed": "tsx prisma/seed.ts",
+    "seed:channels": "tsx scripts/seed-channel-catalog.ts",
+    "seed:pbx-trunks": "tsx scripts/seed-pbx-trunks.ts",
+    "seed:rbac": "tsx scripts/seed-rbac.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-mariadb": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "axios": "^1.12.2",
+    "bcryptjs": "^3.0.2",
+    "bullmq": "^5.81.5",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.2",
+    "ejs": "^7.0.2",
+    "express": "^5.2.1",
+    "firebase-admin": "^14.5.1",
+    "helmet": "^8.3.0",
+    "http-proxy-middleware": "^3.0.5",
+    "ioredis": "^5.11.1",
+    "jsonwebtoken": "^9.0.3",
+    "mariadb": "^3.5.4",
+    "morgan": "^1.12.1",
+    "multer": "^2.4.0",
+    "sip.js": "^0.21.2",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "zod": "^4.6.4"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/morgan": "^1.9.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^24.3.1",
+    "esbuild": "^0.28.2",
+    "prisma": "^7.10.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
+  }
+}

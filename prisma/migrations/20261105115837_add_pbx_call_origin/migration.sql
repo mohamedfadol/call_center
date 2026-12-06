@@ -1,0 +1,2 @@
+ALTER TABLE `pbx_calls`
+    ADD COLUMN `origin` VARCHAR(10) NOT NULL DEFAULT 'API';

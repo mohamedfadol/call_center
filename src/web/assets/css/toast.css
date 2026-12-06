@@ -1,0 +1,133 @@
+.bevatel-toast-container {
+    position: fixed !important;
+    top: 20px;
+    right: 20px;
+    left: auto;
+    z-index: 20000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(400px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.bevatel-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #64748b;
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.15);
+    animation: bevatel-toast-enter 0.25s ease-out;
+    pointer-events: auto;
+}
+
+.bevatel-toast-success {
+    border-left-color: #16a34a;
+}
+
+.bevatel-toast-error {
+    border-left-color: #dc2626;
+}
+
+.bevatel-toast-warning {
+    border-left-color: #f59e0b;
+}
+
+.bevatel-toast-info {
+    border-left-color: #2563eb;
+}
+
+.bevatel-toast-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.bevatel-toast-success .bevatel-toast-icon {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.bevatel-toast-error .bevatel-toast-icon {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.bevatel-toast-warning .bevatel-toast-icon {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.bevatel-toast-info .bevatel-toast-icon {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.bevatel-toast-content {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: #475569;
+}
+
+.bevatel-toast-content strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: #0f172a;
+}
+
+.bevatel-toast-message {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.bevatel-toast-close {
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.bevatel-toast-close:hover {
+    color: #334155;
+}
+
+.bevatel-toast-exit {
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+@keyframes bevatel-toast-enter {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 576px) {
+    .bevatel-toast-container {
+        top: 12px;
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+}

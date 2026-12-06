@@ -1,0 +1,54 @@
+<%
+    const version = typeof assetVersion !== 'undefined' ? assetVersion : '1';
+%>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title><%= typeof title !== 'undefined' ? title : 'Dashboard' %> | Tiara</title>
+
+<% if (typeof googleFonts !== 'undefined' && googleFonts) { %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<% } %>
+
+<% if (typeof bootstrap !== 'undefined' && bootstrap) { %>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<% } %>
+
+<% if (typeof bootstrapIcons !== 'undefined' && bootstrapIcons) { %>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<% } %>
+
+<% if (typeof quill !== 'undefined' && quill) { %>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<% } %>
+
+<% if (typeof sharedCss !== 'undefined' && sharedCss) { %>
+    <link rel="stylesheet" href="/admin/assets/shared.css?v=<%= version %>">
+<% } %>
+
+<% if (typeof sidebar !== 'undefined' && sidebar) { %>
+    <link rel="stylesheet" href="/admin/assets/css/bevatel-sidebar.css?v=<%= version %>">
+<% } %>
+
+<% if (typeof toast !== 'undefined' && toast) { %>
+    <link rel="stylesheet" href="/admin/assets/css/toast.css?v=<%= version %>">
+<% } %>
+
+<% if (typeof softphone !== 'undefined' && softphone) { %>
+    <link rel="stylesheet" href="/admin/assets/css/global-softphone.css?v=<%= version %>">
+<% } %>
+
+<% if (typeof notificationStyles !== 'undefined' && notificationStyles) { %>
+    <link rel="stylesheet" href="/admin/assets/css/notifications-page.css?v=<%= version %>">
+<% } %>
+
+<%
+    const styles = typeof pageStyles !== 'undefined' ? pageStyles : [];
+    styles.forEach(function(file) {
+    const src = file.startsWith('/admin/') ? file : '/admin/assets/css/' + file;
+%>
+    <link rel="stylesheet" href="<%= src %>?v=<%= version %>">
+<% }); %>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Chat</title>
+    <link rel="stylesheet" href="/widget/widget.css">
+</head>
+
+<body>
+<div id="bevatel-chat">
+    <header class="chat-header">
+        <h1 id="chat-title" class="chat-title">Support</h1>
+        <div class="chat-status">Online</div>
+    </header>
+
+    <main id="chat-messages" class="chat-messages"></main>
+    <form id="chat-form" class="chat-form">
+        <input
+            id="chat-input"
+            class="chat-input"
+            type="text"
+            maxlength="4000"
+            autocomplete="off"
+            placeholder="Type a message..."
+        >
+
+        <button
+            id="chat-send"
+            class="chat-send"
+            type="submit"
+        >
+            ➤
+        </button>
+    </form>
+
+</div>
+<script src="/widget/js/widget.js?v=5" defer></script>
+</body>
+</html>

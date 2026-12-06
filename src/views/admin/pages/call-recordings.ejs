@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>  
+   <%- include('../partials/head.ejs') %>
+</head>
+<body>
+  <bevatel-sidebar active="call-recordings"></bevatel-sidebar>
+  <main class="recordings-page">
+    <bevatel-header title="Call Recordings" subtitle="Listen to, review and download your Grandstream call recordings." eyebrow="Workspace / Calls" icon="🎧" show-menu="true">
+      <div slot="actions" class="d-flex align-items-center gap-3">
+        <span class="rec-secure"><span class="rec-secure-dot"></span> Secure recordings</span>
+        <button type="button" class="btn rec-btn-outline" id="refreshRecordings"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </div>
+    </bevatel-header>
+    <div class="rec-page-body">
+      <section class="rec-banner">
+        <div class="rec-banner-icon"><i class="bi bi-soundwave"></i></div>
+        <div><strong>Every conversation, ready to revisit.</strong><p>Review recordings securely without leaving your workspace.</p></div>
+        <span class="rec-banner-decor" aria-hidden="true">♫</span>
+      </section>
+      <section class="rec-overview" aria-label="Recording overview">
+        <div class="rec-stat">
+            <span class="rec-stat-icon purple">
+                <i class="bi bi-collection-play"></i>
+            </span>
+            <div>
+                <strong id="recordingTotal">0</strong>
+                <span>Total recordings</span>
+            </div>
+        </div>
+        <div class="rec-stat">
+            <span class="rec-stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </span>
+        <div>
+            <strong id="recordingAvailable">0</strong>
+            <span>Available on this page</span>
+        </div>
+    </div>
+        <div class="rec-stat">
+            <span class="rec-stat-icon blue">
+                <i class="bi bi-clock-history"></i>
+            </span>
+            <div>
+                <strong id="recordingDuration">0:00</strong>
+                <span>Duration on this page</span>
+            </div>
+        </div>
+      </section>
+      <section class="rec-section">
+        <div class="rec-section-top">
+          <div>
+            <h2>Recording library <span id="recordingCount" class="rec-count">0</span></h2>
+            <p>Find a call and select Play to listen or Download to save a WAV file.</p>
+        </div>
+          <div class="rec-filters">
+            <label class="rec-search">
+                <i class="bi bi-search"></i>
+                <input id="recordingSearch" type="search" placeholder="Search current page..." aria-label="Search current page">
+            </label>
+            <select id="recordingStatus" aria-label="Filter recording status">
+                <option value="">All statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="AVAILABLE">Available</option>
+                <option value="MISSING">Missing</option>
+                <option value="FAILED">Failed</option>
+            </select> 
+          </div>
+        </div>
+        <div class="rec-table-card">
+          <div class="table-responsive">
+            <table class="table rec-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Recorded at</th>
+                        <th>Caller</th>
+                        <th>Callee</th>
+                        <th>Duration</th>
+                        <th>CDR ID</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                    <tbody id="recordingsTable">
+                        <tr>
+                            <td colspan="7" class="rec-empty">Loading recordings...</td>
+                        </tr>
+                    </tbody>
+                </table>
+          </div>
+          <div class="rec-pagination">
+            <span id="recordingsPageInfo">Page 1 of 1</span>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn rec-btn-outline" id="recordingsPrev">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </button>
+                <button type="button" class="btn rec-btn-outline" id="recordingsNext">Next 
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div class="modal fade" id="recordingPlayerModal" tabindex="-1" aria-labelledby="recordingPlayerTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rec-player-modal">
+            <div class="modal-header border-0 pb-0"><div>
+                <span class="rec-eyebrow">CALL RECORDING</span>
+                <h5 class="modal-title fw-bold" id="recordingPlayerTitle">Audio player</h5>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <div class="rec-player-icon">
+                <i class="bi bi-soundwave"></i>
+            </div>
+            <p id="recordingPlayerMeta" class="rec-player-meta"></p>
+            <audio id="recordingAudio" controls preload="metadata" class="w-100"></audio>
+            <div id="recordingPlayerMessage" class="rec-player-message" role="status"></div>
+        </div>
+        <div class="modal-footer border-0">
+            <button type="button" class="btn rec-btn-outline" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn rec-btn-primary" id="recordingModalDownload">
+                <i class="bi bi-download"></i> Download WAV</button>
+            </div>
+        </div>
+    </div>
+  </div>
+<%- include('../partials/scripts.ejs') %>
+</body>
+</html>

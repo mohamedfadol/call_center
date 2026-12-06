@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('../partials/head.ejs') %>
+</head>
+<body>
+
+    <main class="page">
+        <a class="back-link" href="/admin/">
+            ← Back to dashboard
+        </a>
+        <bevatel-header
+            title="Notifications"
+            subtitle="Stay up to date with your workspace activity."
+            eyebrow="Workspace / Activity"
+            icon="🔔"
+            show-menu="false"
+        >
+
+            <div slot="actions">
+                <button id="markAll" type="button">
+                    Mark all as read
+                </button>
+            </div>
+        </bevatel-header>
+        <section class="page-card">
+            <div class="page-filters">
+                <button id="filterAll" class="active" type="button">
+                    All
+                </button>
+
+                <button id="filterUnread" type="button">
+                    Unread
+                </button>
+
+                <span id="unreadCountText"></span>
+
+            </div>
+
+            <div id="allNotifications" aria-live="polite"></div>
+            <div class="page-pagination">
+                <button id="previousPage" type="button">
+                    Previous
+                </button>
+                <span id="pageInfo">Page 1</span>
+                <button id="nextPage" type="button">Next</button>
+            </div>
+        </section>
+    </main>
+    <%- include('../partials/scripts.ejs') %>
+</body>
+</html>

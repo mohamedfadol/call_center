@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><%- include('../partials/head.ejs') %></head>
+<body class="bg-light">
+    <bevatel-sidebar id="rbacSidebar" active="permissions"></bevatel-sidebar>
+<main class="users-shell container-fluid px-3 px-lg-5 py-4">
+<bevatel-header title="<%= title %>" subtitle="Manage workspace access and permissions." eyebrow="Workspace / Settings" icon="🔐" show-menu="true"><div slot="actions"><button id="addRole" class="btn btn-primary rounded-3 px-4" hidden>＋ Add role</button></div></bevatel-header>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <span>Roles</span>
+            <strong id="roleCount">0</strong>
+        </div></div><div class="col-md-4">
+            <div class="stat-card">
+                <span>Permissions</span>
+                <strong id="permissionCount">0</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <span>Assigned users (role links)</span>
+            <strong id="assignmentCount">0</strong>
+        </div>
+    </div>
+</div>
+<section class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold m-0"><%= title %></h2>
+            <button id="reload" class="btn btn-outline-secondary btn-sm">↻ Refresh</button>
+        </div>
+        <input id="search" class="form-control mb-3" placeholder="Search..." maxlength="120">
+        <div id="error" class="alert alert-danger" hidden></div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead id="columns"></thead>
+                <tbody id="rows">
+                    <tr>
+                        <td>Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button id="prev" class="btn btn-outline-secondary btn-sm">Previous</button>
+            <span id="count" class="small text-secondary"></span>
+            <button id="next" class="btn btn-outline-secondary btn-sm">Next</button>
+        </div>
+    </div>
+</section>
+</main>
+<div class="modal fade" id="editor" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <form id="editForm" class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0">
+                <h5 id="editTitle" class="modal-title fw-bold"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="editBody"></div>
+            <div class="modal-footer border-0">
+                <button type="button" class("btn btn-light", data-bs-dismiss("modal"))>Cancel</button>
+                <button id("save", class("btn btn-primary", type("submit")))>Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+<%- include('../partials/scripts.ejs') %></body></html>
+
