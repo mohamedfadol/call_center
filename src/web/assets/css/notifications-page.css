@@ -2,20 +2,20 @@
 /* ========================================
    Notification Bell
 ======================================== */
-body {
+body:has(.notifications-page) {
     margin: 0;
     background: #f5f7fb;
     font-family: Arial, sans-serif;
     color: #24364b;
 }
 
-.page {
+.notifications-page {
     max-width: 1050px;
     margin: 48px auto;
     padding: 0 20px;
 }
 
-.page-header {
+.notifications-page .page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -23,12 +23,12 @@ body {
     margin-bottom: 24px;
 }
 
-.page-header h1 {
+.notifications-page .page-header h1 {
     margin: 0;
     font-size: 26px;
 }
 
-.page-header button {
+.notifications-page .page-header button {
     padding: 10px 16px;
     background: #2563eb;
     border: 0;
@@ -37,14 +37,14 @@ body {
     cursor: pointer;
 }
 
-.page-card {
+.notifications-page .page-card {
     background: white;
     border-radius: 12px;
     box-shadow: 0 3px 15px rgba(0, 0, 0, .04);
     overflow: hidden;
 }
 
-.page-filters {
+.notifications-page .page-filters {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -52,7 +52,7 @@ body {
     border-bottom: 1px solid #e5e7eb;
 }
 
-.page-filters button {
+.notifications-page .page-filters button {
     padding: 8px 16px;
     border: 1px solid #e2e8f0;
     background: white;
@@ -60,13 +60,13 @@ body {
     cursor: pointer;
 }
 
-.page-filters button.active {
+.notifications-page .page-filters button.active {
     background: #eff6ff;
     border-color: #2563eb;
     color: #2563eb;
 }
 
-.page-pagination {
+.notifications-page .page-pagination {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -74,24 +74,24 @@ body {
     padding: 20px;
 }
 
-.page-pagination button {
+.notifications-page .page-pagination button {
     padding: 8px 15px;
     cursor: pointer;
 }
 
-.page-pagination button:disabled {
+.notifications-page .page-pagination button:disabled {
     opacity: .45;
     cursor: not-allowed;
 }
 
-.back-link {
+.notifications-page .back-link {
     display: inline-block;
     margin-bottom: 18px;
     color: #2563eb;
     text-decoration: none;
 }
 
-#unreadCountText {
+.notifications-page #unreadCountText {
     margin-left: auto;
     color: #64748b;
     font-size: 13px;
