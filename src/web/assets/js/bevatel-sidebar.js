@@ -1,10 +1,56 @@
+const BV_SIDEBAR_RULES = Object.freeze({
+  dashboard: ['dashboard.view'],
+  conversations: ['conversations.view.own', 'conversations.view.team', 'conversations.view.organization'],
+  contacts: ['contacts.view'],
+  'whatsapp-templates': ['whatsapp.templates.view'],
+  campaigns: ['campaigns.view'], teams: ['teams.view'], users: ['users.view'],
+  roles: 'platform', permissions: 'platform', 'user-role-assignments': 'platform',
+  channels: ['channels.view'], 'sip-management': ['sip.manage', 'sip.assign'],
+  'pbx-servers': 'platform', 'pbx-routing': ['pbx.routing.view'],
+  'ring-groups': ['ringgroups.view'], 'call-recordings': ['recordings.play'],
+  reports: ['reports.view'], settings: ['settings.view'], notifications: ['notifications.view']
+});
+
+function bvSidebarStore() {
+  let host = window;
+  try { if (window.parent !== window && window.parent.__bevatelPersistentShell) host = window.parent; } catch (_) {}
+  return host.__bvSidebarPermissionStore ||= { token: null, data: null, until: 0, pending: null };
+}
+
+async function bvSidebarPermissions() {
+  const token = localStorage.getItem('bevatel_token');
+  const store = bvSidebarStore();
+  if (store.token !== token) Object.assign(store, { token, data: null, until: 0, pending: null });
+  if (!token) return null;
+  if (store.pending) return store.pending;
+  if (Date.now() < store.until) return store.data;
+  const task = (async () => {
+    try {
+      const result = await window.apiRequest('/api/auth/me/permissions', {
+        showErrors: false, redirectOnUnauthorized: false, cache: 'no-store',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = result?.data;
+      if (!result?.success || !Array.isArray(data?.permissions) || typeof data.platformAdmin !== 'boolean') throw new Error('Invalid permission response');
+      if (store.token === token) { store.data = data; store.until = Date.now() + 60000; }
+      return data;
+    } catch (error) {
+      if (store.token === token) { store.data = null; store.until = Date.now() + (error.status === 429 ? 60000 : 15000); }
+      return null;
+    }
+  })();
+  store.pending = task;
+  try { return await task; } finally { if (store.pending === task) store.pending = null; }
+}
+
 class BevatelSidebar extends HTMLElement {
   connectedCallback() {
     if (this.dataset.initialized === 'true') return;
     this.dataset.initialized = 'true';
-    const activePage = this.getAttribute('active') || 'dashboard';
+    const activePage = location.pathname.replace(/\/$/, '').split('/').pop();
+    const currentPage = activePage === 'admin' ? 'dashboard' : activePage;
     const items = [
-      ['dashboard', '/admin/', 'Dashboard', 'layout-dashboard'],
+      ['dashboard', '/admin/dashboard', 'Dashboard', 'layout-dashboard'],
       ['conversations', '/admin/conversations', 'Conversations', 'messages-square'],
       ['contacts', '/admin/contacts', 'Contacts', 'contact-round'],
       ['whatsapp-templates', '/admin/whatsapp-templates', 'WhatsApp Templates', 'file-text'],
@@ -24,28 +70,67 @@ class BevatelSidebar extends HTMLElement {
     ];
     this.innerHTML = `
       <aside class="app-sidebar" aria-label="Main sidebar">
-        <a class="app-sidebar-logo" href="/admin/" aria-label="Bevatel home">
+        <a class="app-sidebar-logo" href="/admin/profile" aria-label="Bevatel home">
           <span class="app-sidebar-logo-inner">B</span>
         </a>
         <div class="app-sidebar-divider"></div>
         <nav class="app-sidebar-navigation" aria-label="Main navigation">
-          ${items.map(([page, href, title, icon]) => this.createItem({ page, activePage, href, title, icon })).join('')}
+          ${items.map(([page, href, title, icon]) => this.createItem({ page, activePage: currentPage, href, title, icon })).join('')}
         </nav>
         <div class="app-sidebar-bottom">
-          ${this.createItem({page:'settings',activePage,href:'/admin/settings',title:'Settings',icon:'settings'})}
-          <button id="notificationBell" type="button" class="app-sidebar-item app-sidebar-button notification-bell" title="Notifications" aria-label="Notifications" aria-controls="notificationDrawer" aria-expanded="false">
+          ${this.createItem({page:'settings',activePage: currentPage,href:'/admin/settings',title:'Settings',icon:'settings'})}
+          <button id="notificationBell" data-bv-permission="notifications" style="display:none!important" type="button" class="app-sidebar-item app-sidebar-button notification-bell" title="Notifications" aria-label="Notifications" aria-controls="notificationDrawer" aria-expanded="false">
             ${this.icon('bell')}<span id="notificationBadge" class="notification-badge" hidden>0</span><span class="app-sidebar-tooltip">Notifications</span>
           </button>
           <button id="sidebar-logout-button" type="button" class="app-sidebar-item app-sidebar-button" title="Logout" aria-label="Logout">
             ${this.icon('log-out')}<span class="app-sidebar-tooltip">Logout</span>
           </button>
-          <a id="sidebar-user-avatar" href="/admin/profile" class="app-sidebar-user-avatar ${activePage === 'profile' ? 'active' : ''}" title="My Profile" aria-label="My Profile">
+          <a id="sidebar-user-avatar" href="/admin/profile" class="app-sidebar-user-avatar ${currentPage === 'profile' ? 'active' : ''}" title="My Profile" aria-label="My Profile">
             <span id="sidebar-user-initials" class="app-sidebar-user-initials">U</span><span class="app-sidebar-tooltip">My Profile</span>
           </a>
         </div>
       </aside>`;
     this.initializeUser();
     this.initializeLogout();
+    this.onPermissionRefresh = () => { if (!document.hidden) void this.refreshPermissions(); };
+    this.onPermissionStorage = event => {
+      if (event.key === 'bevatel_token' || event.key === null) {
+        this.applyPermissions(null);
+        void this.refreshPermissions();
+      }
+    };
+    document.addEventListener('visibilitychange', this.onPermissionRefresh);
+    window.addEventListener('storage', this.onPermissionStorage);
+    this.permissionInterval = setInterval(this.onPermissionRefresh, 60000);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', this.onPermissionRefresh, { once: true });
+    else void this.refreshPermissions();
+  }
+  disconnectedCallback() {
+    clearInterval(this.permissionInterval);
+    document.removeEventListener('DOMContentLoaded', this.onPermissionRefresh);
+    document.removeEventListener('visibilitychange', this.onPermissionRefresh);
+    window.removeEventListener('storage', this.onPermissionStorage);
+    delete this.dataset.initialized;
+  }
+  async refreshPermissions() {
+    const token = localStorage.getItem('bevatel_token');
+    const sequence = this.permissionSequence = (this.permissionSequence || 0) + 1;
+    const data = await bvSidebarPermissions();
+    if (!this.isConnected || sequence !== this.permissionSequence || token !== localStorage.getItem('bevatel_token')) return;
+    this.applyPermissions(data);
+  }
+  applyPermissions(data) {
+    const permissions = new Set(data?.permissions || []);
+    let first = null;
+    for (const item of this.querySelectorAll('[data-bv-permission]')) {
+      const key = item.dataset.bvPermission;
+      const rule = BV_SIDEBAR_RULES[key];
+      // Settings has no registered page in this snapshot.
+      const allowed = key !== 'settings' && !!data && (rule === 'platform' ? data.platformAdmin === true : Array.isArray(rule) && rule.some(p => permissions.has(p)));
+      if (allowed) { item.style.removeProperty('display'); if (!first && item.tagName === 'A') first = item; }
+      else item.style.setProperty('display', 'none', 'important');
+    }
+    this.querySelector('.app-sidebar-logo').href = first?.href || '/admin/profile';
   }
   icon(name) {
     const paths = {
@@ -80,7 +165,7 @@ class BevatelSidebar extends HTMLElement {
   }
   createItem({page,activePage,href,title,icon}) {
     const active = page === activePage;
-    return `<a href="${href}" class="app-sidebar-item ${active ? 'active' : ''}" title="${title}" aria-label="${title}" ${active ? 'aria-current="page"' : ''}>${this.icon(icon)}<span class="app-sidebar-tooltip">${title}</span></a>`;
+    return `<a href="${href}" data-bv-permission="${page}" style="display:none!important" class="app-sidebar-item ${active ? 'active' : ''}" title="${title}" aria-label="${title}" ${active ? 'aria-current="page"' : ''}>${this.icon(icon)}<span class="app-sidebar-tooltip">${title}</span></a>`;
   }
   initializeUser() {
     const avatar = this.querySelector('#sidebar-user-avatar');
