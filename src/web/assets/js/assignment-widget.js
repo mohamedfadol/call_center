@@ -160,36 +160,104 @@
   const historyButton = $('assignment-history-button');
   if (historyButton) {
     const holder = document.createElement('div');
-    holder.innerHTML = `<div class="modal fade" tabindex="-1" aria-label="Assignment history"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Assignment history</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body" data-history></div></div></div></div>`;
+    holder.innerHTML = `<div class="modal fade" id="assignmentHistoryModal" tabindex="-1" aria-labelledby="assignmentHistoryTitle" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+          <div class="modal-header px-4 py-3 gap-3">
+            <span class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 fs-4" aria-hidden="true">&#8634;</span>
+            <div class="flex-grow-1"><h5 class="modal-title fw-bold" id="assignmentHistoryTitle">Assignment History</h5><div class="small text-muted">Track conversation ownership and transfers</div></div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body bg-body-tertiary px-3 px-md-4 py-4" data-history aria-live="polite"></div>
+          <div class="modal-footer px-4"><span class="small text-muted me-auto">Asia/Riyadh (UTC+3)</span><button type="button" class="btn btn-outline-secondary rounded-3 px-4" data-bs-dismiss="modal">Close</button></div>
+        </div>
+      </div>
+    </div>`;
     const element = holder.firstElementChild;
     document.body.append(element);
     const modal = new bootstrap.Modal(element);
     const body = element.querySelector('[data-history]');
     let requestNumber = 0;
+    const make = (tag, classes, value) => {
+      const node = document.createElement(tag);
+      node.className = classes;
+      if (value !== undefined) node.textContent = value;
+      return node;
+    };
+    const dateFormat = new Intl.DateTimeFormat('en-GB', {dateStyle:'long', timeZone:'Asia/Riyadh'});
+    const timeFormat = new Intl.DateTimeFormat('en-GB', {timeStyle:'medium', timeZone:'Asia/Riyadh'});
+    const name = value => value || 'Unassigned';
+    function person(label, value, active) {
+      const panel = make('div','flex-fill rounded-3 border bg-body p-3 text-break');
+      panel.style.minWidth = '0';
+      panel.append(make('div','small text-muted mb-2',label));
+      const initials = value ? value.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase() : '–';
+      const avatar = make('span',`d-inline-flex align-items-center justify-content-center rounded-circle mb-2 fw-semibold ${active?'bg-primary bg-opacity-10 text-primary':'bg-secondary bg-opacity-10 text-secondary'}`,initials);
+      avatar.style.width = avatar.style.height = '36px';
+      panel.append(avatar,make('div','fw-semibold',name(value)));
+      return panel;
+    }
+    function render(events) {
+      body.replaceChildren();
+      if (!Array.isArray(events)) throw new Error('Invalid assignment history response.');
+      if (!events.length) {
+        body.append(make('div','text-center py-5 text-muted','No recorded assignment events yet.'));
+        return;
+      }
+      const summary = make('div','row g-2 mb-4');
+      for (const [label,value] of [['Last recorded agent',events[0].toAgentName],['Last recorded team',events[0].toTeamName]]) {
+        const col = make('div','col-12 col-sm-6');
+        const card = make('div','border rounded-3 bg-body p-3 h-100');
+        card.append(make('div','small text-muted mb-1',label),make('div','fw-bold text-break',name(value)));
+        col.append(card); summary.append(col);
+      }
+      body.append(summary);
+      const heading = make('div','d-flex justify-content-between align-items-center mb-3');
+      heading.append(make('div','fw-bold','Activity timeline'),make('span','small text-muted',`${events.length} ${events.length===1?'event':'events'} shown`));
+      body.append(heading);
+      let previousDay = '';
+      for (const event of events) {
+        const date = new Date(event.createdAt);
+        const valid = Number.isFinite(date.getTime());
+        const day = valid ? dateFormat.format(date) : 'Unknown date';
+        if (day !== previousDay) { body.append(make('div','small fw-semibold text-muted mt-3 mb-2',day)); previousDay = day; }
+        const teamChanged = event.fromTeamId !== event.toTeamId;
+        const agentChanged = event.fromAgentId !== event.toAgentId;
+        const title = teamChanged ? (event.toTeamId ? (event.fromTeamId?'Team transferred':'Team assigned'):'Team unassigned') : agentChanged ? (event.toAgentId ? (event.fromAgentId?'Agent reassigned':'Agent assigned'):'Agent unassigned') : 'Assignment updated';
+        const row = make('div','d-flex gap-2 gap-md-3 mb-3 align-items-start');
+        const dot = make('span','rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0','↔');
+        dot.style.width = dot.style.height = '34px'; dot.setAttribute('aria-hidden','true');
+        const card = make('div','border rounded-4 bg-body p-3 flex-grow-1'); card.style.minWidth='0';
+        const header = make('div','d-flex flex-wrap justify-content-between gap-2 mb-3');
+        header.append(make('strong','',title),make('span','small text-muted',valid?timeFormat.format(date):'Unknown time'));
+        const people = make('div','d-flex flex-column flex-sm-row align-items-stretch gap-2 mb-3');
+        const arrow = make('span','align-self-center text-muted','→'); arrow.setAttribute('aria-hidden','true');
+        people.append(person('Previous agent',event.fromAgentName,false),arrow,person('New agent',event.toAgentName,true));
+        const team = make('div','small text-break mb-3',teamChanged?`Team: ${name(event.fromTeamName)} → ${name(event.toTeamName)}`:`Team: ${name(event.toTeamName)} · unchanged`);
+        const actor = make('div','border-top pt-3 small text-break');
+        actor.append(make('span','text-muted','Performed by: '),make('strong','',event.actorName || (event.actorId?'Unavailable user':'System')));
+        card.append(header,people,team,actor); row.append(dot,card); body.append(row);
+      }
+      body.append(make('div','small text-center text-muted pt-2',events.length>=100?'Showing up to 100 latest recorded events.':'End of available recorded history.'));
+    }
+    element.addEventListener('hidden.bs.modal', () => { requestNumber++; });
     historyButton.addEventListener('click', async () => {
       const id = getAssignmentConversationId();
       if (!id) { warningModal.show(); return; }
       const number = ++requestNumber;
-      body.textContent = 'Loading assignment history…';
+      const loadingState = make('div','text-center py-5 text-muted');
+      const spinner = make('span','spinner-border spinner-border-sm me-2'); spinner.setAttribute('aria-hidden','true');
+      loadingState.append(spinner,document.createTextNode('Loading assignment history…'));
+      body.replaceChildren(loadingState);
       modal.show();
       try {
         const events = await api(`/conversations/${encodeURIComponent(id)}/assignment-history`);
-        if (number !== requestNumber || id !== getAssignmentConversationId()) { if (number === requestNumber) body.textContent = 'Conversation changed. Reopen history.'; return; }
-        body.replaceChildren();
-        if (!events.length) body.textContent = 'No recorded assignment events.';
-        for (const event of events) {
-          const item = document.createElement('div');
-          item.className = 'border-bottom py-3';
-          const lines = [
-            `Agent: ${event.fromAgentName || 'Unassigned'} → ${event.toAgentName || 'Unassigned'}`,
-            `Team: ${event.fromTeamName || 'Unassigned'} → ${event.toTeamName || 'Unassigned'}`,
-            `By: ${event.actorName || 'Unavailable user'}`,
-            new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Riyadh' }).format(new Date(event.createdAt)) + ' (Riyadh)',
-          ];
-          lines.forEach((line, index) => { const row = document.createElement('div'); row.className = index === 0 ? 'fw-semibold' : 'small text-muted'; row.textContent = line; item.append(row); });
-          body.append(item);
-        }
-      } catch (error) { if (number === requestNumber) body.textContent = error.message; }
+        if (number !== requestNumber) return;
+        if (id !== getAssignmentConversationId()) { body.textContent = 'Conversation changed. Reopen history.'; return; }
+        render(events);
+      } catch (error) {
+        if (number === requestNumber) body.replaceChildren(make('div','alert alert-danger mb-0',error.message || 'Unable to load history.'));
+      }
     });
   }
 
