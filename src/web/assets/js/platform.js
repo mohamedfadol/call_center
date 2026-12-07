@@ -27,7 +27,8 @@
         {
             label: 'Packages',
             icon: 'package',
-            permission: 'platform.plans.view'
+            permission: 'platform.plans.view',
+            path: '/platform/plans'
         },
         {
             label: 'Subscriptions',
@@ -405,6 +406,7 @@
 
             $('platformApp').classList.remove('d-none');
 
+            if ($('catalogContent')) { await window.initializePlatformCatalog(apiRequest, permissions); return; }
             if ($('organizationsContent')) {
                 await initializeOrganizations(permissions);
                 return;

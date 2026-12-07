@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> | Tiara Call Center</title>
+    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/css/platform.css">
+</head>
+
+<body class="platform-dashboard">
+<div id="platformApp" class="d-none">
+    <aside id="platformSidebar" class="platform-sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i data-lucide="headset"></i>
+            </div>
+
+            <div>
+                <strong>Bevatel</strong>
+                <small>Platform Admin</small>
+            </div>
+        </div>
+
+        <div class="sidebar-caption">WORKSPACE</div>
+
+        <nav id="platformNavigation"></nav>
+
+        <div class="sidebar-footer">
+            <button id="logoutButton"
+                    class="sidebar-link border-0 w-100">
+                <i data-lucide="log-out"></i>
+                <span>Sign out</span>
+            </button>
+        </div>
+
+    </aside>
+
+    <main class="platform-main">
+
+        <header class="platform-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button id="sidebarToggle"
+                        class="btn btn-light"
+                        aria-label="Toggle sidebar">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div>
+                    <strong>Packages</strong>
+                    <div class="small text-secondary">
+                        Administration workspace
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="profile-avatar">
+                    <i data-lucide="user-round"></i>
+                </div>
+
+                <div class="d-none d-sm-block">
+                    <div id="platformUserName"
+                         class="fw-semibold"></div>
+
+                    <small id="platformUserRole"
+                           class="text-secondary"></small>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="container-fluid p-3 p-lg-4">
+
+            <div id="dashboardError"
+                 class="alert alert-danger d-none"
+                 role="alert"></div>
+
+<div id="catalogContent" class="d-none">
+<h3>Packages &amp; Features</h3><div class="d-flex gap-2 mb-3"><button id="catPlans" class="btn btn-outline-primary">Packages</button><button id="catFeatures" class="btn btn-outline-primary">Features</button><button id="catAdd" class="btn btn-primary">Add</button></div>
+<form id="catFilter" class="row g-2 mb-3"><div class="col"><input id="catSearch" class="form-control" placeholder="Search"></div><div class="col"><select id="catStatus" class="form-select"><option value="">All statuses</option><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select></div><div class="col-auto"><button class="btn btn-primary">Search</button></div></form>
+<div id="catEditor" class="platform-card mb-3 d-none"></div><div id="catRows" class="row g-3"></div><div class="d-flex gap-2 align-items-center mt-3"><button id="catPrev" class="btn btn-outline-secondary">Previous</button><span id="catPage"></span><button id="catNext" class="btn btn-outline-secondary">Next</button></div></div>
+        </section>
+
+        <footer class="platform-footer">
+            Bevatel Platform Administration
+        </footer>
+
+    </main>
+
+</div>
+
+<div id="platformLoading"
+     class="min-vh-100 d-flex
+            align-items-center justify-content-center">
+
+    <div class="spinner-border text-primary"
+         role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+
+</div>
+
+<script src="/assets/vendor/lucide/lucide.min.js"></script>
+<script src="/assets/js/platform-catalog.js"></script>
+<script src="/assets/js/platform.js"></script>
+
+</body>
+</html>

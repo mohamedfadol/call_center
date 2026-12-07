@@ -19,6 +19,7 @@ import {
 
 import organizationsRouter from './organizations/organization.routes';
 
+import catalogRouter from './subscriptions/catalog.routes';
 const router = Router();
 
 router.use((request, response, next) => {
@@ -53,6 +54,7 @@ router.use(
 
 router.use('/auth', platformAuthRouter);
 router.use('/organizations', organizationsRouter);
+
 
 router.get(
     '/dashboard',
@@ -122,4 +124,5 @@ router.get(
     },
 );
 
+router.use(catalogRouter);
 export default router;
