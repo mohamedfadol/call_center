@@ -53,7 +53,7 @@ router.post('/login', async (request, response, next) => {
         role: true,
         status: true,
         organization: {
-          select: { id: true, name: true, slug: true },
+          select: { id: true, name: true, slug: true, status: true },
         },
       },
     });
@@ -82,11 +82,14 @@ router.post('/login', async (request, response, next) => {
     }
 
     const user = matches[0];
+    if (user.organization.status !== 'ACTIVE') {
+      return response.status(403).json({ success: false, code: `ORGANIZATION_${user.organization.status}`, message: 'Organization is not active.' });
+    }
     if (user.status !== 'ACTIVE') {
       return response.status(403).json({
         success: false,
-        message: 'Your account is suspended.',
-        code: 'ACCOUNT_SUSPENDED',
+        message: 'Your account is not active.',
+        code: `ACCOUNT_${user.status}`,
       });
     }
 

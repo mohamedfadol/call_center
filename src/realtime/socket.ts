@@ -47,9 +47,9 @@ async function authenticateSocket(socket: Socket): Promise<SocketUser>
     throw new Error('JWT_SECRET is not configured',);
   }
 
-  const decoded = jwt.verify(token,secret) as TokenPayload;
+  const decoded = jwt.verify(token,secret, { algorithms: ['HS256'] }) as TokenPayload;
   const userId = decoded.sub ?? decoded.id ?? decoded.userId;
-  if (!userId) {
+  if (!userId || typeof decoded.organizationId !== 'string') {
     throw new Error('Invalid token payload',);
   }
 
@@ -58,6 +58,8 @@ async function authenticateSocket(socket: Socket): Promise<SocketUser>
       where: {
         id: userId,
         status: 'ACTIVE',
+        organizationId: decoded.organizationId,
+        organization: { status: 'ACTIVE' },
       },
 
       select: {
@@ -114,9 +116,21 @@ export function initializeSocket(httpServer: HttpServer): Server {
 
  
   io.on('connection', (socket) => {
-    const user = socket.data.user as SocketUser;
-    // console.log(`Socket connected: ${user.email} (${socket.id})`);
-
+    const user = socket.data.user as SocketUser; 
+    socket.use(async (_packet, next) => {
+      try {
+        await authenticateSocket(socket);
+        next();
+      } catch {
+        next(new Error('Unauthorized'));
+        socket.disconnect(true);
+      }
+    });
+    const accessTimer = setInterval(async () => {
+      try { await authenticateSocket(socket); }
+      catch { socket.disconnect(true); }
+    }, 15000);
+    socket.once('disconnect', () => clearInterval(accessTimer));
     socket.join(organizationRoom(user.organizationId));
     socket.join(userRoom(user.id));
 
@@ -155,6 +169,7 @@ export function initializeSocket(httpServer: HttpServer): Server {
     socket.on(
       'typing:start',
       (data: { conversationId: string }) => {
+        if (typeof data?.conversationId !== 'string' || !socket.rooms.has(conversationRoom(data.conversationId))) return;
         socket.to(conversationRoom(data.conversationId)).emit(
           'typing:start',
           {
@@ -171,6 +186,7 @@ export function initializeSocket(httpServer: HttpServer): Server {
     socket.on(
       'typing:stop',
       (data: { conversationId: string }) => {
+        if (typeof data?.conversationId !== 'string' || !socket.rooms.has(conversationRoom(data.conversationId))) return;
         socket.to(conversationRoom(data.conversationId)).emit(
           'typing:stop',
           {
@@ -199,8 +215,6 @@ export function initializeSocket(httpServer: HttpServer): Server {
       organizationId: String(user.organizationId),
     };
   });
-
-  // console.log('[Socket] Socket.IO initialized with Agent Presence');
 
   return io;
 }

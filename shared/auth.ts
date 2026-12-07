@@ -29,45 +29,7 @@ export function signToken(user: AuthUser): string {
   );
 }
 
-export function authMiddleware(
-  request: AuthRequest,
-  response: Response,
-  next: NextFunction,
-) {
-  const authorization = request.headers.authorization;
-
-  if (!authorization) {
-    return response.status(401).json({
-      success: false,
-      message: 'Authorization header is required',
-    });
-  }
-
-  const [type, token] = authorization.split(' ');
-
-  if (type !== 'Bearer' || !token) {
-    return response.status(401).json({
-      success: false,
-      message: 'Invalid authorization header',
-    });
-  }
-
-  try {
-    const payload = jwt.verify(
-      token,
-      process.env.JWT_SECRET!,
-    ) as AuthUser;
-
-    request.user = payload;
-
-    return next();
-  } catch {
-    return response.status(401).json({
-      success: false,
-      message: 'Invalid or expired token',
-    });
-  }
-}
+export { authMiddleware } from '../src/middleware/auth.middleware';
 
 export function allowRoles(...roles: string[]) {
   return (
