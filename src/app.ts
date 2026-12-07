@@ -165,6 +165,9 @@ app.get('/admin/softphone', (_request, response) => {
 });
 
 app.use('/widget',express.static(path.join(process.cwd(),'src','web','widget')));
+app.use('/api/v1/platform', platformRouter);
+app.use('/platform', platformWebRouter);
+
 app.use('/api/dashboard',dashboardRoutes); 
 
 app.get('/health',
@@ -285,8 +288,6 @@ app.use('/api/agent-presence', authRouter,
   }),
 );
 
-app.use('/api/v1/platform', platformRouter);
-app.use('/platform', platformWebRouter);
 
 app.use((request: Request,response: Response) => {
     return response
