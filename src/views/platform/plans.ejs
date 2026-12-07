@@ -6,6 +6,7 @@
     <title><%= title %> | Tiara Call Center</title>
     <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/css/platform.css">
+    <link rel="stylesheet" href="/assets/css/platform-catalog.css">
 </head>
 
 <body class="platform-dashboard">
@@ -81,10 +82,14 @@
                  class="alert alert-danger d-none"
                  role="alert"></div>
 
-<div id="catalogContent" class="d-none">
-<h3>Packages &amp; Features</h3><div class="d-flex gap-2 mb-3"><button id="catPlans" class="btn btn-outline-primary">Packages</button><button id="catFeatures" class="btn btn-outline-primary">Features</button><button id="catAdd" class="btn btn-primary">Add</button></div>
-<form id="catFilter" class="row g-2 mb-3"><div class="col"><input id="catSearch" class="form-control" placeholder="Search"></div><div class="col"><select id="catStatus" class="form-select"><option value="">All statuses</option><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select></div><div class="col-auto"><button class="btn btn-primary">Search</button></div></form>
-<div id="catEditor" class="platform-card mb-3 d-none"></div><div id="catRows" class="row g-3"></div><div class="d-flex gap-2 align-items-center mt-3"><button id="catPrev" class="btn btn-outline-secondary">Previous</button><span id="catPage"></span><button id="catNext" class="btn btn-outline-secondary">Next</button></div></div>
+<div id="catalogContent" class="d-none catalog">
+<div class="catalog-heading"><div><div class="catalog-eyebrow">PRODUCT CATALOG</div><h1>Packages &amp; features</h1><p>Manage subscription offerings, pricing and usage limits.</p></div><button id="catAdd" class="btn btn-primary">+ Add package</button></div>
+<div class="catalog-toolbar"><div class="catalog-tabs"><button id="catPlans" class="btn">Packages</button><button id="catFeatures" class="btn">Features</button></div>
+<form id="catFilter" class="catalog-filter"><input id="catSearch" class="form-control" aria-label="Search catalog" placeholder="Search catalog..."><select id="catStatus" class="form-select" aria-label="Status"><option value="">All statuses</option><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select><button class="btn btn-outline-secondary">Search</button></form></div>
+<div id="catRows" class="row g-3"></div>
+<div class="catalog-pagination"><span id="catPage"></span><div><button id="catPrev" class="btn btn-outline-secondary btn-sm">Previous</button> <button id="catNext" class="btn btn-outline-secondary btn-sm">Next</button></div></div>
+<dialog id="catDialog" class="catalog-dialog"><div id="catEditor" class="d-none"></div></dialog>
+</div>
         </section>
 
         <footer class="platform-footer">
