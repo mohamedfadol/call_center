@@ -83,6 +83,16 @@
 
             <div id="organizationsContent" class="d-none">
                 <h3 class="fw-bold">Organizations</h3>
+                <button id="orgCreate" class="btn btn-primary mb-3 d-none" type="button">Create organization</button>
+                <form id="orgEditor" class="platform-card mb-3 d-none">
+                  <h5 id="orgEditorTitle">Organization</h5>
+                  <label for="orgName">Name</label><input id="orgName" class="form-control mb-2" required maxlength="150">
+                  <label for="orgSlug">Slug</label><input id="orgSlug" class="form-control mb-2" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+                  <div id="orgAdminFields"><label for="orgAdminName">Administrator name</label><input id="orgAdminName" class="form-control mb-2" maxlength="150">
+                  <label for="orgAdminEmail">Administrator email</label><input id="orgAdminEmail" type="email" class="form-control mb-2" maxlength="191">
+                  <label for="orgAdminPassword">Temporary password</label><input id="orgAdminPassword" type="password" autocomplete="new-password" class="form-control mb-2" minlength="12"></div>
+                  <button class="btn btn-primary" type="submit">Save</button> <button id="orgCancel" type="button" class="btn btn-secondary">Cancel</button>
+                </form>
                 <div id="orgStats" class="row g-3 mb-3"></div>
                 <div class="platform-card">
                     <form id="orgFilter" class="row g-2 mb-3">

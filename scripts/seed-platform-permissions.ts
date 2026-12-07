@@ -9,6 +9,9 @@ import type {
 const permissions = [
     ['platform.dashboard.view', 'View dashboard'],
     ['platform.organizations.view', 'View organizations'],
+    ['platform.organizations.create', 'Create organizations'],
+    ['platform.organizations.update', 'Update organizations'],
+    ['platform.organizations.users.view', 'View organization users'],
     ['platform.organizations.approve', 'Approve organizations'],
     ['platform.organizations.reject', 'Reject organizations'],
     ['platform.organizations.suspend', 'Suspend organizations'],

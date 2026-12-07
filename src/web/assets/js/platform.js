@@ -451,6 +451,25 @@
         if (!permissions.includes('platform.organizations.view')) throw new Error('Permission denied.');
         let page = 1, total = 0, busy = false;
         const button = (label, fn) => { const b=document.createElement('button'); b.type='button'; b.className='btn btn-sm btn-outline-primary me-1'; b.textContent=label; b.addEventListener('click',async()=>{if(busy)return;try{await fn();}catch(e){showError('dashboardError',e.message);}}); return b; };
+        let editing = null;
+        const editor = $('orgEditor');
+        function openEditor(item) {
+            editing = item?.id ?? null; editor.reset();
+            $('orgEditorTitle').textContent = editing ? 'Edit organization' : 'Create organization';
+            $('orgName').value = item?.name ?? ''; $('orgSlug').value = item?.slug ?? '';
+            $('orgAdminFields').classList.toggle('d-none', !!editing);
+            for(const id of ['orgAdminName','orgAdminEmail','orgAdminPassword']) $(id).required = !editing;
+            editor.classList.remove('d-none'); $('orgName').focus();
+        }
+        if(permissions.includes('platform.organizations.create')) $('orgCreate').classList.remove('d-none');
+        $('orgCreate').addEventListener('click',()=>openEditor(null));
+        $('orgCancel').addEventListener('click',()=>{editor.reset();editor.classList.add('d-none');});
+        editor.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;
+            try {const body={name:$('orgName').value,slug:$('orgSlug').value};
+                if(!editing)body.admin={name:$('orgAdminName').value,email:$('orgAdminEmail').value,password:$('orgAdminPassword').value};
+                await apiRequest('/organizations'+(editing?'/'+editing:''),{method:editing?'PATCH':'POST',body});editor.reset();editor.classList.add('d-none');page=1;
+            }catch(e){showError('dashboardError',e.message);return;}finally{busy=false;}await load().catch(e=>showError('dashboardError',e.message));
+        });
         async function load() {
             if(busy)return; busy=true;
             try {
@@ -461,6 +480,8 @@
                 for(const status of ['ACTIVE','PENDING','SUSPENDED','REJECTED']){const col=document.createElement('div');col.className='col-6 col-lg';const card=document.createElement('div');card.className='platform-card';card.textContent=status+': '+(data.groups.find(g=>g.status===status)?._count._all??0);col.append(card);$('orgStats').append(col);}
                 for(const item of data.items){const tr=document.createElement('tr');for(const value of [item.name,item.status,item._count.users,item._count.channelAccounts]){const td=document.createElement('td');td.textContent=value;tr.append(td);}const actions=document.createElement('td');
                     actions.append(button('Details',async()=>{const d=await apiRequest('/organizations/'+item.id);$('orgDetails').textContent=d.name+' | '+d.slug+' | '+d.status+' | Created: '+new Date(d.createdAt).toLocaleString();}));
+                    if(permissions.includes('platform.organizations.update'))actions.append(button('Edit',async()=>openEditor(item)));
+                    if(permissions.includes('platform.organizations.users.view'))actions.append(button('Users',async()=>{const d=await apiRequest('/organizations/'+item.id+'/users?perPage=100');const pre=document.createElement('pre');pre.className='text-wrap';pre.textContent=d.items.map(u=>u.name+' | '+u.email+' | '+u.role+' | '+u.status).join('\n')+'\nShowing '+d.items.length+' of '+d.total;$('orgDetails').replaceChildren(pre);}));
                     if(permissions.includes('platform.audit.view'))actions.append(button('Audit',async()=>{const logs=await apiRequest('/organizations/'+item.id+'/audit-logs');const pre=document.createElement('pre');pre.className='text-wrap';pre.textContent=logs.length?logs.map(l=>new Date(l.createdAt).toLocaleString()+' | '+l.action+' | '+(l.platformUser?.name??'Unknown')+' | '+JSON.stringify(l.metadata)).join('\n'):'No audit records';$('orgDetails').replaceChildren(pre);}));
                     const options={PENDING:['approve','reject'],ACTIVE:['suspend'],SUSPENDED:['activate'],REJECTED:[]};
                     for(const action of options[item.status]??[]){if(!permissions.includes('platform.organizations.'+action))continue;actions.append(button(action,async()=>{const reason=window.prompt('Reason for '+action+' '+item.name);if(!reason||reason.trim().length<3)return;if(!window.confirm('Confirm '+action+'?'))return;busy=true;try{await apiRequest('/organizations/'+item.id+'/'+action,{method:'POST',body:{reason}});}finally{busy=false;}await load();}));}tr.append(actions);$('orgRows').append(tr);}
