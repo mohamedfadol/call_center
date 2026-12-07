@@ -16,6 +16,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import {Prisma} from '../generated/prisma/client'; 
 import {createAdminPagesRouter,} from './routes/admin-pages.routes';
+import platformRouter from './modules/platform/platform.routes';
 
 const widgetFrameSecurity = helmet({
     frameguard: false,
@@ -282,6 +283,8 @@ app.use('/api/agent-presence', authRouter,
     };
   }),
 );
+
+app.use('/api/v1/platform', platformRouter);
 
 app.use((request: Request,response: Response) => {
     return response

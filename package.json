@@ -13,6 +13,7 @@
     "seed:channels": "tsx scripts/seed-channel-catalog.ts",
     "seed:pbx-trunks": "tsx scripts/seed-pbx-trunks.ts",
     "seed:saas": "tsx scripts/seed-saas-foundation.ts",
+    "seed:platform-permissions": "tsx scripts/seed-platform-permissions.ts",
     "seed:rbac": "tsx scripts/seed-rbac.ts"
   },
   "dependencies": {
