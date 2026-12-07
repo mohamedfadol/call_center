@@ -39,7 +39,8 @@ async function main() {
     await tx.subscriptionPlanFeature.upsert({where:{planId_featureId:{planId:p.id,featureId}},update:{},create:{planId:p.id,featureId,enabled:typeof value==='number'||value===true,limitValue:typeof value==='number'?value:null}});
    }
    for(const [billingInterval,amount] of [['MONTHLY',monthly],['ANNUAL',annual]] as const) {
-    await tx.subscriptionPlanPrice.upsert({where:{planId_billingInterval_currency:{planId:p.id,billingInterval,currency:'SAR'}},update:{},create:{planId:p.id,billingInterval,currency:'SAR',amount,status:'DRAFT'}});
+    const existing=await tx.subscriptionPlanPrice.findFirst({where:{planId:p.id,billingInterval,currency:'SAR'}});
+    if(!existing && p.status==='DRAFT') await tx.subscriptionPlanPrice.create({data:{planId:p.id,billingInterval,currency:'SAR',amount,status:'DRAFT',version:1}});
    }
   }
  },{timeout:30000});

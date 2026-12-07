@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6">
     <link rel="stylesheet" href="/assets/css/platform.css">
     <link rel="stylesheet" href="/assets/css/platform-catalog.css?v=4">
+<link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
 </head>
 
 <body class="platform-dashboard catalog-page">
@@ -85,9 +86,9 @@
 <div id="catalogContent" class="d-none catalog">
 <div class="catalog-heading"><div><div class="catalog-eyebrow">PRODUCT CATALOG</div><h1>Packages &amp; features</h1><p>Manage subscription offerings, pricing and usage limits.</p></div><button id="catAdd" class="btn btn-primary">+ Add package</button></div>
 <div class="catalog-toolbar"><div class="catalog-tabs"><button id="catPlans" class="btn">Packages</button><button id="catFeatures" class="btn">Features</button></div>
-<form id="catFilter" class="catalog-filter"><input id="catSearch" class="form-control" aria-label="Search catalog" placeholder="Search catalog..."><select id="catStatus" class="form-select" aria-label="Status"><option value="">All statuses</option><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select><button class="btn btn-outline-secondary">Search</button></form></div>
+<form id="catFilter" class="catalog-filter"><input id="catSearch" class="form-control" aria-label="Search catalog" placeholder="Search catalog..."><select id="catStatus" class="form-select" aria-label="Status"><option value="">All statuses</option><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select><button class="btn btn-outline-secondary"><i data-lucide="search"></i> Search</button></form></div>
 <div id="catRows" class="catalog-grid"></div>
-<div class="catalog-pagination"><span id="catPage"></span><div><button id="catPrev" class="btn btn-outline-secondary btn-sm">Previous</button> <button id="catNext" class="btn btn-outline-secondary btn-sm">Next</button></div></div>
+<div class="catalog-pagination"><span id="catPage"></span><div><button id="catPrev" class="btn btn-outline-secondary btn-sm"><i data-lucide="chevron-left"></i> Previous</button> <button id="catNext" class="btn btn-outline-secondary btn-sm"><i data-lucide="chevron-right"></i> Next</button></div></div>
 <div class="modal fade catalog-modal" id="catDialog" tabindex="-1" aria-labelledby="catModalTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content">
@@ -119,10 +120,10 @@
 
 </div>
 
-<script src="/assets/vendor/lucide/lucide.min.js"></script>
+<script src="/assets/js/platform-ui.js?v=7"></script>
 <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
-<script src="/assets/js/platform-catalog.js?v=4"></script>
-<script src="/assets/js/platform.js"></script>
+<script src="/assets/js/platform-catalog.js?v=8"></script>
+<script src="/assets/js/platform.js?v=7"></script>
 
 </body>
 </html>
