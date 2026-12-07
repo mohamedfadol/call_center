@@ -21,6 +21,7 @@ import organizationsRouter from './organizations/organization.routes';
 
 import catalogRouter from './subscriptions/catalog.routes';
 import subscriptionsRouter from './subscriptions/subscription.routes';
+import billingRouter from './subscriptions/billing.routes';
 const router = Router();
 
 router.use((request, response, next) => {
@@ -126,5 +127,6 @@ router.get(
 );
 
 router.use('/subscriptions', subscriptionsRouter);
+router.use('/billing', billingRouter);
 router.use(catalogRouter);
 export default router;

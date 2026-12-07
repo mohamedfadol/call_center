@@ -39,6 +39,10 @@ const permissions = [
 
     ['platform.billing.view', 'View billing'],
     ['platform.billing.manage', 'Manage billing'],
+    ['platform.billing.create', 'Create invoices'],
+    ['platform.billing.issue', 'Issue invoices'],
+    ['platform.billing.void', 'Void draft invoices'],
+    ['platform.billing.settings', 'Configure billing tax'],
     ['platform.users.view', 'View platform users'],
     ['platform.users.manage', 'Manage platform users'],
     ['platform.permissions.view', 'View permissions'],

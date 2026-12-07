@@ -39,7 +39,7 @@
         {
             label: 'Billing',
             icon: 'wallet',
-            permission: 'platform.billing.view'
+            permission: 'platform.billing.view', path: '/platform/billing'
         },
         {
             label: 'Landing Page',
@@ -407,6 +407,7 @@
 
             $('platformApp').classList.remove('d-none');
 
+            if ($('billingContent')) { await window.initializeBilling(apiRequest, permissions); return; }
             if ($('subscriptionContent')) { await window.initializeSubscriptions(apiRequest, permissions); return; }
             if ($('catalogContent')) { await window.initializePlatformCatalog(apiRequest, permissions); return; }
             if ($('organizationsContent')) {
