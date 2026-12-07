@@ -1657,7 +1657,15 @@ model SubscriptionEvent {
   @@map("subscriptionevent")
 }
 
+enum InvoicePurpose {
+  MANUAL
+  INITIAL
+  RENEWAL
+}
+
 model SubscriptionInvoice {
+  purpose InvoicePurpose @default(MANUAL)
+  appliedAt DateTime?
   id String @id @default(uuid()) @db.VarChar(36)
   subscriptionId String @db.VarChar(36)
   number String @db.VarChar(100)
