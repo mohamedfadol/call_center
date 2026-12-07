@@ -17,6 +17,26 @@ enum UserRole {
 enum UserStatus {
   ACTIVE
   SUSPENDED
+  PENDING
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED
+  REJECTED
+}
+
+enum PlatformUserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum PlatformUserRole {
+  OWNER
+  ADMIN
+  SUPPORT
+  BILLING
 }
 
 enum ChannelType {
@@ -162,11 +182,13 @@ model Organization {
 
   pbxTrunks PbxTrunk[]
 
+  status OrganizationStatus @default(ACTIVE)
+
   rbacRoles           Role[]
   permissionAuditLogs PermissionAuditLog[]
 
   authSessions AuthSession[]
-
+  @@index([status])
   @@map("organization")
 }
 
@@ -198,6 +220,7 @@ model User {
   roleAssignments UserRoleAssignment[]
 
   authSessions AuthSession[]
+  emailVerifiedAt DateTime?
 
   @@unique([organizationId, id], map: "rbac_user_org_id_uq")
   @@unique([organizationId, email])
@@ -1390,4 +1413,40 @@ model AuthSession {
   @@index([organizationId])
   @@index([expiresAt])
   @@map("auth_session")
+}
+
+model PlatformUser {
+  id           String             @id @default(uuid()) @db.VarChar(36)
+  name         String             @db.VarChar(150)
+  email        String             @unique @db.VarChar(191)
+  passwordHash String             @db.VarChar(255)
+  role         PlatformUserRole   @default(SUPPORT)
+  status       PlatformUserStatus @default(ACTIVE)
+
+  lastLoginAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  auditLogs PlatformAuditLog[]
+
+  @@index([status])
+  @@map("platformuser")
+}
+
+model PlatformAuditLog {
+  id             String  @id @default(uuid()) @db.VarChar(36)
+  platformUserId String? @db.VarChar(36)
+
+  action     String  @db.VarChar(100)
+  entityType String  @db.VarChar(100)
+  entityId   String? @db.VarChar(36)
+
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  platformUser PlatformUser? @relation(fields: [platformUserId],references: [id],onDelete: SetNull)
+
+  @@index([platformUserId, createdAt])
+  @@index([entityType, entityId])
+  @@map("platformauditlog")
 }
