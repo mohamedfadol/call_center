@@ -188,6 +188,7 @@ model Organization {
   permissionAuditLogs PermissionAuditLog[]
 
   authSessions AuthSession[]
+
   @@index([status])
   @@map("organization")
 }
@@ -219,7 +220,7 @@ model User {
 
   roleAssignments UserRoleAssignment[]
 
-  authSessions AuthSession[]
+  authSessions    AuthSession[]
   emailVerifiedAt DateTime?
 
   @@unique([organizationId, id], map: "rbac_user_org_id_uq")
@@ -1415,7 +1416,6 @@ model AuthSession {
   @@map("auth_session")
 }
 
-
 model PlatformUser {
   id           String             @id @default(uuid()) @db.VarChar(36)
   name         String             @db.VarChar(150)
@@ -1425,15 +1425,15 @@ model PlatformUser {
   status       PlatformUserStatus @default(ACTIVE)
 
   lastLoginAt DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   auditLogs PlatformAuditLog[]
-  sessions PlatformSession[]
+  sessions  PlatformSession[]
+
   @@index([status])
   @@map("platformuser")
 }
-
 
 model PlatformAuditLog {
   id             String  @id @default(uuid()) @db.VarChar(36)
@@ -1446,10 +1446,9 @@ model PlatformAuditLog {
   metadata  Json?
   createdAt DateTime @default(now())
 
-  platformUser PlatformUser? @relation(fields: [platformUserId],references: [id],onDelete: SetNull)
+  platformUser PlatformUser? @relation(fields: [platformUserId], references: [id], onDelete: SetNull)
 
   @@index([platformUserId, createdAt])
-  
   @@index([entityType, entityId])
   @@map("platformauditlog")
 }
@@ -1484,7 +1483,7 @@ model PlatformPermission {
 
 model PlatformRolePermission {
   role         PlatformUserRole
-  permissionId String @db.VarChar(36)
+  permissionId String           @db.VarChar(36)
 
   permission PlatformPermission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
