@@ -20,6 +20,7 @@ import {
 import organizationsRouter from './organizations/organization.routes';
 
 import catalogRouter from './subscriptions/catalog.routes';
+import subscriptionsRouter from './subscriptions/subscription.routes';
 const router = Router();
 
 router.use((request, response, next) => {
@@ -124,5 +125,6 @@ router.get(
     },
 );
 
+router.use('/subscriptions', subscriptionsRouter);
 router.use(catalogRouter);
 export default router;

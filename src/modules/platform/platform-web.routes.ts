@@ -29,6 +29,7 @@ router.get('/organizations', (_req, res) => {
     res.render('platform/organizations', { title: 'Organizations' });
 });
 
+router.get('/subscriptions', (_req,res) => res.render('platform/subscriptions',{title:'Subscriptions'}));
 router.get('/plans', (_req,res) => res.render('platform/plans',{title:'Packages'}));
 router.get('/dashboard', (_req, res) => {
     res.render('platform/dashboard', {

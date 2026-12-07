@@ -1597,6 +1597,7 @@ model OrganizationSubscription {
   organizationId String @db.VarChar(36)
   planId String @db.VarChar(36)
   priceId String @db.VarChar(36)
+  currentOrganizationId String? @unique(map: "subscription_current_org_uq") @db.VarChar(36)
   seedKey String? @db.VarChar(100)
   planCode String @db.VarChar(100)
   planName String @db.VarChar(150)

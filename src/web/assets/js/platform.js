@@ -33,7 +33,8 @@
         {
             label: 'Subscriptions',
             icon: 'credit-card',
-            permission: 'platform.subscriptions.view'
+            permission: 'platform.subscriptions.view',
+            path: '/platform/subscriptions'
         },
         {
             label: 'Billing',
@@ -406,6 +407,7 @@
 
             $('platformApp').classList.remove('d-none');
 
+            if ($('subscriptionContent')) { await window.initializeSubscriptions(apiRequest, permissions); return; }
             if ($('catalogContent')) { await window.initializePlatformCatalog(apiRequest, permissions); return; }
             if ($('organizationsContent')) {
                 await initializeOrganizations(permissions);
