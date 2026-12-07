@@ -1,0 +1,38 @@
+import { Router } from 'express';
+import { getPlatformConfig } from './platform.config';
+
+const router = Router();
+
+router.use((req, res, next) => {
+    try {
+        const config = getPlatformConfig();
+
+        if (req.hostname.toLowerCase() !== config.host) {
+            res.sendStatus(404);
+            return;
+        }
+
+        res.setHeader('Cache-Control', 'no-store');
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
+
+router.get('/login', (_req, res) => {
+    res.render('platform/login', {
+        title: 'Platform Login',
+    });
+});
+
+router.get('/dashboard', (_req, res) => {
+    res.render('platform/dashboard', {
+        title: 'Platform Dashboard',
+    });
+});
+
+router.get('/', (_req, res) => {
+    res.redirect('/platform/dashboard');
+});
+
+export default router;

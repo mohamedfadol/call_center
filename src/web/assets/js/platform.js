@@ -1,0 +1,481 @@
+(() => {
+    'use strict';
+
+    const API_BASE = '/api/v1/platform';
+    const TOKEN_KEY = 'bevatel_platform_token';
+
+    const $ = id => document.getElementById(id);
+
+    const navigation = [
+        {
+            label: 'Dashboard',
+            icon: 'layout-dashboard',
+            permission: 'platform.dashboard.view',
+            path: '/platform/dashboard'
+        },
+        {
+            label: 'Organizations',
+            icon: 'building-2',
+            permission: 'platform.organizations.view'
+        },
+        {
+            label: 'Registrations',
+            icon: 'clipboard-check',
+            permission: 'platform.organizations.approve'
+        },
+        {
+            label: 'Packages',
+            icon: 'package',
+            permission: 'platform.plans.view'
+        },
+        {
+            label: 'Subscriptions',
+            icon: 'credit-card',
+            permission: 'platform.subscriptions.view'
+        },
+        {
+            label: 'Billing',
+            icon: 'wallet',
+            permission: 'platform.billing.view'
+        },
+        {
+            label: 'Landing Page',
+            icon: 'globe',
+            permission: 'platform.landing.view'
+        },
+        {
+            label: 'Email Templates',
+            icon: 'mail',
+            permission: 'platform.email.manage'
+        },
+        {
+            label: 'Platform Users',
+            icon: 'users',
+            permission: 'platform.users.view'
+        },
+        {
+            label: 'Permissions',
+            icon: 'shield-check',
+            permission: 'platform.permissions.view'
+        },
+        {
+            label: 'Audit Logs',
+            icon: 'scroll-text',
+            permission: 'platform.audit.view'
+        },
+        {
+            label: 'Settings',
+            icon: 'settings',
+            permission: 'platform.settings.manage'
+        }
+    ];
+
+    function refreshIcons() {
+        window.lucide?.createIcons();
+    }
+
+    function getToken() {
+        return sessionStorage.getItem(TOKEN_KEY);
+    }
+
+    function clearToken() {
+        sessionStorage.removeItem(TOKEN_KEY);
+    }
+
+    function redirectToLogin() {
+        clearToken();
+        window.location.replace('/platform/login');
+    }
+
+    async function apiRequest(path, options = {}) {
+        const {
+            auth = true,
+            method = 'GET',
+            body
+        } = options;
+
+        const headers = {
+            Accept: 'application/json'
+        };
+
+        if (body !== undefined) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        if (auth) {
+            const token = getToken();
+
+            if (!token) {
+                redirectToLogin();
+                throw new Error('Authentication required.');
+            }
+
+            headers.Authorization = `Bearer ${token}`;
+        }
+
+        const response = await fetch(
+            `${API_BASE}${path}`,
+            {
+                method,
+                headers,
+                cache: 'no-store',
+                body: body === undefined
+                    ? undefined
+                    : JSON.stringify(body)
+            }
+        );
+
+        const result = await response.json().catch(
+            () => ({})
+        );
+
+        if (response.status === 401 && auth) {
+            redirectToLogin();
+            throw new Error('Session expired.');
+        }
+
+        if (!response.ok || result.success === false) {
+            throw new Error(
+                result.message ||
+                result.code ||
+                `Request failed (${response.status})`
+            );
+        }
+
+        return result.data;
+    }
+
+    function showError(id, message) {
+        const element = $(id);
+
+        if (!element) return;
+
+        element.textContent = message;
+        element.classList.remove('d-none');
+    }
+
+    function hideError(id) {
+        $(id)?.classList.add('d-none');
+    }
+
+    function initializeLogin() {
+        const form = $('platformLoginForm');
+
+        if (!form) return;
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+
+            hideError('loginError');
+
+            const button = $('loginButton');
+
+            button.disabled = true;
+            button.textContent = 'Signing in...';
+
+            try {
+                const result = await apiRequest(
+                    '/auth/login',
+                    {
+                        method: 'POST',
+                        auth: false,
+                        body: {
+                            email: $('email').value.trim(),
+                            password: $('password').value
+                        }
+                    }
+                );
+
+                if (!result?.accessToken) {
+                    throw new Error(
+                        'Invalid authentication response.'
+                    );
+                }
+
+                sessionStorage.setItem(
+                    TOKEN_KEY,
+                    result.accessToken
+                );
+
+                window.location.replace(
+                    '/platform/dashboard'
+                );
+
+            } catch (error) {
+                showError(
+                    'loginError',
+                    error.message
+                );
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Sign in';
+            }
+        });
+    }
+
+    function renderNavigation(permissions) {
+        const container = $('platformNavigation');
+
+        container.replaceChildren();
+
+        for (const item of navigation) {
+            if (!permissions.includes(item.permission)) {
+                continue;
+            }
+
+            const link = document.createElement('a');
+
+            link.className = 'sidebar-link';
+
+            if (item.path) {
+                link.href = item.path;
+
+                if (location.pathname === item.path) {
+                    link.classList.add('active');
+                }
+            } else {
+                link.classList.add('disabled');
+                link.setAttribute('aria-disabled', 'true');
+                link.title = 'Module not available yet';
+            }
+
+            const icon = document.createElement('i');
+            icon.setAttribute('data-lucide', item.icon);
+
+            const label = document.createElement('span');
+            label.textContent = item.label;
+
+            link.append(icon, label);
+            container.appendChild(link);
+        }
+
+        refreshIcons();
+    }
+
+    function renderOrganizationCards(data) {
+        const cards = [
+            {
+                label: 'Organizations',
+                value: data.total,
+                icon: 'building-2',
+                color: 'indigo'
+            },
+            {
+                label: 'Active',
+                value: data.active,
+                icon: 'circle-check',
+                color: 'green'
+            },
+            {
+                label: 'Pending',
+                value: data.pending,
+                icon: 'clock',
+                color: 'orange'
+            },
+            {
+                label: 'Suspended',
+                value: data.suspended,
+                icon: 'shield-alert',
+                color: 'red'
+            },
+            {
+                label: 'Rejected',
+                value: data.rejected,
+                icon: 'circle-x',
+                color: 'gray'
+            }
+        ];
+
+        const container = $('organizationCards');
+
+        container.replaceChildren();
+
+        for (const item of cards) {
+            const column = document.createElement('div');
+
+            column.className = 'col-6 col-lg';
+
+            column.innerHTML = `
+                <div class="platform-card h-100">
+                    <div class="stat-icon stat-${item.color}">
+                        <i data-lucide="${item.icon}"></i>
+                    </div>
+
+                    <div class="stat-value mt-3"></div>
+                    <div class="stat-label"></div>
+                </div>
+            `;
+
+            column.querySelector('.stat-value')
+                .textContent = Number(item.value ?? 0)
+                .toLocaleString();
+
+            column.querySelector('.stat-label')
+                .textContent = item.label;
+
+            container.appendChild(column);
+        }
+
+        refreshIcons();
+    }
+
+    function renderDistribution(data) {
+        const items = [
+            ['Active', data.active, 'bg-success'],
+            ['Pending', data.pending, 'bg-warning'],
+            ['Suspended', data.suspended, 'bg-danger'],
+            ['Rejected', data.rejected, 'bg-secondary']
+        ];
+
+        const container = $('organizationDistribution');
+
+        container.replaceChildren();
+
+        for (const [label, count, color] of items) {
+            const total = Number(data.total) || 0;
+            const value = Number(count) || 0;
+
+            const percentage = total
+                ? Math.min(100, Math.max(
+                    0,
+                    value / total * 100
+                ))
+                : 0;
+
+            const element = document.createElement('div');
+
+            element.className = 'mb-4';
+
+            element.innerHTML = `
+                <div class="d-flex
+                            justify-content-between mb-2">
+                    <span class="distribution-label"></span>
+                    <strong class="distribution-value"></strong>
+                </div>
+
+                <div class="progress"
+                     role="progressbar"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                    <div class="progress-bar ${color}"></div>
+                </div>
+            `;
+
+            element.querySelector('.distribution-label')
+                .textContent = label;
+
+            element.querySelector('.distribution-value')
+                .textContent = `${value} (${percentage.toFixed(1)}%)`;
+
+            const progress = element.querySelector('.progress');
+
+            progress.setAttribute('aria-label', label);
+            progress.setAttribute(
+                'aria-valuenow',
+                String(percentage)
+            );
+
+            element.querySelector('.progress-bar')
+                .style.width = `${percentage}%`;
+
+            container.appendChild(element);
+        }
+    }
+
+    async function initializeDashboard() {
+        if (!$('platformApp')) return;
+
+        if (!getToken()) {
+            redirectToLogin();
+            return;
+        }
+
+        try {
+            const user = await apiRequest('/auth/me');
+
+            const permissions = Array.isArray(
+                user.permissions
+            ) ? user.permissions : [];
+
+            $('platformUserName').textContent = user.name;
+            $('platformUserRole').textContent = user.role;
+
+            renderNavigation(permissions);
+
+            $('platformApp').classList.remove('d-none');
+
+            if (!permissions.includes(
+                'platform.dashboard.view'
+            )) {
+                showError(
+                    'dashboardError',
+                    'You do not have permission to view this dashboard.'
+                );
+                return;
+            }
+
+            const data = await apiRequest('/dashboard');
+
+            renderOrganizationCards(data.organizations);
+            renderDistribution(data.organizations);
+
+            $('totalUsers').textContent =
+                data.users.total;
+
+            $('activeUsers').textContent =
+                data.users.active;
+
+            $('dashboardContent')
+                .classList.remove('d-none');
+
+        } catch (error) {
+            $('platformApp').classList.remove('d-none');
+
+            showError(
+                'dashboardError',
+                error.message
+            );
+        } finally {
+            $('platformLoading').classList.add('d-none');
+            refreshIcons();
+        }
+    }
+
+    function initializeActions() {
+        $('sidebarToggle')?.addEventListener(
+            'click',
+            () => {
+                const className = window.innerWidth < 992
+                    ? 'sidebar-open'
+                    : 'sidebar-collapsed';
+
+                document.body.classList.toggle(className);
+            }
+        );
+
+        $('logoutButton')?.addEventListener(
+            'click',
+            async () => {
+                try {
+                    await apiRequest('/auth/logout', {
+                        method: 'POST'
+                    });
+
+                    redirectToLogin();
+                } catch (error) {
+                    showError(
+                        'dashboardError',
+                        error.message
+                    );
+                }
+            }
+        );
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        refreshIcons();
+        initializeLogin();
+        initializeActions();
+        initializeDashboard();
+    });
+})();

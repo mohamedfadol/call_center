@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> | Tiara Call Center</title>
+    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/css/platform.css">
+</head>
+
+<body class="platform-login">
+<div class="container-fluid">
+    <div class="row min-vh-100">
+        <div class="col-lg-6 login-brand-panel d-none d-lg-flex">
+            <div class="brand-content">
+                <div class="brand-logo">
+                    <i data-lucide="headset"></i>
+                </div>
+                <h1>Bevatel Platform</h1>
+                <p class="lead">
+                    One platform. Multiple organizations.
+                    Connected experiences.
+                </p>
+                <div class="brand-feature">
+                    <i data-lucide="building-2"></i>
+                    Organization Management
+                </div>
+                <div class="brand-feature">
+                    <i data-lucide="credit-card"></i>
+                    Packages & Subscriptions
+                </div>
+                <div class="brand-feature">
+                    <i data-lucide="shield-check"></i>
+                    Secure Platform Administration
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 d-flex align-items-center justify-content-center p-4">
+            <div class="login-form-wrapper">
+                <div class="login-icon mb-4">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <h2 class="fw-bold">Welcome back</h2>
+                <p class="text-secondary mb-4">
+                    Sign in to your platform account.
+                </p>
+                <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
+                <form id="platformLoginForm">
+                    <div class="mb-3">
+                        <label for="email"
+                               class="form-label">
+                            Email address
+                        </label>
+                        <input type="email"
+                               id="email"
+                               class="form-control form-control-lg"
+                               autocomplete="username"
+                               required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password"
+                               class="form-label">
+                            Password
+                        </label>
+                        <input type="password"
+                               id="password"
+                               class="form-control form-control-lg"
+                               autocomplete="current-password"
+                               required>
+                    </div>
+                    <button id="loginButton"
+                            type="submit"
+                            class="btn btn-primary btn-lg w-100">
+                        Sign in
+                    </button>
+                </form>
+                <p class="text-secondary small mt-4">
+                    Restricted to authorized platform users.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/vendor/lucide/lucide.min.js"></script>
+<script src="/assets/js/platform.js"></script>
+</body>
+</html>

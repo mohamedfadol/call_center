@@ -1,8 +1,9 @@
 import pushRouter from './modules/push-notifications/push.routes';
 import pbxServersRouter from './modules/pbx/pbx.routes';
 import rbacManagementRouter from './modules/rbac/management.routes';
+import platformWebRouter from './modules/platform/platform-web.routes';
 import 'dotenv/config';
-// src file
+ 
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -285,6 +286,7 @@ app.use('/api/agent-presence', authRouter,
 );
 
 app.use('/api/v1/platform', platformRouter);
+app.use('/platform', platformWebRouter);
 
 app.use((request: Request,response: Response) => {
     return response
