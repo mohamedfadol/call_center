@@ -6,7 +6,7 @@
     <title><%= title %> | Tiara Call Center</title>
     <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6">
     <link rel="stylesheet" href="/assets/css/platform.css">
-    <link rel="stylesheet" href="/assets/css/platform-catalog.css?v=3">
+    <link rel="stylesheet" href="/assets/css/platform-catalog.css?v=4">
 </head>
 
 <body class="platform-dashboard catalog-page">
@@ -88,7 +88,15 @@
 <form id="catFilter" class="catalog-filter"><input id="catSearch" class="form-control" aria-label="Search catalog" placeholder="Search catalog..."><select id="catStatus" class="form-select" aria-label="Status"><option value="">All statuses</option><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select><button class="btn btn-outline-secondary">Search</button></form></div>
 <div id="catRows" class="catalog-grid"></div>
 <div class="catalog-pagination"><span id="catPage"></span><div><button id="catPrev" class="btn btn-outline-secondary btn-sm">Previous</button> <button id="catNext" class="btn btn-outline-secondary btn-sm">Next</button></div></div>
-<dialog id="catDialog" class="catalog-dialog"><div id="catEditor" class="d-none"></div></dialog>
+<div class="modal fade catalog-modal" id="catDialog" tabindex="-1" aria-labelledby="catModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="catModalTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><div id="catModalError" class="alert alert-danger d-none" role="alert"></div><div id="catEditor"></div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" form="catModalForm" id="catModalSave" class="btn btn-primary">Save</button></div>
+    </div>
+  </div>
+</div>
 </div>
         </section>
 
@@ -112,7 +120,8 @@
 </div>
 
 <script src="/assets/vendor/lucide/lucide.min.js"></script>
-<script src="/assets/js/platform-catalog.js?v=3"></script>
+<script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
+<script src="/assets/js/platform-catalog.js?v=4"></script>
 <script src="/assets/js/platform.js"></script>
 
 </body>
