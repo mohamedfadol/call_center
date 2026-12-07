@@ -122,6 +122,9 @@ export class AssignmentService {
     const teamId = dto.teamId ?? null;
     const agentId = dto.agentId ?? null;
     const result = await this.db.$transaction(async (tx) => {
+      // Lock the parent row to serialize assignment operations on this path.
+      await tx.$queryRaw`SELECT id FROM conversation WHERE id = ${id} AND organizationId = ${org} FOR UPDATE`;
+      const conversation = await tx.conversation.findFirstOrThrow({ where: { id, organizationId: org } });
       const current = await tx.conversationAssignment.findFirst({
         where: {
           organizationId: org,
@@ -151,17 +154,17 @@ export class AssignmentService {
         });
       }
 
-      // await tx.conversationAssignmentEvent.create({
-      //   data: {
-      //     organizationId: org,
-      //     conversationId: id,
-      //     actorId: actor.userId,
-      //     fromTeamId: current?.teamId ?? null,
-      //     fromAgentId: current?.agentId ?? null,
-      //     toTeamId: teamId,
-      //     toAgentId: agentId,
-      //   },
-      // });
+      await tx.conversation.updateMany({ where: { id, organizationId: org }, data: { assignedUserId: agentId } });
+      if (!current || current.teamId !== teamId || current.agentId !== agentId || conversation.assignedUserId !== agentId) {
+        await tx.conversationAssignmentEvent.create({
+          data: {
+            organizationId: org, conversationId: id, actorId: actor.userId,
+            fromTeamId: current?.teamId ?? null,
+            fromAgentId: current ? current.agentId : conversation.assignedUserId,
+            toTeamId: teamId, toAgentId: agentId,
+          },
+        });
+      }
 
       return updated;
     });

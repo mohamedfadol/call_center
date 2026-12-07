@@ -2,21 +2,28 @@
 <body class="bg-light">
     <bevatel-sidebar id="rbacSidebar" active="permissions"></bevatel-sidebar>
 <main class="users-shell container-fluid px-3 px-lg-5 py-4">
-<bevatel-header title="<%= title %>" subtitle="Manage workspace access and permissions." eyebrow="Workspace / Settings" icon="🔐" show-menu="true"><div slot="actions"><button id="addRole" class="btn btn-primary rounded-3 px-4" hidden>＋ Add role</button></div></bevatel-header>
+<bevatel-header title="<%= title %>" subtitle="Manage workspace access and permissions." eyebrow="Workspace / Settings" icon="🔐" show-menu="true">
+<div slot="actions">
+    <button id="addRole" class="btn btn-primary rounded-3 px-4" hidden>＋ Add role</button>
+</div>
+</bevatel-header>
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="stat-card">
+    <div class="col-12 col-md-4">
+        <div class="stat-card h-100">
             <span>Roles</span>
             <strong id="roleCount">0</strong>
-        </div></div><div class="col-md-4">
-            <div class="stat-card">
-                <span>Permissions</span>
-                <strong id="permissionCount">0</strong>
-            </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="stat-card">
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card h-100">
+            <span>Permissions</span>
+            <strong id="permissionCount">0</strong>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card h-100">
             <span>Assigned users (role links)</span>
             <strong id="assignmentCount">0</strong>
         </div>

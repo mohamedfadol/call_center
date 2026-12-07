@@ -1,1 +1,92 @@
-body{font-family:Inter,system-ui,sans-serif;color:#1e293b}.users-shell{max-width:1500px;margin:0 auto}.stat-card{background:#fff;border:1px solid #e8edf4;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:9px;box-shadow:0 5px 24px #16263a08}.stat-card span{color:#64748b;font-size:13px}.stat-card strong{font-size:32px;line-height:1.1}.table thead th{background:#f8fafc;color:#64748b;font-size:12px;font-weight:700;padding:14px}.table td{padding:15px 12px}.user-avatar{width:42px;height:42px;border-radius:14px;background:#e8efff;color:#2855b5;display:grid;place-items:center;font-weight:700;flex-shrink:0}.user-name{font-weight:650;font-size:14px}.user-email{color:#64748b;font-size:12px}.user-role{border-radius:100px;background:#eff4ff;color:#3259a9;padding:5px 10px;font-size:11px;font-weight:700}.user-status{font-size:12px;font-weight:600}.user-status.active{color:#15803d}.user-status.inactive{color:#b45309}.actions{display:flex;justify-content:end;gap:6px}.actions .btn{font-size:12px}.card{overflow:hidden}@media(max-width:600px){.actions{flex-wrap:wrap}.users-shell{padding-top:20px!important}}
+body{
+    font-family:Inter,system-ui,sans-serif;
+    color:#1e293b
+}
+.users-shell{
+    max-width: 1500px;
+    margin: 0 auto;
+}
+.stat-card{
+    background:#fff;
+    border:1px solid #e8edf4;
+    border-radius:18px;
+    padding:22px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    box-shadow:0 5px 24px #16263a08
+}     
+.stat-card span{
+    color:#64748b;
+    font-size:13px
+}
+.stat-card strong{
+    font-size:32px;
+    line-height:1.1
+}
+.table thead th{
+    background:#f8fafc;
+    color:#64748b;
+    font-size:12px;
+    font-weight:700;
+    padding:14px
+}
+.table td{
+    padding:15px 12px
+}
+.user-avatar{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    background:#e8efff;
+    color:#2855b5;
+    display:grid;
+    place-items:center;
+    font-weight:700;
+    flex-shrink:0
+}
+.user-name{
+    font-weight:650;
+    font-size:14px
+}
+.user-email{
+    color:#64748b;
+    font-size:12px
+}
+.user-role{
+    border-radius:100px;
+    background:#eff4ff;
+    color:#3259a9;
+    padding:5px 10px;
+    font-size:11px;
+    font-weight:700
+}
+.user-status{
+    font-size:12px;
+    font-weight:600
+}
+.user-status.active{
+    color:#15803d
+}
+.user-status.inactive{
+    color:#b45309
+}
+.actions{
+    display:flex;
+    justify-content:end;
+    gap:6px
+}
+.actions .btn{
+    font-size:12px
+}
+.card{
+    overflow:hidden
+}
+@media(max-width:600px){
+    .actions{
+        flex-wrap:wrap
+    }
+    .users-shell{
+        padding-top:20px!important
+    }
+}
