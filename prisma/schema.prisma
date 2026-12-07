@@ -1415,6 +1415,7 @@ model AuthSession {
   @@map("auth_session")
 }
 
+
 model PlatformUser {
   id           String             @id @default(uuid()) @db.VarChar(36)
   name         String             @db.VarChar(150)
@@ -1433,13 +1434,14 @@ model PlatformUser {
   @@map("platformuser")
 }
 
+
 model PlatformAuditLog {
   id             String  @id @default(uuid()) @db.VarChar(36)
   platformUserId String? @db.VarChar(36)
 
   action     String  @db.VarChar(100)
-  entityType String  @db.VarChar(100)
   entityId   String? @db.VarChar(36)
+  entityType String  @db.VarChar(100)
 
   metadata  Json?
   createdAt DateTime @default(now())
@@ -1447,6 +1449,7 @@ model PlatformAuditLog {
   platformUser PlatformUser? @relation(fields: [platformUserId],references: [id],onDelete: SetNull)
 
   @@index([platformUserId, createdAt])
+  
   @@index([entityType, entityId])
   @@map("platformauditlog")
 }

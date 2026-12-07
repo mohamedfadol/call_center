@@ -12,8 +12,8 @@
     "seed": "tsx prisma/seed.ts",
     "seed:channels": "tsx scripts/seed-channel-catalog.ts",
     "seed:pbx-trunks": "tsx scripts/seed-pbx-trunks.ts",
-    "seed:rbac": "tsx scripts/seed-rbac.ts",
-    "seed:saas": "tsx scripts/seed-saas-foundation.ts"
+    "seed:saas": "tsx scripts/seed-saas-foundation.ts",
+    "seed:rbac": "tsx scripts/seed-rbac.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.0",

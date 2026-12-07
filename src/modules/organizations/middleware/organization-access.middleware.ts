@@ -4,10 +4,7 @@ import type {
 } from 'express';
 
 import prisma from '../../../../shared/prisma';
-
-import type {
-    AuthenticatedRequest,
-} from '../../../middleware/auth.middleware';
+import type {AuthenticatedRequest} from '../../../middleware/auth.middleware';
 
 export async function requireActiveOrganization(
     request: AuthenticatedRequest,
@@ -59,7 +56,6 @@ export async function requireActiveOrganization(
 
             return;
         }
-
         next();
 
     } catch (error) {
