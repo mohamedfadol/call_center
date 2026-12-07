@@ -17,6 +17,8 @@ import {
     platformRateLimit,
 } from './middleware/platform-rate-limit.middleware';
 
+import organizationsRouter from './organizations/organization.routes';
+
 const router = Router();
 
 router.use((request, response, next) => {
@@ -50,6 +52,7 @@ router.use(
 );
 
 router.use('/auth', platformAuthRouter);
+router.use('/organizations', organizationsRouter);
 
 router.get(
     '/dashboard',

@@ -25,6 +25,10 @@ router.get('/login', (_req, res) => {
     });
 });
 
+router.get('/organizations', (_req, res) => {
+    res.render('platform/organizations', { title: 'Organizations' });
+});
+
 router.get('/dashboard', (_req, res) => {
     res.render('platform/dashboard', {
         title: 'Platform Dashboard',
