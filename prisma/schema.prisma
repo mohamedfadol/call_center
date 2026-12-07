@@ -941,12 +941,12 @@ model PbxCall {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
-  pbxServerId String? @db.VarChar(36)
-  pbxServer PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "pbx_calls_context_fk")
+  pbxServerId String?    @db.VarChar(36)
+  pbxServer   PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "pbx_calls_context_fk")
 
-  @@index([pbxServerId], map: "pbx_calls_context_idx")
   @@unique([provider, providerCallId], map: "pbx_calls_provider_call_unique")
   @@unique([pbxServerId, provider, providerCallId], map: "pbx_calls_scoped_identity_uq")
+  @@index([pbxServerId], map: "pbx_calls_context_idx")
   @@index([caller, createdAt])
   @@index([callee, createdAt])
   @@index([status, createdAt])
@@ -1049,8 +1049,8 @@ model SipConnection {
   organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentExtensions SipAgentExtension[]
 
-  pbxServerId String? @db.VarChar(36)
-  pbxServer PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "sipconnection_context_fk")
+  pbxServerId String?    @db.VarChar(36)
+  pbxServer   PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "sipconnection_context_fk")
 
   @@index([pbxServerId], map: "sipconnection_context_idx")
   @@index([organizationId], map: "sipconnection_org_idx")
@@ -1099,11 +1099,11 @@ model PbxRingGroup {
   members      PbxRingGroupMember[]
   phoneNumbers PbxPhoneNumber[]
 
-  pbxServerId String? @db.VarChar(36)
-  pbxServer PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "pbxringgroup_context_fk")
+  pbxServerId String?    @db.VarChar(36)
+  pbxServer   PbxServer? @relation(fields: [pbxServerId], references: [id], onDelete: Restrict, map: "pbxringgroup_context_fk")
 
-  @@index([pbxServerId], map: "pbxringgroup_context_idx")
   @@unique([organizationId, extension])
+  @@index([pbxServerId], map: "pbxringgroup_context_idx")
   @@index([organizationId, enabled])
   @@map("pbxringgroup")
 }
@@ -1146,8 +1146,8 @@ model PbxPhoneNumber {
 
   jobs PbxConfigJob[]
 
-  pbxTrunkId String? @db.VarChar(36)
-  pbxTrunk PbxTrunk? @relation(fields: [pbxTrunkId], references: [id], onDelete: Restrict, map: "pbxphonenumber_context_fk")
+  pbxTrunkId String?   @db.VarChar(36)
+  pbxTrunk   PbxTrunk? @relation(fields: [pbxTrunkId], references: [id], onDelete: Restrict, map: "pbxphonenumber_context_fk")
 
   @@index([pbxTrunkId], map: "pbxphonenumber_context_idx")
   @@index([organizationId, ringGroupId])
@@ -1298,7 +1298,7 @@ enum PbxTrunkType {
 }
 
 model PbxTrunk {
-  trunkType PbxTrunkType @default(SIP)
+  trunkType       PbxTrunkType @default(SIP)
   id              String       @id @default(uuid()) @db.VarChar(36)
   organizationId  String       @db.VarChar(36)
   pbxServerKey    String       @db.VarChar(100)
@@ -1333,9 +1333,9 @@ model PbxServer {
   updatedAt         DateTime   @updatedAt
   trunks            PbxTrunk[]
 
-  calls PbxCall[]
+  calls          PbxCall[]
   sipConnections SipConnection[]
-  ringGroups PbxRingGroup[]
+  ringGroups     PbxRingGroup[]
 
   @@unique([host, port], map: "pbxserver_endpoint_uq")
   @@map("pbxserver")
