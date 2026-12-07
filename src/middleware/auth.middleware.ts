@@ -4,8 +4,15 @@ import type {
     Response,
 } from 'express';
 
-import jwt, {type JwtPayload} from 'jsonwebtoken';
+import jwt, {
+    type JwtPayload,
+} from 'jsonwebtoken';
+
 import prisma from '../../shared/prisma';
+
+import {
+    checkOrganizationAccess,
+} from '../../shared/organization-access';
 
 export interface AuthenticatedUser {
     id: string;
@@ -18,6 +25,7 @@ export interface AuthenticatedUser {
 export interface AuthenticatedRequest extends Request {
     user?: AuthenticatedUser;
 }
+
 interface AccessTokenPayload extends JwtPayload {
     id?: string;
     userId?: string;
@@ -25,153 +33,180 @@ interface AccessTokenPayload extends JwtPayload {
     email?: string;
     role?: string;
 }
- 
+
 export async function authMiddleware(
     request: AuthenticatedRequest,
     response: Response,
     next: NextFunction,
 ): Promise<void> {
+    try {
+        const authorizationHeader =
+            request.headers.authorization;
 
-    try { 
-
-        const authorizationHeader = request.headers.authorization;
         if (!authorizationHeader) {
             response.status(401).json({
                 success: false,
+                code: 'UNAUTHORIZED',
                 message: 'Authorization header is required.',
             });
             return;
-        } 
+        }
 
-        const [
-            scheme,
-            token,
-        ] = authorizationHeader.split(' ');
+        const [scheme, token] =
+            authorizationHeader.split(' ');
 
-        if (scheme?.toLowerCase() !== 'bearer' || !token) {
+        if (
+            scheme?.toLowerCase() !== 'bearer' ||
+            !token
+        ) {
             response.status(401).json({
                 success: false,
+                code: 'INVALID_AUTHORIZATION',
                 message: 'Invalid authorization header.',
             });
-
             return;
         }
- 
 
         const jwtSecret = process.env.JWT_SECRET;
+
         if (!jwtSecret) {
-            console.error('JWT_SECRET is not configured.',);
             response.status(500).json({
                 success: false,
+                code: 'AUTH_CONFIGURATION_ERROR',
                 message: 'Authentication configuration error.',
             });
             return;
         }
- 
+
         let decoded: AccessTokenPayload;
+
         try {
-            const payload = jwt.verify(token,jwtSecret);
+            const payload = jwt.verify(
+                token,
+                jwtSecret,
+                {
+                    algorithms: ['HS256'],
+                },
+            );
+
             if (typeof payload === 'string') {
-                response.status(401).json({
-                    success: false,
-                    message: 'Invalid access token.',
-                });
-                return;
-            }
-            decoded = payload as AccessTokenPayload;
-        } catch (error) {
-            if (error instanceof jwt.TokenExpiredError) {
-                response.status(401).json({
-                    success: false,
-                    message: 'Access token has expired.',
-                });
-                return;
+                throw new Error('Invalid token payload.');
             }
 
+            decoded = payload as AccessTokenPayload;
+        } catch (error) {
             response.status(401).json({
                 success: false,
-                message: 'Invalid access token.',
+                code: error instanceof jwt.TokenExpiredError
+                    ? 'TOKEN_EXPIRED'
+                    : 'INVALID_TOKEN',
+                message: 'Invalid or expired access token.',
             });
             return;
         }
- 
-        const userId = decoded.id ??decoded.userId;
-        if (!userId) {
+
+        const userId = decoded.id ?? decoded.userId;
+
+        if (
+            typeof userId !== 'string' ||
+            typeof decoded.organizationId !== 'string'
+        ) {
             response.status(401).json({
                 success: false,
+                code: 'INVALID_TOKEN_PAYLOAD',
                 message: 'Invalid access token payload.',
             });
             return;
         }
- 
-        const user =
-            await prisma.user.findUnique({
-                where: {
-                    id: userId,
-                },
-                select: {
-                    id: true,
-                    organizationId: true,
-                    name: true,
-                    email: true,
-                    role: true,
-                    status: true,
-                },
-            });
- 
+
+        const user = await prisma.user.findFirst({
+            where: {
+                id: userId,
+                organizationId: decoded.organizationId,
+            },
+            select: {
+                id: true,
+                organizationId: true,
+                name: true,
+                email: true,
+                role: true,
+                status: true,
+            },
+        });
+
         if (!user) {
             response.status(401).json({
                 success: false,
+                code: 'USER_NOT_FOUND',
                 message: 'User not found.',
             });
             return;
         }
- 
+
+        const organizationAccess =
+            await checkOrganizationAccess(
+                user.organizationId,
+            );
+
+        if (!organizationAccess.allowed) {
+            response.status(403).json({
+                success: false,
+                code: organizationAccess.code,
+                message: organizationAccess.message,
+            });
+            return;
+        }
+
         if (user.status !== 'ACTIVE') {
             response.status(403).json({
                 success: false,
+                code: `ACCOUNT_${user.status}`,
                 message: 'User account is not active.',
             });
             return;
-        } 
+        }
+
         request.user = {
             id: user.id,
             organizationId: user.organizationId,
             name: user.name,
             email: user.email,
             role: user.role,
-        }; 
+        };
+
         next();
+
     } catch (error) {
-        console.error('Authentication middleware error:', error);
-        response.status(500).json({
-            success: false,
-            message: 'Authentication failed.',
-        });
+        next(error);
     }
 }
- 
-export function allowRoles(...allowedRoles: string[]) {
+
+export function allowRoles(
+    ...allowedRoles: string[]
+) {
     return (
         request: AuthenticatedRequest,
         response: Response,
         next: NextFunction,
-    ): void => { 
+    ): void => {
         if (!request.user) {
             response.status(401).json({
                 success: false,
+                code: 'UNAUTHORIZED',
                 message: 'Unauthorized.',
             });
             return;
         }
- 
+
         if (!allowedRoles.includes(request.user.role)) {
             response.status(403).json({
                 success: false,
-                message: 'You do not have permission to perform this action.',
+                code: 'FORBIDDEN',
+                message: 'Permission denied.',
             });
             return;
-        } 
+        }
+
         next();
     };
 }
