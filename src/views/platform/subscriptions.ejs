@@ -1,120 +1,177 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= title %> | Tiara Call Center</title>
+    <title>
+        <%= title %> | Tiara Call Center
+    </title>
     <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6">
     <link rel="stylesheet" href="/assets/css/platform.css">
     <link rel="stylesheet" href="/assets/css/platform-subscriptions.css?v=1">
-<link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
+    <link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
 </head>
 
 <body class="platform-dashboard subscription-page">
-<div id="platformApp" class="d-none">
-    <aside id="platformSidebar" class="platform-sidebar">
-        <div class="sidebar-brand">
-            <div class="sidebar-logo">
-                <i data-lucide="headset"></i>
-            </div>
-
-            <div>
-                <strong>Bevatel</strong>
-                <small>Platform Admin</small>
-            </div>
-        </div>
-
-        <div class="sidebar-caption">WORKSPACE</div>
-
-        <nav id="platformNavigation"></nav>
-
-        <div class="sidebar-footer">
-            <button id="logoutButton"
-                    class="sidebar-link border-0 w-100">
-                <i data-lucide="log-out"></i>
-                <span>Sign out</span>
-            </button>
-        </div>
-
-    </aside>
-
-    <main class="platform-main">
-
-        <header class="platform-header">
-
-            <div class="d-flex align-items-center gap-3">
-
-                <button id="sidebarToggle"
-                        class="btn btn-light"
-                        aria-label="Toggle sidebar">
-                    <i data-lucide="menu"></i>
-                </button>
+    <div id="platformApp" class="d-none">
+        <aside id="platformSidebar" class="platform-sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <i data-lucide="headset"></i>
+                </div>
 
                 <div>
-                    <strong>Subscriptions</strong>
-                    <div class="small text-secondary">
-                        Administration workspace
+                    <strong>Bevatel</strong>
+                    <small>Platform Admin</small>
+                </div>
+            </div>
+
+            <div class="sidebar-caption">WORKSPACE</div>
+
+            <nav id="platformNavigation"></nav>
+
+            <div class="sidebar-footer">
+                <button id="logoutButton" class="sidebar-link border-0 w-100">
+                    <i data-lucide="log-out"></i>
+                    <span>Sign out</span>
+                </button>
+            </div>
+
+        </aside>
+
+        <main class="platform-main">
+
+            <header class="platform-header">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <button id="sidebarToggle" class="btn btn-light" aria-label="Toggle sidebar">
+                        <i data-lucide="menu"></i>
+                    </button>
+
+                    <div>
+                        <strong>Subscriptions</strong>
+                        <div class="small text-secondary">
+                            Administration workspace
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="profile-avatar">
+                        <i data-lucide="user-round"></i>
+                    </div>
+
+                    <div class="d-none d-sm-block">
+                        <div id="platformUserName" class="fw-semibold"></div>
+
+                        <small id="platformUserRole" class="text-secondary"></small>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <section class="container-fluid p-3 p-lg-4">
+
+                <div id="dashboardError" class="alert alert-danger d-none" role="alert"></div>
+
+                <div id="subscriptionContent" class="d-none">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                        <div>
+                            <h1 class="h3 mb-1">Subscriptions</h1>
+                            <p class="text-secondary mb-0">Manage organization subscriptions and lifecycle.</p>
+                        </div><button id="subAdd" class="btn btn-primary d-none"><i data-lucide="plus"></i> New
+                            subscription</button>
+                    </div>
+                    <div id="subStats" class="row g-3 mb-4"></div>
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <form id="subFilter" class="row g-2 mb-3">
+                                <div class="col-md-6"><input id="subSearch" class="form-control"
+                                        placeholder="Search organizations or plans" aria-label="Search"></div>
+                                <div class="col-md-4"><select id="subStatus" class="form-select" aria-label="Status">
+                                        <option value="">All statuses</option>
+                                        <% for(const status of
+                                            ['PENDING','TRIALING','ACTIVE','PAST_DUE','SUSPENDED','EXPIRED','CANCELED'])
+                                            { %>
+                                            <option>
+                                                <%= status %>
+                                            </option>
+                                            <% } %>
+                                    </select></div>
+                                <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i
+                                            data-lucide="search"></i> Search</button></div>
+                            </form>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Organization</th>
+                                            <th>Plan</th>
+                                            <th>Status</th>
+                                            <th>Price</th>
+                                            <th>Period end</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="subRows"></tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center"><span id="subPage"
+                                    class="small text-secondary"></span>
+                                <div><button id="subPrev" class="btn btn-sm btn-outline-secondary"><i
+                                            data-lucide="chevron-left"></i> Previous</button> <button id="subNext"
+                                        class="btn btn-sm btn-outline-secondary"><i data-lucide="chevron-right"></i>
+                                        Next</button></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal fade" id="subModal" tabindex="-1" aria-labelledby="subTitle" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="subTitle"></h5><button class="btn-close"
+                                        data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div id="subError" class="alert alert-danger d-none" role="alert"></div>
+                                    <form id="subForm"></form>
+                                </div>
+                                <div class="modal-footer"><button class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal">Close</button><button id="subSave" form="subForm"
+                                        type="submit" class="btn btn-primary">Save</button></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+            </section>
 
-            </div>
+            <footer class="platform-footer">
+                Tiara Group Platform Administration
+            </footer>
 
-            <div class="d-flex align-items-center gap-3">
+        </main>
 
-                <div class="profile-avatar">
-                    <i data-lucide="user-round"></i>
-                </div>
-
-                <div class="d-none d-sm-block">
-                    <div id="platformUserName"
-                         class="fw-semibold"></div>
-
-                    <small id="platformUserRole"
-                           class="text-secondary"></small>
-                </div>
-
-            </div>
-
-        </header>
-
-        <section class="container-fluid p-3 p-lg-4">
-
-            <div id="dashboardError"
-                 class="alert alert-danger d-none"
-                 role="alert"></div>
-
-<div id="subscriptionContent" class="d-none">
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2"><div><h1 class="h3 mb-1">Subscriptions</h1><p class="text-secondary mb-0">Manage organization subscriptions and lifecycle.</p></div><button id="subAdd" class="btn btn-primary d-none"><i data-lucide="plus"></i> New subscription</button></div>
-<div id="subStats" class="row g-3 mb-4"></div>
-<div class="card shadow-sm"><div class="card-body"><form id="subFilter" class="row g-2 mb-3"><div class="col-md-6"><input id="subSearch" class="form-control" placeholder="Search organizations or plans" aria-label="Search"></div><div class="col-md-4"><select id="subStatus" class="form-select" aria-label="Status"><option value="">All statuses</option><% for(const status of ['PENDING','TRIALING','ACTIVE','PAST_DUE','SUSPENDED','EXPIRED','CANCELED']) { %><option><%= status %></option><% } %></select></div><div class="col-md-2"><button class="btn btn-outline-primary w-100"><i data-lucide="search"></i> Search</button></div></form>
-<div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Organization</th><th>Plan</th><th>Status</th><th>Price</th><th>Period end</th><th>Actions</th></tr></thead><tbody id="subRows"></tbody></table></div><div class="d-flex justify-content-between align-items-center"><span id="subPage" class="small text-secondary"></span><div><button id="subPrev" class="btn btn-sm btn-outline-secondary"><i data-lucide="chevron-left"></i> Previous</button> <button id="subNext" class="btn btn-sm btn-outline-secondary"><i data-lucide="chevron-right"></i> Next</button></div></div></div></div>
-<div class="modal fade" id="subModal" tabindex="-1" aria-labelledby="subTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="subTitle"></h5><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><div id="subError" class="alert alert-danger d-none" role="alert"></div><form id="subForm"></form></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button><button id="subSave" form="subForm" type="submit" class="btn btn-primary">Save</button></div></div></div></div>
-</div>
-        </section>
-
-        <footer class="platform-footer">
-            Bevatel Platform Administration
-        </footer>
-
-    </main>
-
-</div>
-
-<div id="platformLoading"
-     class="min-vh-100 d-flex
-            align-items-center justify-content-center">
-
-    <div class="spinner-border text-primary"
-         role="status">
-        <span class="visually-hidden">Loading...</span>
     </div>
 
-</div>
+    <div id="platformLoading" class="min-vh-100 d-flex
+            align-items-center justify-content-center">
 
-<script src="/assets/js/platform-ui.js?v=7"></script>
-<script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
-<script src="/assets/js/platform-subscriptions.js?v=7"></script>
-<script src="/assets/js/platform.js?v=8"></script>
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+
+    </div>
+
+    <script src="/assets/js/platform-ui.js?v=7"></script>
+    <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
+    <script src="/assets/js/platform-subscriptions.js?v=7"></script>
+    <script src="/assets/js/platform.js?v=8"></script>
 
 </body>
+
 </html>

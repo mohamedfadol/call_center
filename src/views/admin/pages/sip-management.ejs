@@ -1,42 +1,87 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%- include('../partials/head.ejs') %>
 </head>
+
 <body>
     <bevatel-sidebar active="sip-management">
 
-    </bevatel-sidebar><main class="sip-page">
-        <bevatel-header title="SIP Management" subtitle="Manage PBX connections and agent extensions" eyebrow="Telephony Management" icon="☎" show-menu="true"></bevatel-header><div class="sip-body"><div id="sip-message" role="status" class="alert alert-secondary">Loading SIP configuration…</div><div class="row g-3 mb-4" id="sip-stats"></div><section class="sip-card"><div class="d-flex flex-wrap align-items-center gap-2 mb-3"><div class="me-auto"><h4 class="mb-1">SIP connections</h4><small class="text-secondary">Organization configuration, not live registration status</small></div><button id="sip-refresh" class="btn btn-outline-secondary">Refresh</button><button id="sip-add" class="btn btn-primary" disabled>+ New connection</button></div><input id="sip-search" class="form-control mb-3" aria-label="Search connections" placeholder="Search name, provider, domain or assigned agent"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Connection</th><th>Provider</th><th>Domain</th><th>Assigned agents</th><th>Credentials</th><th>Actions</th></tr></thead><tbody id="sip-rows"></tbody></table></div><div class="sip-pagination"><span id="sip-range"></span><div class="d-flex gap-2 align-items-center"><select id="sip-size" class="form-select form-select-sm" aria-label="Rows per page"><option>10</option><option>20</option><option>50</option></select><button id="sip-prev" class="btn btn-sm btn-outline-secondary">Previous</button><button id="sip-next" class="btn btn-sm btn-outline-secondary">Next</button></div></div></section></div></main>
-<div class="modal fade" id="sip-modal" tabindex="-1" aria-labelledby="sip-title"><div class="modal-dialog modal-xl modal-dialog-scrollable">
-    <div class="modal-content">
-        <div class="modal-header">
-            
-            <div>
-                <h5 id="sip-title" class="modal-title"></h5>
-                <small class="text-secondary" id="sip-subtitle"></small>
-            </div>
-            <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </bevatel-sidebar>
+    <main class="sip-page">
+        <bevatel-header title="SIP Management" subtitle="Manage PBX connections and agent extensions"
+            eyebrow="Telephony Management" icon="☎" show-menu="true"></bevatel-header>
+        <div class="sip-body">
+            <div id="sip-message" role="status" class="alert alert-secondary">Loading SIP configuration…</div>
+            <div class="row g-3 mb-4" id="sip-stats"></div>
+            <section class="sip-card">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <div class="me-auto">
+                        <h4 class="mb-1">SIP connections</h4><small class="text-secondary">Organization configuration,
+                            not live registration status</small>
+                    </div><button id="sip-refresh" class="btn btn-outline-secondary">Refresh</button><button
+                        id="sip-add" class="btn btn-primary" disabled>+ New connection</button>
+                </div><input id="sip-search" class="form-control mb-3" aria-label="Search connections"
+                    placeholder="Search name, provider, domain or assigned agent">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Connection</th>
+                                <th>Provider</th>
+                                <th>Domain</th>
+                                <th>Assigned agents</th>
+                                <th>Credentials</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sip-rows"></tbody>
+                    </table>
+                </div>
+                <div class="sip-pagination"><span id="sip-range"></span>
+                    <div class="d-flex gap-2 align-items-center"><select id="sip-size"
+                            class="form-select form-select-sm" aria-label="Rows per page">
+                            <option>10</option>
+                            <option>20</option>
+                            <option>50</option>
+                        </select><button id="sip-prev" class="btn btn-sm btn-outline-secondary">Previous</button><button
+                            id="sip-next" class="btn btn-sm btn-outline-secondary">Next</button></div>
+                </div>
+            </section>
         </div>
-        <div class="modal-body">
-            <div id="sip-error" class="alert alert-danger" role="alert" hidden></div>
-            <div id="sip-content"></div>
-            <form id="sip-form" hidden></form>
-            <div id="sip-confirm-box" class="sip-confirm mt-3" hidden>
-                <h6>Review and confirm</h6>
-                <p id="sip-confirm-text"></p>
-                <button id="sip-cancel-confirm" class="btn btn-outline-secondary btn-sm">Cancel</button> 
-                <button id="sip-confirm" class="btn btn-primary btn-sm">Confirm</button>
+    </main>
+    <div class="modal fade" id="sip-modal" tabindex="-1" aria-labelledby="sip-title">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+
+                    <div>
+                        <h5 id="sip-title" class="modal-title"></h5>
+                        <small class="text-secondary" id="sip-subtitle"></small>
+                    </div>
+                    <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="sip-error" class="alert alert-danger" role="alert" hidden></div>
+                    <div id="sip-content"></div>
+                    <form id="sip-form" hidden></form>
+                    <div id="sip-confirm-box" class="sip-confirm mt-3" hidden>
+                        <h6>Review and confirm</h6>
+                        <p id="sip-confirm-text"></p>
+                        <button id="sip-cancel-confirm" class="btn btn-outline-secondary btn-sm">Cancel</button>
+                        <button id="sip-confirm" class="btn btn-primary btn-sm">Confirm</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
         </div>
     </div>
-</div>
-</div>
-<%- include('../partials/scripts.ejs') %>
+    <%- include('../partials/scripts.ejs') %>
 </body>
+
 </html>

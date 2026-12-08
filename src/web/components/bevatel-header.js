@@ -20,7 +20,7 @@
       }
     }
 
-    render() { 
+    render() {
       let actions = this.querySelector('[slot="actions"]');
       if (!actions) {
         actions = document.createElement("div");
@@ -43,10 +43,14 @@
 
         <header class="bv-header">
             <div class="bv-header-left">
-                ${showMenu ? `
+                ${
+                  showMenu
+                    ? `
                 <button class="bv-menu" type="button"
                     aria-label="Toggle sidebar">☰</button>
-                ` : ""}
+                `
+                    : ""
+                }
 
                 <div class="bv-icon" aria-hidden="true"></div>
 
@@ -82,7 +86,7 @@
         menu.addEventListener("click", () => {
           const sidebar = document.querySelector("bevatel-sidebar");
           const existingToggle = document.querySelector(
-            "#sidebar-toggle, .app-page-menu-button"
+            "#sidebar-toggle, .app-page-menu-button",
           );
 
           if (existingToggle) {
@@ -97,8 +101,8 @@
 
           document.dispatchEvent(
             new CustomEvent("bevatel:toggle-sidebar", {
-              bubbles: true
-            })
+              bubbles: true,
+            }),
           );
         });
       }

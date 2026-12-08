@@ -1,1 +1,78 @@
-.landing-builder{--builder-accent:#6935db}.landing-builder .builder-panel,.landing-builder .builder-stat{background:#fff;border:1px solid #e3e6ef;border-radius:12px}.builder-stat{padding:18px;display:grid;gap:6px}.builder-stat small{color:#64748b}.builder-stat strong{font-size:1.1rem}.landing-builder .nav-pills .nav-link{color:#475569}.landing-builder .nav-pills .active{background:var(--builder-accent);color:white}.builder-actions{position:sticky;bottom:0;background:#fff;border:1px solid #e3e6ef;border-radius:12px;padding:14px;margin-top:16px;z-index:5;box-shadow:0 -4px 20px #17213b0a}.builder-item{border:1px solid #e3e6ef;border-radius:10px;padding:16px;margin-bottom:12px}.builder-hero{padding:32px;border-radius:12px;background:#14213b;color:#fff}.builder-hero p{color:#cbd5e1}.builder-hero h3{font-size:clamp(1.5rem,3vw,2.5rem)}.landing-builder .btn{align-self:center}.builder-preview-card{border:1px solid #e3e6ef;border-radius:10px;padding:16px;height:100%}
+.landing-builder {
+    --builder-accent: #6935db
+}
+
+.landing-builder .builder-panel,
+.landing-builder .builder-stat {
+    background: #fff;
+    border: 1px solid #e3e6ef;
+    border-radius: 12px
+}
+
+.builder-stat {
+    padding: 18px;
+    display: grid;
+    gap: 6px
+}
+
+.builder-stat small {
+    color: #64748b
+}
+
+.builder-stat strong {
+    font-size: 1.1rem
+}
+
+.landing-builder .nav-pills .nav-link {
+    color: #475569
+}
+
+.landing-builder .nav-pills .active {
+    background: var(--builder-accent);
+    color: white
+}
+
+.builder-actions {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    border: 1px solid #e3e6ef;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 16px;
+    z-index: 5;
+    box-shadow: 0 -4px 20px #17213b0a
+}
+
+.builder-item {
+    border: 1px solid #e3e6ef;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px
+}
+
+.builder-hero {
+    padding: 32px;
+    border-radius: 12px;
+    background: #14213b;
+    color: #fff
+}
+
+.builder-hero p {
+    color: #cbd5e1
+}
+
+.builder-hero h3 {
+    font-size: clamp(1.5rem, 3vw, 2.5rem)
+}
+
+.landing-builder .btn {
+    align-self: center
+}
+
+.builder-preview-card {
+    border: 1px solid #e3e6ef;
+    border-radius: 10px;
+    padding: 16px;
+    height: 100%
+}

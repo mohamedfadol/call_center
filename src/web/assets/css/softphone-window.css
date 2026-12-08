@@ -1,3 +1,104 @@
-body{margin:0;background:#fff;font:14px system-ui,sans-serif;color:#17253d}#bv-owner-notice{margin:20px;padding:20px;border:1px solid #dce5f0;border-radius:16px}#bv-global-phone-panel{inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none}#bv-phone-drag{cursor:default;background:#fff;color:#17253d;padding:6px 10px;justify-content:flex-end;min-height:32px}#bv-phone-drag .bv-phone-heading{display:none}#bv-phone-hide{background:#f1f5f9;color:#334155;font-size:22px}#bv-global-phone-trigger[hidden]{display:none!important}.bv-window-settings{padding:0 12px 8px;color:#64748b;font-size:12px}.bv-window-settings summary{cursor:pointer}.bv-settings-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px}.bv-settings-actions button{background:#f1f5f9;color:#17253d;border:1px solid #dce5f0;border-radius:8px;padding:6px 9px}.bv-collapsed .bv-phone-frame{visibility:hidden;pointer-events:none}.bv-collapsed .bv-window-settings,.bv-collapsed .bv-phone-setup{display:none!important}.bv-collapsed #bv-phone-drag{border-bottom:1px solid #e2e8f0}
+body {
+    margin: 0;
+    background: #fff;
+    font: 14px system-ui, sans-serif;
+    color: #17253d
+}
 
-#bv-phone-drag{background:#fff!important;min-height:30px;padding:3px 8px}#bv-phone-hide{border:0;background:transparent;color:#475569}#bv-global-phone-panel{background:#fff}#bv-phone-frame{background:#fff}
+#bv-owner-notice {
+    margin: 20px;
+    padding: 20px;
+    border: 1px solid #dce5f0;
+    border-radius: 16px
+}
+
+#bv-global-phone-panel {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none
+}
+
+#bv-phone-drag {
+    cursor: default;
+    background: #fff;
+    color: #17253d;
+    padding: 6px 10px;
+    justify-content: flex-end;
+    min-height: 32px
+}
+
+#bv-phone-drag .bv-phone-heading {
+    display: none
+}
+
+#bv-phone-hide {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 22px
+}
+
+#bv-global-phone-trigger[hidden] {
+    display: none !important
+}
+
+.bv-window-settings {
+    padding: 0 12px 8px;
+    color: #64748b;
+    font-size: 12px
+}
+
+.bv-window-settings summary {
+    cursor: pointer
+}
+
+.bv-settings-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 8px
+}
+
+.bv-settings-actions button {
+    background: #f1f5f9;
+    color: #17253d;
+    border: 1px solid #dce5f0;
+    border-radius: 8px;
+    padding: 6px 9px
+}
+
+.bv-collapsed .bv-phone-frame {
+    visibility: hidden;
+    pointer-events: none
+}
+
+.bv-collapsed .bv-window-settings,
+.bv-collapsed .bv-phone-setup {
+    display: none !important
+}
+
+.bv-collapsed #bv-phone-drag {
+    border-bottom: 1px solid #e2e8f0
+}
+
+#bv-phone-drag {
+    background: #fff !important;
+    min-height: 30px;
+    padding: 3px 8px
+}
+
+#bv-phone-hide {
+    border: 0;
+    background: transparent;
+    color: #475569
+}
+
+#bv-global-phone-panel {
+    background: #fff
+}
+
+#bv-phone-frame {
+    background: #fff
+}

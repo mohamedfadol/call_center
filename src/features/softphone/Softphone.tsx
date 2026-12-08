@@ -97,7 +97,7 @@ export default function Softphone() {
 
       authorizationUsername: extension,
       authorizationPassword: password,
-      displayName: `Bevatel ${extension}`,
+      displayName: `Tiara Group ${extension}`,
     };
 
     void run(() =>

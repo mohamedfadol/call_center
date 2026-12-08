@@ -1,230 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <%- include('../partials/head.ejs') %>
 </head>
+
 <body>
-<bevatel-sidebar active="contacts"></bevatel-sidebar>
-<div class="contacts-layout">
-  <aside class="contacts-filter-sidebar" aria-label="Contact filters">
-    <div class="contacts-filter-title">
-        <span class="filter-title-icon">
-            <i class="bi bi-people"></i>
-        </span>
-        <div>
-            <strong>Contacts</strong>
-            <small>Workspace directory</small>
-        </div>
-    </div>
-    <div class="contacts-tags">
-        <button id="tags-toggle" class="contacts-tags-title" type="button">
-            <span><i class="bi bi-tags me-2"></i>Tagged with</span>
-            <i id="tags-arrow" class="bi bi-chevron-up"></i>
-        </button>
-        <div id="tags-container" class="contacts-tags-list">
-            <button class="contact-tag active" data-tag="" type="button">
-                <i class="bi bi-grid me-2"></i>
-                All Contacts
-            </button>
-    </div>
-</div>
-    <div class="sidebar-tip">
-        <i class="bi bi-lightbulb"></i>
-        <strong>Stay organized</strong>
-        <span>Find and manage every customer conversation in one place.</span>
-    </div>
-  </aside>
-  <main class="contacts-page">
-
-    <bevatel-header
-    title="Contacts"
-    subtitle="Keep your customer relationships in focus."
-    eyebrow="Workspace / CRM"
-    icon="📇"
-    show-menu="true">
-
-    <div slot="actions">
-        <button id="add-segment-button"
-        class="btn btn-light"
-        type="button"
-        title="Segments require backend support">
-        Add segment
-        </button>
-
-        <button id="import-button"
-        class="btn btn-outline-secondary"
-        type="button">
-        Import
-        </button>
-
-        <button id="export-button"
-        class="btn btn-outline-secondary"
-        type="button">
-        Export
-        </button>
-
-        <button id="new-contact-button"
-        class="btn btn-primary"
-        type="button">
-        ＋ New contact
-        </button>
-    </div>
-    </bevatel-header>
-
-    <div class="contacts-content">
-      <section class="contacts-overview" aria-label="Contact overview">
-        <div class="overview-card">
-            <div class="overview-icon blue"><i class="bi bi-people-fill"></i>
-            </div>
-            <div>
-                <span>Total contacts</span>
-                <strong id="stat-total">0</strong> 
-            </div>
-        </div>
-        <div class="overview-card">
-                <div class="overview-icon violet">
-                    <i class="bi bi-search-heart"></i></div><div><span>Matching contacts</span><strong id="stat-matching">0</strong> 
-                    </div>
-                </div>
-                <div class="overview-card">
-                    <div class="overview-icon green">
-                        <i class="bi bi-check2-square"></i>
-                    </div>
-                    <div>
-                        <span>Selected contacts</span>
-                        <strong id="stat-selected">0</strong> 
-                    </div>
-                </div>
-            </section>
-      <section class="contacts-card">
-        <div class="contacts-toolbar">
-            <div class="contacts-selection">
-                <div class="section-heading">
-                    <h2>Contact directory</h2>
-                    <p>Browse, search and organize contacts</p>
-                </div>
-                <button id="select-all-button" class="contacts-select-all" type="button"><i class="bi bi-check2-square me-1"></i> Select all</button>
-                <span id="selected-count" class="contacts-selected-count">0 Contacts Selected</span></div><div class="contacts-actions">
-                    <button id="delete-selected-button" class="contacts-delete-button hidden" type="button"><i class="bi bi-trash3 me-1"></i> Delete selected</button>
-                    <button id="customize-columns-button" class="contacts-icon-button" type="button" title="Customize columns" aria-label="Customize columns">
-                        <i class="bi bi-layout-three-columns"></i>
-                    </button>
-                    <button id="filter-button" class="contacts-icon-button" type="button" title="Filter contacts" aria-label="Filter contacts">
-                        <i class="bi bi-sliders"></i>
-                    </button>
-                    <div class="contacts-search">
-                        <i class="bi bi-search"></i>
-                        <input id="contact-search" type="search" placeholder="Search by name, email, phone..." autocomplete="off" aria-label="Search contacts">
-                    </div>
-                    <button id="refresh-contacts" class="contacts-icon-button" type="button" title="Refresh contacts" aria-label="Refresh contacts">
-                        <i class="bi bi-arrow-clockwise"></i>
-                    </button>
-                </div>
-            </div>
-      <div class="contacts-table-wrapper">
-        <table class="contacts-table">
-            <thead id="contacts-table-head">
-            </thead>
-            <tbody id="contacts-table-body">
-                <tr>
-                    <td class="contacts-loading">Loading contacts...</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-      <footer class="contacts-pagination contacts-pagination-v2">
-        <div id="pagination-results" class="contacts-pagination-results" aria-live="polite">Showing 0–0 of 0 contacts</div>
-        <nav class="contacts-page-nav" aria-label="Contacts pages">
-            <button id="previous-page" class="contacts-page-button" type="button" aria-label="Previous page"><i class="bi bi-chevron-left"></i></button>
-            <div id="page-links" class="contacts-page-links"></div>
-            <button id="next-page" class="contacts-page-button" type="button" aria-label="Next page"><i class="bi bi-chevron-right"></i></button>
-        </nav>
-        <div class="contacts-page-options"><label for="page-size">Rows per page</label>
-            <select id="page-size" class="contacts-page-size" aria-label="Contacts per page">
-                <option value="10">10</option>
-                <option value="25" selected>25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-            </select>
-        </div>
-    </footer>
-</section>
-    </div>
-  </main>
-</div>
- 
-<div class="modal fade" id="columns-modal" tabindex="-1" aria-labelledby="columns-modal-label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content contacts-modal">
-            <div class="modal-header">
+    <bevatel-sidebar active="contacts"></bevatel-sidebar>
+    <div class="contacts-layout">
+        <aside class="contacts-filter-sidebar" aria-label="Contact filters">
+            <div class="contacts-filter-title">
+                <span class="filter-title-icon">
+                    <i class="bi bi-people"></i>
+                </span>
                 <div>
-                    <h2 class="modal-title fs-5" id="columns-modal-label">Customize columns</h2>
-                    <p class="modal-subtitle">Choose what appears in your contact directory</p>
+                    <strong>Contacts</strong>
+                    <small>Workspace directory</small>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div><div class="modal-body">
-                <div class="contacts-column-search">
-                    <i class="bi bi-search"></i>
-                    <input id="column-search" type="search" placeholder="Search columns...">
+            </div>
+            <div class="contacts-tags">
+                <button id="tags-toggle" class="contacts-tags-title" type="button">
+                    <span><i class="bi bi-tags me-2"></i>Tagged with</span>
+                    <i id="tags-arrow" class="bi bi-chevron-up"></i>
+                </button>
+                <div id="tags-container" class="contacts-tags-list">
+                    <button class="contact-tag active" data-tag="" type="button">
+                        <i class="bi bi-grid me-2"></i>
+                        All Contacts
+                    </button>
                 </div>
-                <div class="contacts-columns-summary">
-                    <strong>Visible columns</strong>
-                    <span id="columns-count">0 / 0</span>
+            </div>
+            <div class="sidebar-tip">
+                <i class="bi bi-lightbulb"></i>
+                <strong>Stay organized</strong>
+                <span>Find and manage every customer conversation in one place.</span>
+            </div>
+        </aside>
+        <main class="contacts-page">
+
+            <bevatel-header title="Contacts" subtitle="Keep your customer relationships in focus."
+                eyebrow="Workspace / CRM" icon="📇" show-menu="true">
+
+                <div slot="actions">
+                    <button id="add-segment-button" class="btn btn-light" type="button"
+                        title="Segments require backend support">
+                        Add segment
+                    </button>
+
+                    <button id="import-button" class="btn btn-outline-secondary" type="button">
+                        Import
+                    </button>
+
+                    <button id="export-button" class="btn btn-outline-secondary" type="button">
+                        Export
+                    </button>
+
+                    <button id="new-contact-button" class="btn btn-primary" type="button">
+                        ＋ New contact
+                    </button>
                 </div>
+            </bevatel-header>
+
+            <div class="contacts-content">
+                <section class="contacts-overview" aria-label="Contact overview">
+                    <div class="overview-card">
+                        <div class="overview-icon blue"><i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <span>Total contacts</span>
+                            <strong id="stat-total">0</strong>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-icon violet">
+                            <i class="bi bi-search-heart"></i>
+                        </div>
+                        <div><span>Matching contacts</span><strong id="stat-matching">0</strong>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-icon green">
+                            <i class="bi bi-check2-square"></i>
+                        </div>
+                        <div>
+                            <span>Selected contacts</span>
+                            <strong id="stat-selected">0</strong>
+                        </div>
+                    </div>
+                </section>
+                <section class="contacts-card">
+                    <div class="contacts-toolbar">
+                        <div class="contacts-selection">
+                            <div class="section-heading">
+                                <h2>Contact directory</h2>
+                                <p>Browse, search and organize contacts</p>
+                            </div>
+                            <button id="select-all-button" class="contacts-select-all" type="button"><i
+                                    class="bi bi-check2-square me-1"></i> Select all</button>
+                            <span id="selected-count" class="contacts-selected-count">0 Contacts Selected</span>
+                        </div>
+                        <div class="contacts-actions">
+                            <button id="delete-selected-button" class="contacts-delete-button hidden" type="button"><i
+                                    class="bi bi-trash3 me-1"></i> Delete selected</button>
+                            <button id="customize-columns-button" class="contacts-icon-button" type="button"
+                                title="Customize columns" aria-label="Customize columns">
+                                <i class="bi bi-layout-three-columns"></i>
+                            </button>
+                            <button id="filter-button" class="contacts-icon-button" type="button"
+                                title="Filter contacts" aria-label="Filter contacts">
+                                <i class="bi bi-sliders"></i>
+                            </button>
+                            <div class="contacts-search">
+                                <i class="bi bi-search"></i>
+                                <input id="contact-search" type="search" placeholder="Search by name, email, phone..."
+                                    autocomplete="off" aria-label="Search contacts">
+                            </div>
+                            <button id="refresh-contacts" class="contacts-icon-button" type="button"
+                                title="Refresh contacts" aria-label="Refresh contacts">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="contacts-table-wrapper">
+                        <table class="contacts-table">
+                            <thead id="contacts-table-head">
+                            </thead>
+                            <tbody id="contacts-table-body">
+                                <tr>
+                                    <td class="contacts-loading">Loading contacts...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <footer class="contacts-pagination contacts-pagination-v2">
+                        <div id="pagination-results" class="contacts-pagination-results" aria-live="polite">Showing 0–0
+                            of 0 contacts</div>
+                        <nav class="contacts-page-nav" aria-label="Contacts pages">
+                            <button id="previous-page" class="contacts-page-button" type="button"
+                                aria-label="Previous page"><i class="bi bi-chevron-left"></i></button>
+                            <div id="page-links" class="contacts-page-links"></div>
+                            <button id="next-page" class="contacts-page-button" type="button" aria-label="Next page"><i
+                                    class="bi bi-chevron-right"></i></button>
+                        </nav>
+                        <div class="contacts-page-options"><label for="page-size">Rows per page</label>
+                            <select id="page-size" class="contacts-page-size" aria-label="Contacts per page">
+                                <option value="10">10</option>
+                                <option value="25" selected>25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </footer>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="columns-modal" tabindex="-1" aria-labelledby="columns-modal-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content contacts-modal">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title fs-5" id="columns-modal-label">Customize columns</h2>
+                        <p class="modal-subtitle">Choose what appears in your contact directory</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="contacts-column-search">
+                        <i class="bi bi-search"></i>
+                        <input id="column-search" type="search" placeholder="Search columns...">
+                    </div>
+                    <div class="contacts-columns-summary">
+                        <strong>Visible columns</strong>
+                        <span id="columns-count">0 / 0</span>
+                    </div>
                     <div id="columns-list" class="columns-list">
 
                     </div>
-                </div><div class="modal-footer">
-                    <button id="cancel-columns-button" class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancel-columns-button" class="btn btn-light" type="button"
+                        data-bs-dismiss="modal">Cancel</button>
                     <button id="save-columns-button" class="btn btn-primary" type="button">Save preferences</button>
                 </div>
             </div>
         </div>
     </div>
- 
-<div class="modal fade" id="contact-details-modal" tabindex="-1" aria-labelledby="contact-details-label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content contacts-modal">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title fs-5" id="contact-details-label">Contact details</h2>
-                    <p class="modal-subtitle">Customer profile and contact information</p>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div id="contact-details-content" class="modal-body">
 
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Close</button>
+    <div class="modal fade" id="contact-details-modal" tabindex="-1" aria-labelledby="contact-details-label"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content contacts-modal">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title fs-5" id="contact-details-label">Contact details</h2>
+                        <p class="modal-subtitle">Customer profile and contact information</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div id="contact-details-content" class="modal-body">
+
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Close</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
- 
-<div class="modal fade" id="new-contact-modal" tabindex="-1" aria-labelledby="new-contact-label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content contacts-modal">
-            <form id="new-contact-form">
-                <div class="modal-header"><div>
-                    <h2 class="modal-title fs-5" id="new-contact-label">Create contact</h2>
-                    <p class="modal-subtitle">Add a customer to your directory</p>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div><div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label" for="new-contact-name">Full name <span class="text-danger">*</span></label>
-                    <input class="form-control" id="new-contact-name" name="displayName" maxlength="150" required placeholder="e.g. Sarah Ahmed">
-                </div>
-                    <div class="row g-3">
-                        <div class="col-sm-6">
-                            <label class="form-label" for="new-contact-email">Email</label>
-                            <input class="form-control" id="new-contact-email" name="email" type="email" placeholder="name@example.com">
+
+    <div class="modal fade" id="new-contact-modal" tabindex="-1" aria-labelledby="new-contact-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content contacts-modal">
+                <form id="new-contact-form">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title fs-5" id="new-contact-label">Create contact</h2>
+                            <p class="modal-subtitle">Add a customer to your directory</p>
                         </div>
-                        <div class="col-sm-6">
-                            <label class="form-label" for="new-contact-phone">Phone</label>
-                            <input class="form-control" id="new-contact-phone" name="phone" type="tel" maxlength="50" placeholder="+966..."></div>
-                        </div> 
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="new-contact-name">Full name <span
+                                    class="text-danger">*</span></label>
+                            <input class="form-control" id="new-contact-name" name="displayName" maxlength="150"
+                                required placeholder="e.g. Sarah Ahmed">
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="new-contact-email">Email</label>
+                                <input class="form-control" id="new-contact-email" name="email" type="email"
+                                    placeholder="name@example.com">
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="new-contact-phone">Phone</label>
+                                <input class="form-control" id="new-contact-phone" name="phone" type="tel"
+                                    maxlength="50" placeholder="+966...">
+                            </div>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
@@ -234,22 +248,27 @@
             </div>
         </div>
     </div>
- 
-<div class="modal fade" id="delete-contacts-modal" tabindex="-1" aria-labelledby="delete-contacts-label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content contacts-modal">
-            <div class="modal-header">
-                <h2 class="modal-title fs-5" id="delete-contacts-label">Delete contacts?</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-0">This will permanently delete <strong id="delete-contacts-count">0</strong> selected contact(s). This cannot be undone.</p>
-            </div><div class="modal-footer">
-                <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
-                <button id="confirm-delete-contacts" class="btn btn-danger" type="button">Delete</button>
+
+    <div class="modal fade" id="delete-contacts-modal" tabindex="-1" aria-labelledby="delete-contacts-label"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content contacts-modal">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="delete-contacts-label">Delete contacts?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">This will permanently delete <strong id="delete-contacts-count">0</strong> selected
+                        contact(s). This cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+                    <button id="confirm-delete-contacts" class="btn btn-danger" type="button">Delete</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
-<%- include('../partials/scripts.ejs') %>
-</body></html>
+    <%- include('../partials/scripts.ejs') %>
+</body>
+
+</html>

@@ -5,7 +5,9 @@
   font-family: Inter, "DM Sans", Arial, sans-serif;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 

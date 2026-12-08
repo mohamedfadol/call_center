@@ -1,136 +1,177 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= title %> | Tiara Call Center</title>
+    <title>
+        <%= title %> | Tiara Call Center
+    </title>
     <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6">
     <link rel="stylesheet" href="/assets/css/platform.css">
-<link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
+    <link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
 </head>
 
 <body class="platform-dashboard">
-<div id="platformApp" class="d-none">
-    <aside id="platformSidebar" class="platform-sidebar">
-        <div class="sidebar-brand">
-            <div class="sidebar-logo">
-                <i data-lucide="headset"></i>
-            </div>
-
-            <div>
-                <strong>Bevatel</strong>
-                <small>Platform Admin</small>
-            </div>
-        </div>
-
-        <div class="sidebar-caption">WORKSPACE</div>
-
-        <nav id="platformNavigation"></nav>
-
-        <div class="sidebar-footer">
-            <button id="logoutButton"
-                    class="sidebar-link border-0 w-100">
-                <i data-lucide="log-out"></i>
-                <span>Sign out</span>
-            </button>
-        </div>
-
-    </aside>
-
-    <main class="platform-main">
-
-        <header class="platform-header">
-
-            <div class="d-flex align-items-center gap-3">
-
-                <button id="sidebarToggle"
-                        class="btn btn-light"
-                        aria-label="Toggle sidebar">
-                    <i data-lucide="menu"></i>
-                </button>
+    <div id="platformApp" class="d-none">
+        <aside id="platformSidebar" class="platform-sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <i data-lucide="headset"></i>
+                </div>
 
                 <div>
-                    <strong>Organizations</strong>
-                    <div class="small text-secondary">
-                        Administration workspace
+                    <strong>Bevatel</strong>
+                    <small>Platform Admin</small>
+                </div>
+            </div>
+
+            <div class="sidebar-caption">WORKSPACE</div>
+
+            <nav id="platformNavigation"></nav>
+
+            <div class="sidebar-footer">
+                <button id="logoutButton" class="sidebar-link border-0 w-100">
+                    <i data-lucide="log-out"></i>
+                    <span>Sign out</span>
+                </button>
+            </div>
+
+        </aside>
+
+        <main class="platform-main">
+
+            <header class="platform-header">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <button id="sidebarToggle" class="btn btn-light" aria-label="Toggle sidebar">
+                        <i data-lucide="menu"></i>
+                    </button>
+
+                    <div>
+                        <strong>Organizations</strong>
+                        <div class="small text-secondary">
+                            Administration workspace
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="profile-avatar">
+                        <i data-lucide="user-round"></i>
+                    </div>
+
+                    <div class="d-none d-sm-block">
+                        <div id="platformUserName" class="fw-semibold"></div>
+
+                        <small id="platformUserRole" class="text-secondary"></small>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <section class="container-fluid p-3 p-lg-4">
+
+                <div id="dashboardError" class="alert alert-danger d-none" role="alert"></div>
+
+                <div id="organizationsContent" class="d-none">
+                    <h3 class="fw-bold">Organizations</h3>
+                    <button id="orgCreate" class="btn btn-primary mb-3 d-none" type="button">Create
+                        organization</button>
+                    <form id="orgEditor" class="platform-card mb-3 d-none">
+                        <h5 id="orgEditorTitle">Organization</h5>
+                        <label for="orgName">Name</label><input id="orgName" class="form-control mb-2" required
+                            maxlength="150">
+                        <label for="orgSlug">Slug</label><input id="orgSlug" class="form-control mb-2" required
+                            maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+                        <div id="orgAdminFields"><label for="orgAdminName">Administrator name</label><input
+                                id="orgAdminName" class="form-control mb-2" maxlength="150">
+                            <label for="orgAdminEmail">Administrator email</label><input id="orgAdminEmail" type="email"
+                                class="form-control mb-2" maxlength="191">
+                            <label for="orgAdminPassword">Temporary password</label><input id="orgAdminPassword"
+                                type="password" autocomplete="new-password" class="form-control mb-2" minlength="12">
+                        </div>
+                        <button class="btn btn-primary" type="submit">Save</button> <button id="orgCancel" type="button"
+                            class="btn btn-secondary">Cancel</button>
+                    </form>
+                    <div id="orgStats" class="row g-3 mb-3"></div>
+                    <div class="platform-card">
+                        <form id="orgFilter" class="row g-2 mb-3">
+                            <div class="col-md"><input id="orgSearch" class="form-control"
+                                    placeholder="Search name or slug" maxlength="150"></div>
+                            <div class="col-md-3"><select id="orgStatus" class="form-select">
+                                    <option value="">All statuses</option>
+                                    <option>ACTIVE</option>
+                                    <option>PENDING</option>
+                                    <option>SUSPENDED</option>
+                                    <option>REJECTED</option>
+                                </select></div>
+                            <div class="col-auto"><button class="btn btn-primary"><i data-lucide="search"></i>
+                                    Search</button></div>
+                        </form>
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Status</th>
+                                        <th>Users</th>
+                                        <th>Channels</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orgRows"></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center"><button id="orgPrev"
+                                class="btn btn-outline-secondary"><i data-lucide="chevron-left"></i>
+                                Previous</button><span id="orgPage"></span><button id="orgNext"
+                                class="btn btn-outline-secondary"><i data-lucide="chevron-right"></i> Next</button>
+                        </div>
+                        <div class="modal fade" id="orgDetailModal" tabindex="-1" aria-labelledby="orgDetailTitle"
+                            aria-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 id="orgDetailTitle" class="modal-title"></h5><button class="btn-close"
+                                            data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body" id="orgDetails"></div>
+                                    <div class="modal-footer"><button class="btn btn-secondary"
+                                            data-bs-dismiss="modal">Close</button></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-            </div>
+            </section>
 
-            <div class="d-flex align-items-center gap-3">
+            <footer class="platform-footer">
+                Tiara Group Platform Administration
+            </footer>
 
-                <div class="profile-avatar">
-                    <i data-lucide="user-round"></i>
-                </div>
+        </main>
 
-                <div class="d-none d-sm-block">
-                    <div id="platformUserName"
-                         class="fw-semibold"></div>
-
-                    <small id="platformUserRole"
-                           class="text-secondary"></small>
-                </div>
-
-            </div>
-
-        </header>
-
-        <section class="container-fluid p-3 p-lg-4">
-
-            <div id="dashboardError"
-                 class="alert alert-danger d-none"
-                 role="alert"></div>
-
-            <div id="organizationsContent" class="d-none">
-                <h3 class="fw-bold">Organizations</h3>
-                <button id="orgCreate" class="btn btn-primary mb-3 d-none" type="button">Create organization</button>
-                <form id="orgEditor" class="platform-card mb-3 d-none">
-                  <h5 id="orgEditorTitle">Organization</h5>
-                  <label for="orgName">Name</label><input id="orgName" class="form-control mb-2" required maxlength="150">
-                  <label for="orgSlug">Slug</label><input id="orgSlug" class="form-control mb-2" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*">
-                  <div id="orgAdminFields"><label for="orgAdminName">Administrator name</label><input id="orgAdminName" class="form-control mb-2" maxlength="150">
-                  <label for="orgAdminEmail">Administrator email</label><input id="orgAdminEmail" type="email" class="form-control mb-2" maxlength="191">
-                  <label for="orgAdminPassword">Temporary password</label><input id="orgAdminPassword" type="password" autocomplete="new-password" class="form-control mb-2" minlength="12"></div>
-                  <button class="btn btn-primary" type="submit">Save</button> <button id="orgCancel" type="button" class="btn btn-secondary">Cancel</button>
-                </form>
-                <div id="orgStats" class="row g-3 mb-3"></div>
-                <div class="platform-card">
-                    <form id="orgFilter" class="row g-2 mb-3">
-                        <div class="col-md"><input id="orgSearch" class="form-control" placeholder="Search name or slug" maxlength="150"></div>
-                        <div class="col-md-3"><select id="orgStatus" class="form-select"><option value="">All statuses</option><option>ACTIVE</option><option>PENDING</option><option>SUSPENDED</option><option>REJECTED</option></select></div>
-                        <div class="col-auto"><button class="btn btn-primary"><i data-lucide="search"></i> Search</button></div>
-                    </form>
-                    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Name</th><th>Status</th><th>Users</th><th>Channels</th><th>Actions</th></tr></thead><tbody id="orgRows"></tbody></table></div>
-                    <div class="d-flex justify-content-between align-items-center"><button id="orgPrev" class="btn btn-outline-secondary"><i data-lucide="chevron-left"></i> Previous</button><span id="orgPage"></span><button id="orgNext" class="btn btn-outline-secondary"><i data-lucide="chevron-right"></i> Next</button></div>
-                    <div class="modal fade" id="orgDetailModal" tabindex="-1" aria-labelledby="orgDetailTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 id="orgDetailTitle" class="modal-title"></h5><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body" id="orgDetails"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div></div></div></div>
-                </div>
-            </div>
-
-        </section>
-
-        <footer class="platform-footer">
-            Bevatel Platform Administration
-        </footer>
-
-    </main>
-
-</div>
-
-<div id="platformLoading"
-     class="min-vh-100 d-flex
-            align-items-center justify-content-center">
-
-    <div class="spinner-border text-primary"
-         role="status">
-        <span class="visually-hidden">Loading...</span>
     </div>
 
-</div>
+    <div id="platformLoading" class="min-vh-100 d-flex
+            align-items-center justify-content-center">
 
-<script src="/assets/js/platform-ui.js?v=7"></script>
-<script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
-<script src="/assets/js/platform.js?v=8"></script>
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+
+    </div>
+
+    <script src="/assets/js/platform-ui.js?v=7"></script>
+    <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
+    <script src="/assets/js/platform.js?v=8"></script>
 
 </body>
+
 </html>

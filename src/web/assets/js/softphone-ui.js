@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -21,18 +20,21 @@
     "sip-mute",
     "sip-incoming",
     "sip-dialer",
-    "sip-audio-enable", 
+    "sip-audio-enable",
     "sip-notify",
     "sip-hold",
   ];
 
   const missing = requiredIds.filter((id) => !$(id));
   if (missing.length) {
-    console.error("[Fadol Softphone] Missing HTML elements:",missing);
+    console.error("[Fadol Softphone] Missing HTML elements:", missing);
     return;
   }
 
-  if (!window.BevatelSoftphone || typeof window.BevatelSoftphone.create !== "function") {
+  if (
+    !window.BevatelSoftphone ||
+    typeof window.BevatelSoftphone.create !== "function"
+  ) {
     console.error("[Fadol Softphone] Service bundle not available.");
     $("sip-notice").textContent = "Softphone service failed to load.";
     return;
@@ -99,8 +101,7 @@
     }
   }
 
-  async function unlockRingtoneAudio() 
-  {
+  async function unlockRingtoneAudio() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     try {
@@ -114,15 +115,15 @@
       console.warn("[Softphone] Audio unlock failed:", error);
     }
   }
-  document.addEventListener("pointerdown", unlockRingtoneAudio, {once: true});
-  
+  document.addEventListener("pointerdown", unlockRingtoneAudio, { once: true });
+
   function stopIncomingRingtone() {
     ringtoneActive = false;
     if (ringtoneTimer !== null) {
       clearInterval(ringtoneTimer);
       ringtoneTimer = null;
     }
-  
+
     if (ringtoneContext) {
       void ringtoneContext.close().catch(() => {});
       ringtoneContext = null;
@@ -130,7 +131,7 @@
   }
 
   let busy = false;
- 
+
   let currentState = {
     status: "DISCONNECTED",
     remoteNumber: "",
@@ -138,7 +139,7 @@
     ringGroupName: null,
     muted: false,
     held: false,
-    error: null
+    error: null,
   };
 
   let incomingCallDetails = null;
@@ -160,40 +161,54 @@
     incomingDetailsEl.hidden = !incoming;
     if (!incoming) return;
 
-    const callerNumber = String(currentState.remoteNumber || incomingCallDetails?.caller?.number || "").trim();
-    const isPrivate = /^(private caller|anonymous|restricted)$/i.test(callerNumber);
+    const callerNumber = String(
+      currentState.remoteNumber || incomingCallDetails?.caller?.number || "",
+    ).trim();
+    const isPrivate = /^(private caller|anonymous|restricted)$/i.test(
+      callerNumber,
+    );
     const contactName = String(incomingCallDetails?.caller?.name || "").trim();
     const sipName = String(currentState.remoteName || "").trim();
     const displayName = isPrivate
       ? "Private Caller"
-      : contactName ||
-        sipName ||
-        callerNumber ||
-        "Unknown Caller";
+      : contactName || sipName || callerNumber || "Unknown Caller";
 
     $("sip-caller-name").textContent = displayName;
-    $("sip-caller-number").textContent = isPrivate ? "Private caller" : callerNumber ? `Extension ${callerNumber}` : "Unknown Number";
+    $("sip-caller-number").textContent = isPrivate
+      ? "Private caller"
+      : callerNumber
+        ? `Extension ${callerNumber}`
+        : "Unknown Number";
     const group = incomingCallDetails?.ringGroup;
     const groupName = group?.name || currentState.ringGroupName || null;
     const groupExtension = group?.extension || "";
-    $("sip-ring-group").textContent = groupName ? `Ring Group: ${groupName}${groupExtension ? ` (${groupExtension})` : ""}`: "Direct call";
+    $("sip-ring-group").textContent = groupName
+      ? `Ring Group: ${groupName}${groupExtension ? ` (${groupExtension})` : ""}`
+      : "Direct call";
   }
-  
-  async function loadIncomingCallDetails(callerNumber,agentExtension,ringGroupName = "") 
-  {
+
+  async function loadIncomingCallDetails(
+    callerNumber,
+    agentExtension,
+    ringGroupName = "",
+  ) {
     const version = ++incomingLookupVersion;
-    const connectionId = new URLSearchParams(window.location.search).get("connectionId");
+    const connectionId = new URLSearchParams(window.location.search).get(
+      "connectionId",
+    );
     if (!connectionId || !agentExtension) return;
     const caller = String(callerNumber || "").trim();
     const params = new URLSearchParams({
       connectionId,
       extension: agentExtension,
       caller,
-      ringGroupName
+      ringGroupName,
     });
 
     try {
-      const result = await window.apiRequest(`/api/pbx/incoming-calls/lookup?${params.toString()}`);
+      const result = await window.apiRequest(
+        `/api/pbx/incoming-calls/lookup?${params.toString()}`,
+      );
       if (version !== incomingLookupVersion) return;
       if (currentState.status !== "INCOMING") return;
 
@@ -201,7 +216,7 @@
       renderIncomingDetails();
     } catch (error) {
       if (version !== incomingLookupVersion) return;
-      console.warn("[Softphone] Incoming call lookup failed:",error);
+      console.warn("[Softphone] Incoming call lookup failed:", error);
     }
   }
 
@@ -240,13 +255,15 @@
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
     const pad = (value) => String(value).padStart(2, "0");
-    return hours > 0 ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
+    return hours > 0
+      ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+      : `${pad(minutes)}:${pad(seconds)}`;
   }
 
   function updateCallTimer() {
     if (callStartedAt === null) return;
     callTimerEl.textContent = formatCallDuration(
-      Math.floor((performance.now() - callStartedAt) / 1000)
+      Math.floor((performance.now() - callStartedAt) / 1000),
     );
   }
 
@@ -263,7 +280,7 @@
     callStartedAt = null;
     callTimerEl.textContent = "00:00";
   }
- 
+
   async function startWaveform() {
     if (!waveContext || !window.AudioContext) return;
     try {
@@ -282,7 +299,8 @@
       const draw = () => {
         waveFrame = requestAnimationFrame(draw);
         analyser.getByteTimeDomainData(samples);
-        const w = waveCanvas.width, h = waveCanvas.height;
+        const w = waveCanvas.width,
+          h = waveCanvas.height;
         waveContext.clearRect(0, 0, w, h);
         waveContext.strokeStyle = "#10b981";
         waveContext.lineWidth = 2;
@@ -316,7 +334,7 @@
       INCOMING: "Incoming Call",
       OUTGOING: "Calling",
       IN_CALL: "In Call",
-      ERROR: "Error"
+      ERROR: "Error",
     };
 
     const colors = {
@@ -327,10 +345,11 @@
       INCOMING: "info",
       OUTGOING: "primary",
       IN_CALL: "success",
-      ERROR: "danger"
+      ERROR: "danger",
     };
     statusEl.textContent = labels[status] || status;
-    statusEl.className = "badge rounded-pill px-3 py-2 text-bg-" + (colors[status] || "secondary");
+    statusEl.className =
+      "badge rounded-pill px-3 py-2 text-bg-" + (colors[status] || "secondary");
   }
 
   function render() {
@@ -343,9 +362,11 @@
     const connecting = status === "CONNECTING" || status === "REGISTERING";
     const hasCall = incoming || outgoing || inCall;
     setStatusBadge(status);
-    $("sip-connect").disabled = busy || !disconnected || 
-      (new URLSearchParams(window.location.search).has('connectionId') &&
-       $("sip-connect").dataset.provisioning !== 'ready');
+    $("sip-connect").disabled =
+      busy ||
+      !disconnected ||
+      (new URLSearchParams(window.location.search).has("connectionId") &&
+        $("sip-connect").dataset.provisioning !== "ready");
     $("sip-disconnect").disabled = busy || disconnected || connecting;
     $("sip-call").disabled = busy || !registered;
     $("sip-answer").hidden = !incoming;
@@ -361,8 +382,8 @@
     $("sip-hold").hidden = !inCall;
     $("sip-hold").disabled = busy;
     $("sip-hold").textContent = currentState.held ? "Resume" : "Hold";
-    $("sip-hold").classList.toggle("btn-warning",currentState.held);
-    $("sip-hold").classList.toggle("btn-outline-warning",!currentState.held);
+    $("sip-hold").classList.toggle("btn-warning", currentState.held);
+    $("sip-hold").classList.toggle("btn-outline-warning", !currentState.held);
 
     const transferToggle = $("sip-transfer-toggle");
     const transferPanel = $("sip-transfer-panel");
@@ -388,7 +409,8 @@
     $("sip-dialer").hidden = incoming;
 
     document.querySelectorAll("[data-sip-digit]").forEach((button) => {
-      button.disabled = busy || !(registered || inCall) || (inCall && currentState.held);
+      button.disabled =
+        busy || !(registered || inCall) || (inCall && currentState.held);
     });
 
     $("sip-websocket").disabled = busy || !disconnected;
@@ -398,48 +420,57 @@
   }
 
   async function run(task) {
-      if (busy) return;
-      busy = true;
+    if (busy) return;
+    busy = true;
+    render();
+    try {
+      await task();
+    } catch (error) {
+      const readableMessage =
+        window.BevatelError?.getMessage(
+          error,
+          "Unable to complete the operation.",
+        ) || "Unable to complete the operation.";
+      notice(readableMessage, true);
+      window.BevatelToast?.error(readableMessage);
+      console.error("[Fadol Softphone]", error);
+    } finally {
+      busy = false;
       render();
-      try {
-          await task();
-      } catch (error) {
-          const readableMessage = window.BevatelError?.getMessage(error, "Unable to complete the operation.") || "Unable to complete the operation.";
-          notice(readableMessage, true);
-          window.BevatelToast?.error(readableMessage);
-          console.error("[Fadol Softphone]", error);
-      } finally {
-          busy = false;
-          render();
-      }
+    }
   }
 
   function notifyIncomingCall() {
     if ("Notification" in window && Notification.permission === "granted") {
       try {
         new Notification("Fadol Incoming Call", {
-          body: `Incoming call from ${currentState.remoteNumber || "Unknown caller"}`
+          body: `Incoming call from ${currentState.remoteNumber || "Unknown caller"}`,
         });
       } catch (error) {
-        console.warn("[Fadol Softphone] Notification failed:",error);
+        console.warn("[Fadol Softphone] Notification failed:", error);
       }
     }
   }
 
   function notifyGlobalSoftphone(state) {
     if (window.parent === window) return;
-    const connectionId = new URLSearchParams(location.search).get("connectionId");
-    window.parent.postMessage({
-      type: "BEVATEL_SOFTPHONE_STATE",
-      connectionId,
-      status: state.status,
-      remoteNumber: state.remoteNumber || "",
-      remoteName: state.remoteName || null,
-      ringGroupName: state.ringGroupName || null,
-      muted: Boolean(state.muted),
-      held: Boolean(state.held),
-      error: state.error || null
-    }, location.origin);
+    const connectionId = new URLSearchParams(location.search).get(
+      "connectionId",
+    );
+    window.parent.postMessage(
+      {
+        type: "BEVATEL_SOFTPHONE_STATE",
+        connectionId,
+        status: state.status,
+        remoteNumber: state.remoteNumber || "",
+        remoteName: state.remoteName || null,
+        ringGroupName: state.ringGroupName || null,
+        muted: Boolean(state.muted),
+        held: Boolean(state.held),
+        error: state.error || null,
+      },
+      location.origin,
+    );
   }
 
   function handleStateChange(state) {
@@ -462,33 +493,48 @@
     currentState = { ...state };
     lastStatus = state.status;
 
-    const previousNumber = previousStatus === "INCOMING" ? previousRemoteNumber : "";
+    const previousNumber =
+      previousStatus === "INCOMING" ? previousRemoteNumber : "";
     if (state.status === "INCOMING") {
-      const isNewIncomingCall = previousStatus !== "INCOMING" || previousNumber !== state.remoteNumber || previousRingGroupName !== (state.ringGroupName || "");
+      const isNewIncomingCall =
+        previousStatus !== "INCOMING" ||
+        previousNumber !== state.remoteNumber ||
+        previousRingGroupName !== (state.ringGroupName || "");
       if (isNewIncomingCall) {
         incomingCallDetails = null;
         const agentExtension = $("sip-extension").value.trim();
         void loadIncomingCallDetails(
-            currentState.remoteNumber,
-            agentExtension,
-            currentState.ringGroupName || ""
-          );
+          currentState.remoteNumber,
+          agentExtension,
+          currentState.ringGroupName || "",
+        );
       }
     } else if (previousStatus === "INCOMING") {
       incomingCallDetails = null;
       incomingLookupVersion++;
     }
 
-    if (state.status === "IN_CALL" && previousStatus === "IN_CALL" && state.held !== previousHeld) {
+    if (
+      state.status === "IN_CALL" &&
+      previousStatus === "IN_CALL" &&
+      state.held !== previousHeld
+    ) {
       notice(state.held ? "Call placed on hold." : "Call resumed.");
     }
-    
-    const activeCall = ["OUTGOING", "INCOMING", "IN_CALL"].includes(state.status);
+
+    const activeCall = ["OUTGOING", "INCOMING", "IN_CALL"].includes(
+      state.status,
+    );
     callUi.hidden = !activeCall;
     callUi.classList.toggle("is-connecting", state.status === "OUTGOING");
-    liveLabelEl.textContent = state.status === "IN_CALL"
-      ? (state.held ? "On hold" : "Live call")
-      : state.status === "INCOMING" ? "Incoming call" : "Calling...";
+    liveLabelEl.textContent =
+      state.status === "IN_CALL"
+        ? state.held
+          ? "On hold"
+          : "Live call"
+        : state.status === "INCOMING"
+          ? "Incoming call"
+          : "Calling...";
     if (state.status === "IN_CALL") {
       startCallTimer();
       void startWaveform();
@@ -496,9 +542,13 @@
       stopCallTimer();
       stopWaveform();
     }
-    // console.log("[Fadol Softphone State]", state); 
+    // console.log("[Fadol Softphone State]", state);
     if (state.error) {
-      const readableMessage = window.BevatelError?.getMessage(state.error,"Unable to complete the call.") || "Unable to complete the call.";
+      const readableMessage =
+        window.BevatelError?.getMessage(
+          state.error,
+          "Unable to complete the call.",
+        ) || "Unable to complete the call.";
       notice(readableMessage, true);
     } else if (state.status !== previousStatus) {
       switch (state.status) {
@@ -513,18 +563,24 @@
             passwordEl.value = "";
             notice("");
             // notice("SIP extension registered successfully.");
-          } else if (previousStatus === "IN_CALL" || previousStatus === "OUTGOING" || previousStatus === "INCOMING") {
+          } else if (
+            previousStatus === "IN_CALL" ||
+            previousStatus === "OUTGOING" ||
+            previousStatus === "INCOMING"
+          ) {
             notice("Call ended.");
           } else {
             notice("Softphone ready.");
           }
           break;
-          case "INCOMING":
-            notice(`Incoming call from ${state.remoteNumber || "Unknown caller"}. Answer or Reject.`);
-            notifyIncomingCall();
-            break;
+        case "INCOMING":
+          notice(
+            `Incoming call from ${state.remoteNumber || "Unknown caller"}. Answer or Reject.`,
+          );
+          notifyIncomingCall();
+          break;
         case "OUTGOING":
-          notice("Calling " +(state.remoteNumber || "destination") +"...");
+          notice("Calling " + (state.remoteNumber || "destination") + "...");
           break;
         case "IN_CALL":
           notice("Call connected.");
@@ -533,7 +589,13 @@
           notice("Softphone disconnected.");
           break;
         case "ERROR":
-          notice(window.BevatelError?.getMessage(state.error,"Softphone connection failed.") || "Softphone connection failed.",true);
+          notice(
+            window.BevatelError?.getMessage(
+              state.error,
+              "Softphone connection failed.",
+            ) || "Softphone connection failed.",
+            true,
+          );
           break;
       }
     }
@@ -565,13 +627,12 @@
           sipUri: `sip:${extension}@${domain}`,
           authorizationUsername: authUsername,
           authorizationPassword: password,
-          displayName: `Bevatel Agent ${extension}`
+          displayName: `Tiara Group Agent ${extension}`,
         },
-        audioEl
+        audioEl,
       );
     });
   });
-
 
   $("sip-disconnect").addEventListener("click", () => {
     run(async () => {
@@ -593,7 +654,9 @@
         throw new Error("SIP domain is required.");
       }
 
-      const uri = destination.startsWith("sip:") ? destination : `sip:${destination}@${domain}`;
+      const uri = destination.startsWith("sip:")
+        ? destination
+        : `sip:${destination}@${domain}`;
       await phone.call(uri);
     });
   });
@@ -618,7 +681,9 @@
   });
 
   $("sip-hold").addEventListener("click", () => {
-    run(async () => {await phone.toggleHold();});
+    run(async () => {
+      await phone.toggleHold();
+    });
   });
 
   $("sip-transfer-toggle")?.addEventListener("click", () => {
@@ -658,62 +723,61 @@
     numberEl.focus();
   });
 
-  document.querySelectorAll("[data-sip-digit]")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        const digit = button.dataset.sipDigit;
-        if (!digit || busy) return;
-        if (currentState.status === "REGISTERED") {
-          numberEl.value += digit;
-          numberEl.focus();
-          return;
-        }
-        if (currentState.status === "IN_CALL") {
-          run(async () => {
-            await phone.sendDTMF(digit);
-            notice(`DTMF ${digit} sent.`);
-          });
-        }
-      });
-    });
-
-  $("sip-audio-enable").addEventListener("click",
-    () => {
-      run(async () => {
-        try {
-          await audioEl.play();
-          notice("Speaker enabled.");
-        } catch (error) {
-          throw new Error("Audio playback could not start. Check browser permissions.");
-        }
-      });
-    }
-  );
-
-  $("sip-notify").addEventListener("click",
-    async () => {
-      if (!("Notification" in window)) {
-        notice("This browser does not support notifications.", true);
+  document.querySelectorAll("[data-sip-digit]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const digit = button.dataset.sipDigit;
+      if (!digit || busy) return;
+      if (currentState.status === "REGISTERED") {
+        numberEl.value += digit;
+        numberEl.focus();
         return;
       }
-
-      try {
-        const permission = await Notification.requestPermission();
-        notice(
-          permission === "granted" ? "Notifications enabled." : "Notification permission: " + permission,
-          permission !== "granted"
-        );
-      } catch (error) {
-        notice("Could not enable notifications.", true);
+      if (currentState.status === "IN_CALL") {
+        run(async () => {
+          await phone.sendDTMF(digit);
+          notice(`DTMF ${digit} sent.`);
+        });
       }
+    });
+  });
+
+  $("sip-audio-enable").addEventListener("click", () => {
+    run(async () => {
+      try {
+        await audioEl.play();
+        notice("Speaker enabled.");
+      } catch (error) {
+        throw new Error(
+          "Audio playback could not start. Check browser permissions.",
+        );
+      }
+    });
+  });
+
+  $("sip-notify").addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      notice("This browser does not support notifications.", true);
+      return;
     }
-  );
+
+    try {
+      const permission = await Notification.requestPermission();
+      notice(
+        permission === "granted"
+          ? "Notifications enabled."
+          : "Notification permission: " + permission,
+        permission !== "granted",
+      );
+    } catch (error) {
+      notice("Could not enable notifications.", true);
+    }
+  });
 
   $("sip-enable-ringtone")?.addEventListener("click", async () => {
     await unlockRingtoneAudio();
     if (ringtoneContext?.state === "running") {
       notice("Incoming ringtone enabled.");
-    } else {  
+    } else {
       notice("Browser blocked ringtone audio.", true);
     }
   });
@@ -721,13 +785,12 @@
   window.addEventListener("pagehide", () => {
     stopCallTimer();
     stopWaveform();
-    stopIncomingRingtone();  
+    stopIncomingRingtone();
     void audioContext?.close().catch(() => {});
     void phone.disconnect().catch(() => {});
-    void ringtoneContext?.close().catch(() => {});  
-
+    void ringtoneContext?.close().catch(() => {});
   });
- 
+
   window.BevatelSoftphone.phone = phone;
   render();
   console.info("[Fadol Softphone] Bootstrap UI initialized");

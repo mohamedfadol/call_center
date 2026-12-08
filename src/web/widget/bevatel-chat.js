@@ -1,24 +1,24 @@
 (function () {
-    'use strict';
-    if (window.__BEVATEL_CHAT_LOADED__) {
-        return;
-    }
-    window.__BEVATEL_CHAT_LOADED__ = true;
-    const script = document.currentScript;
-    if (!script) {
-        console.error('Bevatel Chat: script element not found');
-        return;
-    }
+  "use strict";
+  if (window.__BEVATEL_CHAT_LOADED__) {
+    return;
+  }
+  window.__BEVATEL_CHAT_LOADED__ = true;
+  const script = document.currentScript;
+  if (!script) {
+    console.error("Tiara Group Chat: script element not found");
+    return;
+  }
 
-    const widgetId = script.getAttribute('data-widget-id');
-    if (!widgetId) {
-        console.error('Bevatel Chat: data-widget-id is required');
-        return;
-    }
-    const scriptUrl = new URL(script.src);
-    const baseUrl = scriptUrl.origin;
-    const style = document.createElement('style');
-    style.textContent = `
+  const widgetId = script.getAttribute("data-widget-id");
+  if (!widgetId) {
+    console.error("Tiara Group Chat: data-widget-id is required");
+    return;
+  }
+  const scriptUrl = new URL(script.src);
+  const baseUrl = scriptUrl.origin;
+  const style = document.createElement("style");
+  style.textContent = `
         #bevatel-chat-launcher {
             position: fixed;
             right: 24px;
@@ -67,27 +67,32 @@
             }
         }
     `;
-    document.head.appendChild(style);
-    const iframe = document.createElement('iframe');
-    iframe.id = 'bevatel-chat-frame';
-    iframe.title = 'Customer Support Chat';
-    iframe.src = `${baseUrl}/widget/widget.html?widget=${encodeURIComponent(widgetId)}`;
-    iframe.setAttribute('allow','clipboard-write');
-    const launcher = document.createElement('button');
-    launcher.id = 'bevatel-chat-launcher';
-    launcher.type = 'button';
-    launcher.setAttribute('aria-label','Open support chat');
-    launcher.innerHTML = '💬';
-    let open = false;
+  document.head.appendChild(style);
+  const iframe = document.createElement("iframe");
+  iframe.id = "bevatel-chat-frame";
+  iframe.title = "Customer Support Chat";
+  iframe.src = `${baseUrl}/widget/widget.html?widget=${encodeURIComponent(widgetId)}`;
+  iframe.setAttribute("allow", "clipboard-write");
+  const launcher = document.createElement("button");
+  launcher.id = "bevatel-chat-launcher";
+  launcher.type = "button";
+  launcher.setAttribute("aria-label", "Open support chat");
+  launcher.innerHTML = "💬";
+  let open = false;
 
-    function setOpen(value) {
-        open = value;
-        iframe.classList.toggle('open',open);
-        launcher.innerHTML =  open ? '×' : '💬';
-        launcher.setAttribute('aria-label', open ? 'Close support chat' : 'Open support chat');
-    }
+  function setOpen(value) {
+    open = value;
+    iframe.classList.toggle("open", open);
+    launcher.innerHTML = open ? "×" : "💬";
+    launcher.setAttribute(
+      "aria-label",
+      open ? "Close support chat" : "Open support chat",
+    );
+  }
 
-    launcher.addEventListener('click',function () {setOpen(!open);});
-    document.body.appendChild(iframe);
-    document.body.appendChild(launcher);
+  launcher.addEventListener("click", function () {
+    setOpen(!open);
+  });
+  document.body.appendChild(iframe);
+  document.body.appendChild(launcher);
 })();

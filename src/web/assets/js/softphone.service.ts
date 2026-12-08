@@ -1,13 +1,6 @@
+import { SimpleUser, type SimpleUserOptions } from "sip.js/lib/platform/web";
 
-import {
-  SimpleUser,
-  type SimpleUserOptions,
-} from "sip.js/lib/platform/web";
-
-import type {
-  SipCredentials,
-  SoftphoneState,
-} from "./softphone.types";
+import type { SipCredentials, SoftphoneState } from "./softphone.types";
 
 type Listener = (state: SoftphoneState) => void;
 
@@ -36,14 +29,19 @@ const initialState: SoftphoneState = {
 function cleanCaller(value: unknown): string {
   if (typeof value !== "string") return "";
   const result = value.trim();
-  if (!result || /^(unknown|unknown caller|anonymous|restricted)$/i.test(result)) {
+  if (
+    !result ||
+    /^(unknown|unknown caller|anonymous|restricted)$/i.test(result)
+  ) {
     return "";
   }
 
   return result;
 }
 
-function extractCallerFromSession(session: SessionWithIdentity | null | undefined): {
+function extractCallerFromSession(
+  session: SessionWithIdentity | null | undefined,
+): {
   number: string;
   name: string | null;
 } {
@@ -66,10 +64,7 @@ function extractCallerFromSession(session: SessionWithIdentity | null | undefine
 
   return {
     number,
-    name:
-      displayName && displayName !== number
-        ? displayName
-        : null,
+    name: displayName && displayName !== number ? displayName : null,
   };
 }
 
@@ -102,18 +97,13 @@ export class SoftphoneService {
       try {
         listener({ ...this.state });
       } catch (error) {
-        console.error(
-          "[Softphone] State listener failed",
-          error,
-        );
+        console.error("[Softphone] State listener failed", error);
       }
     }
   }
 
   private errorMessage(error: unknown): string {
-    return error instanceof Error
-      ? error.message
-      : String(error);
+    return error instanceof Error ? error.message : String(error);
   }
 
   private getIncomingRingGroup(): string | null {
@@ -133,7 +123,9 @@ export class SoftphoneService {
       return null;
     }
     const fromHeader = message.getHeader("From") || "";
-    const match = fromHeader.match(/(?:^|;)\s*x-gs-group-name=(?:"([^"]+)"|([^;>\s]+))/i);
+    const match = fromHeader.match(
+      /(?:^|;)\s*x-gs-group-name=(?:"([^"]+)"|([^;>\s]+))/i,
+    );
     const groupName = (match?.[1] || match?.[2] || "").trim();
     return groupName || null;
   }
@@ -149,9 +141,9 @@ export class SoftphoneService {
     } | null;
 
     const identity = user?.session?.remoteIdentity;
-    const number = String(identity?.uri?.user ?? '').trim();
+    const number = String(identity?.uri?.user ?? "").trim();
     if (!number || /^(anonymous|unknown|restricted)$/i.test(number)) {
-      return 'Private caller';
+      return "Private caller";
     }
 
     return number;
@@ -160,11 +152,10 @@ export class SoftphoneService {
   private debugIncomingSession(): void {
     const user = this.user as unknown as Record<string, unknown> | null;
     if (!user) return;
-    const manager = user.sessionManager as | Record<string, unknown> | undefined;
-    const session = (
-      manager?.session ??
-      user.session
-    ) as Record<string, unknown> | undefined;
+    const manager = user.sessionManager as Record<string, unknown> | undefined;
+    const session = (manager?.session ?? user.session) as
+      | Record<string, unknown>
+      | undefined;
 
     // console.log("[SIP Session Structure]", {
     //   userKeys: Object.keys(user),
@@ -196,7 +187,9 @@ export class SoftphoneService {
     const fromHeader = message?.getHeader?.("From") ?? "";
     const privacyHeader = message?.getHeader?.("Privacy") ?? "";
 
-    const isPrivate = /(?:^|;)\s*(?:user|id|header|critical)\s*(?=;|$)/i.test(privacyHeader) || /sip:anonymous@/i.test(fromHeader);
+    const isPrivate =
+      /(?:^|;)\s*(?:user|id|header|critical)\s*(?=;|$)/i.test(privacyHeader) ||
+      /sip:anonymous@/i.test(fromHeader);
     if (isPrivate) {
       return {
         number: "Private caller",
@@ -216,8 +209,10 @@ export class SoftphoneService {
     return caller;
   }
 
-  async connect(credentials: SipCredentials,remoteAudio: HTMLAudioElement,): Promise<void> 
-  {
+  async connect(
+    credentials: SipCredentials,
+    remoteAudio: HTMLAudioElement,
+  ): Promise<void> {
     if (this.user) {
       throw new Error("Softphone is already connected.");
     }
@@ -249,7 +244,8 @@ export class SoftphoneService {
       userAgentOptions: {
         authorizationUsername: credentials.authorizationUsername,
         authorizationPassword: credentials.authorizationPassword,
-        displayName: credentials.displayName ?? credentials.authorizationUsername,
+        displayName:
+          credentials.displayName ?? credentials.authorizationUsername,
         sessionDescriptionHandlerFactoryOptions: {
           peerConnectionConfiguration: {
             iceServers: [],
@@ -287,10 +283,7 @@ export class SoftphoneService {
             error: null,
           });
           void this.remoteAudio?.play().catch((error) => {
-            console.warn(
-              "[Softphone] Audio playback blocked:",
-              error,
-            );
+            console.warn("[Softphone] Audio playback blocked:", error);
           });
         },
         onCallHangup: () => {
@@ -327,10 +320,7 @@ export class SoftphoneService {
 
     let createdUser: SimpleUser | null = null;
     try {
-      createdUser = new SimpleUser(
-        credentials.websocketUrl,
-        options,
-      );
+      createdUser = new SimpleUser(credentials.websocketUrl, options);
 
       this.user = createdUser;
       await createdUser.connect();
@@ -354,10 +344,7 @@ export class SoftphoneService {
         try {
           await createdUser.disconnect();
         } catch (cleanupError) {
-          console.warn(
-            "[Softphone] Cleanup failed:",
-            cleanupError,
-          );
+          console.warn("[Softphone] Cleanup failed:", cleanupError);
         }
       }
 
@@ -478,8 +465,12 @@ export class SoftphoneService {
   }
 
   async blindTransfer(extension: string, domain: string): Promise<void> {
-    if (!this.user || !this.registered || !this.hasCall ||
-        this.state.status !== "IN_CALL") {
+    if (
+      !this.user ||
+      !this.registered ||
+      !this.hasCall ||
+      this.state.status !== "IN_CALL"
+    ) {
       throw new Error("An active connected call is required.");
     }
 
@@ -494,12 +485,20 @@ export class SoftphoneService {
     }
 
     const target = `sip:${targetExtension}@${targetDomain}`;
-    const session = (
-      this.user as unknown as {
-        session?: {refer?: (target: unknown) => Promise<void>;};
-        sessionManager?: {session?: {refer?: (target: unknown) => Promise<void>;};};
-      }
-    ).sessionManager?.session ?? (this.user as unknown as {session?: {refer?: (target: unknown) => Promise<void>;};}).session;
+    const session =
+      (
+        this.user as unknown as {
+          session?: { refer?: (target: unknown) => Promise<void> };
+          sessionManager?: {
+            session?: { refer?: (target: unknown) => Promise<void> };
+          };
+        }
+      ).sessionManager?.session ??
+      (
+        this.user as unknown as {
+          session?: { refer?: (target: unknown) => Promise<void> };
+        }
+      ).session;
 
     if (!session || typeof session.refer !== "function") {
       throw new Error("Active SIP session does not support transfer.");
@@ -513,13 +512,13 @@ export class SoftphoneService {
 
     try {
       await session.refer(targetUri);
-      console.info("[Softphone] Transfer requested", {targetExtension});
+      console.info("[Softphone] Transfer requested", { targetExtension });
       this.update({
-        error: null
+        error: null,
       });
     } catch (error) {
       this.update({
-        error: this.errorMessage(error)
+        error: this.errorMessage(error),
       });
       throw error;
     }
@@ -531,9 +530,7 @@ export class SoftphoneService {
     }
 
     if (this.user.isHeld()) {
-      throw new Error(
-        "Resume the call before sending DTMF.",
-      );
+      throw new Error("Resume the call before sending DTMF.");
     }
 
     if (!/^[0-9*#]$/.test(digit)) {
@@ -551,7 +548,7 @@ export class SoftphoneService {
   }
 
   async disconnect(): Promise<void> {
-    const user = this.user;  
+    const user = this.user;
     if (!user) {
       this.update({ ...initialState });
       return;

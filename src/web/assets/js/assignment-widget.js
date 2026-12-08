@@ -1,22 +1,21 @@
-
 (() => {
-  'use strict';
+  "use strict";
 
-  const API = '/api';
-  const token = () => localStorage.getItem('bevatel_token') || '';
+  const API = "/api";
+  const token = () => localStorage.getItem("bevatel_token") || "";
 
   let currentId = null;
   let loading = false;
 
-  const button = document.getElementById('assign-button');
+  const button = document.getElementById("assign-button");
   if (!button) return;
 
   if (!window.bootstrap?.Modal) {
-    console.error('Bootstrap 5 Modal is not loaded.');
+    console.error("Bootstrap 5 Modal is not loaded.");
     return;
   }
 
-  const modalContainer = document.createElement('div');
+  const modalContainer = document.createElement("div");
   modalContainer.innerHTML = `
     <div class="modal fade" id="assignmentModal"
          tabindex="-1" aria-labelledby="assignmentModalLabel"
@@ -136,17 +135,17 @@
   `;
 
   document.body.append(...modalContainer.children);
-  const $ = id => document.getElementById(id);
-  const assignmentModal = new bootstrap.Modal($('assignmentModal'));
-  const warningModal = new bootstrap.Modal($('assignmentWarningModal'));
+  const $ = (id) => document.getElementById(id);
+  const assignmentModal = new bootstrap.Modal($("assignmentModal"));
+  const warningModal = new bootstrap.Modal($("assignmentWarningModal"));
   async function api(path, options = {}) {
     const response = await fetch(API + path, {
       ...options,
       headers: {
         Authorization: `Bearer ${token()}`,
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        ...options.headers
-      }
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
     });
 
     const result = await response.json().catch(() => ({}));
@@ -157,9 +156,9 @@
     return result.data;
   }
 
-  const historyButton = $('assignment-history-button');
+  const historyButton = $("assignment-history-button");
   if (historyButton) {
-    const holder = document.createElement('div');
+    const holder = document.createElement("div");
     holder.innerHTML = `<div class="modal fade" id="assignmentHistoryModal" tabindex="-1" aria-labelledby="assignmentHistoryTitle" aria-hidden="true">
       <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content rounded-4 border-0 shadow-lg">
@@ -176,7 +175,7 @@
     const element = holder.firstElementChild;
     document.body.append(element);
     const modal = new bootstrap.Modal(element);
-    const body = element.querySelector('[data-history]');
+    const body = element.querySelector("[data-history]");
     let requestNumber = 0;
     const make = (tag, classes, value) => {
       const node = document.createElement(tag);
@@ -184,96 +183,226 @@
       if (value !== undefined) node.textContent = value;
       return node;
     };
-    const dateFormat = new Intl.DateTimeFormat('en-GB', {dateStyle:'long', timeZone:'Asia/Riyadh'});
-    const timeFormat = new Intl.DateTimeFormat('en-GB', {timeStyle:'medium', timeZone:'Asia/Riyadh'});
-    const name = value => value || 'Unassigned';
+    const dateFormat = new Intl.DateTimeFormat("en-GB", {
+      dateStyle: "long",
+      timeZone: "Asia/Riyadh",
+    });
+    const timeFormat = new Intl.DateTimeFormat("en-GB", {
+      timeStyle: "medium",
+      timeZone: "Asia/Riyadh",
+    });
+    const name = (value) => value || "Unassigned";
     function person(label, value, active) {
-      const panel = make('div','flex-fill rounded-3 border bg-body p-3 text-break');
-      panel.style.minWidth = '0';
-      panel.append(make('div','small text-muted mb-2',label));
-      const initials = value ? value.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase() : '–';
-      const avatar = make('span',`d-inline-flex align-items-center justify-content-center rounded-circle mb-2 fw-semibold ${active?'bg-primary bg-opacity-10 text-primary':'bg-secondary bg-opacity-10 text-secondary'}`,initials);
-      avatar.style.width = avatar.style.height = '36px';
-      panel.append(avatar,make('div','fw-semibold',name(value)));
+      const panel = make(
+        "div",
+        "flex-fill rounded-3 border bg-body p-3 text-break",
+      );
+      panel.style.minWidth = "0";
+      panel.append(make("div", "small text-muted mb-2", label));
+      const initials = value
+        ? value
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((x) => x[0])
+            .join("")
+            .toUpperCase()
+        : "–";
+      const avatar = make(
+        "span",
+        `d-inline-flex align-items-center justify-content-center rounded-circle mb-2 fw-semibold ${active ? "bg-primary bg-opacity-10 text-primary" : "bg-secondary bg-opacity-10 text-secondary"}`,
+        initials,
+      );
+      avatar.style.width = avatar.style.height = "36px";
+      panel.append(avatar, make("div", "fw-semibold", name(value)));
       return panel;
     }
     function render(events) {
       body.replaceChildren();
-      if (!Array.isArray(events)) throw new Error('Invalid assignment history response.');
+      if (!Array.isArray(events))
+        throw new Error("Invalid assignment history response.");
       if (!events.length) {
-        body.append(make('div','text-center py-5 text-muted','No recorded assignment events yet.'));
+        body.append(
+          make(
+            "div",
+            "text-center py-5 text-muted",
+            "No recorded assignment events yet.",
+          ),
+        );
         return;
       }
-      const summary = make('div','row g-2 mb-4');
-      for (const [label,value] of [['Last recorded agent',events[0].toAgentName],['Last recorded team',events[0].toTeamName]]) {
-        const col = make('div','col-12 col-sm-6');
-        const card = make('div','border rounded-3 bg-body p-3 h-100');
-        card.append(make('div','small text-muted mb-1',label),make('div','fw-bold text-break',name(value)));
-        col.append(card); summary.append(col);
+      const summary = make("div", "row g-2 mb-4");
+      for (const [label, value] of [
+        ["Last recorded agent", events[0].toAgentName],
+        ["Last recorded team", events[0].toTeamName],
+      ]) {
+        const col = make("div", "col-12 col-sm-6");
+        const card = make("div", "border rounded-3 bg-body p-3 h-100");
+        card.append(
+          make("div", "small text-muted mb-1", label),
+          make("div", "fw-bold text-break", name(value)),
+        );
+        col.append(card);
+        summary.append(col);
       }
       body.append(summary);
-      const heading = make('div','d-flex justify-content-between align-items-center mb-3');
-      heading.append(make('div','fw-bold','Activity timeline'),make('span','small text-muted',`${events.length} ${events.length===1?'event':'events'} shown`));
+      const heading = make(
+        "div",
+        "d-flex justify-content-between align-items-center mb-3",
+      );
+      heading.append(
+        make("div", "fw-bold", "Activity timeline"),
+        make(
+          "span",
+          "small text-muted",
+          `${events.length} ${events.length === 1 ? "event" : "events"} shown`,
+        ),
+      );
       body.append(heading);
-      let previousDay = '';
+      let previousDay = "";
       for (const event of events) {
         const date = new Date(event.createdAt);
         const valid = Number.isFinite(date.getTime());
-        const day = valid ? dateFormat.format(date) : 'Unknown date';
-        if (day !== previousDay) { body.append(make('div','small fw-semibold text-muted mt-3 mb-2',day)); previousDay = day; }
+        const day = valid ? dateFormat.format(date) : "Unknown date";
+        if (day !== previousDay) {
+          body.append(
+            make("div", "small fw-semibold text-muted mt-3 mb-2", day),
+          );
+          previousDay = day;
+        }
         const teamChanged = event.fromTeamId !== event.toTeamId;
         const agentChanged = event.fromAgentId !== event.toAgentId;
-        const title = teamChanged ? (event.toTeamId ? (event.fromTeamId?'Team transferred':'Team assigned'):'Team unassigned') : agentChanged ? (event.toAgentId ? (event.fromAgentId?'Agent reassigned':'Agent assigned'):'Agent unassigned') : 'Assignment updated';
-        const row = make('div','d-flex gap-2 gap-md-3 mb-3 align-items-start');
-        const dot = make('span','rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0','↔');
-        dot.style.width = dot.style.height = '34px'; dot.setAttribute('aria-hidden','true');
-        const card = make('div','border rounded-4 bg-body p-3 flex-grow-1'); card.style.minWidth='0';
-        const header = make('div','d-flex flex-wrap justify-content-between gap-2 mb-3');
-        header.append(make('strong','',title),make('span','small text-muted',valid?timeFormat.format(date):'Unknown time'));
-        const people = make('div','d-flex flex-column flex-sm-row align-items-stretch gap-2 mb-3');
-        const arrow = make('span','align-self-center text-muted','→'); arrow.setAttribute('aria-hidden','true');
-        people.append(person('Previous agent',event.fromAgentName,false),arrow,person('New agent',event.toAgentName,true));
-        const team = make('div','small text-break mb-3',teamChanged?`Team: ${name(event.fromTeamName)} → ${name(event.toTeamName)}`:`Team: ${name(event.toTeamName)} · unchanged`);
-        const actor = make('div','border-top pt-3 small text-break');
-        actor.append(make('span','text-muted','Performed by: '),make('strong','',event.actorName || (event.actorId?'Unavailable user':'System')));
-        card.append(header,people,team,actor); row.append(dot,card); body.append(row);
+        const title = teamChanged
+          ? event.toTeamId
+            ? event.fromTeamId
+              ? "Team transferred"
+              : "Team assigned"
+            : "Team unassigned"
+          : agentChanged
+            ? event.toAgentId
+              ? event.fromAgentId
+                ? "Agent reassigned"
+                : "Agent assigned"
+              : "Agent unassigned"
+            : "Assignment updated";
+        const row = make("div", "d-flex gap-2 gap-md-3 mb-3 align-items-start");
+        const dot = make(
+          "span",
+          "rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0",
+          "↔",
+        );
+        dot.style.width = dot.style.height = "34px";
+        dot.setAttribute("aria-hidden", "true");
+        const card = make("div", "border rounded-4 bg-body p-3 flex-grow-1");
+        card.style.minWidth = "0";
+        const header = make(
+          "div",
+          "d-flex flex-wrap justify-content-between gap-2 mb-3",
+        );
+        header.append(
+          make("strong", "", title),
+          make(
+            "span",
+            "small text-muted",
+            valid ? timeFormat.format(date) : "Unknown time",
+          ),
+        );
+        const people = make(
+          "div",
+          "d-flex flex-column flex-sm-row align-items-stretch gap-2 mb-3",
+        );
+        const arrow = make("span", "align-self-center text-muted", "→");
+        arrow.setAttribute("aria-hidden", "true");
+        people.append(
+          person("Previous agent", event.fromAgentName, false),
+          arrow,
+          person("New agent", event.toAgentName, true),
+        );
+        const team = make(
+          "div",
+          "small text-break mb-3",
+          teamChanged
+            ? `Team: ${name(event.fromTeamName)} → ${name(event.toTeamName)}`
+            : `Team: ${name(event.toTeamName)} · unchanged`,
+        );
+        const actor = make("div", "border-top pt-3 small text-break");
+        actor.append(
+          make("span", "text-muted", "Performed by: "),
+          make(
+            "strong",
+            "",
+            event.actorName || (event.actorId ? "Unavailable user" : "System"),
+          ),
+        );
+        card.append(header, people, team, actor);
+        row.append(dot, card);
+        body.append(row);
       }
-      body.append(make('div','small text-center text-muted pt-2',events.length>=100?'Showing up to 100 latest recorded events.':'End of available recorded history.'));
+      body.append(
+        make(
+          "div",
+          "small text-center text-muted pt-2",
+          events.length >= 100
+            ? "Showing up to 100 latest recorded events."
+            : "End of available recorded history.",
+        ),
+      );
     }
-    element.addEventListener('hidden.bs.modal', () => { requestNumber++; });
-    historyButton.addEventListener('click', async () => {
+    element.addEventListener("hidden.bs.modal", () => {
+      requestNumber++;
+    });
+    historyButton.addEventListener("click", async () => {
       const id = getAssignmentConversationId();
-      if (!id) { warningModal.show(); return; }
+      if (!id) {
+        warningModal.show();
+        return;
+      }
       const number = ++requestNumber;
-      const loadingState = make('div','text-center py-5 text-muted');
-      const spinner = make('span','spinner-border spinner-border-sm me-2'); spinner.setAttribute('aria-hidden','true');
-      loadingState.append(spinner,document.createTextNode('Loading assignment history…'));
+      const loadingState = make("div", "text-center py-5 text-muted");
+      const spinner = make("span", "spinner-border spinner-border-sm me-2");
+      spinner.setAttribute("aria-hidden", "true");
+      loadingState.append(
+        spinner,
+        document.createTextNode("Loading assignment history…"),
+      );
       body.replaceChildren(loadingState);
       modal.show();
       try {
-        const events = await api(`/conversations/${encodeURIComponent(id)}/assignment-history`);
+        const events = await api(
+          `/conversations/${encodeURIComponent(id)}/assignment-history`,
+        );
         if (number !== requestNumber) return;
-        if (id !== getAssignmentConversationId()) { body.textContent = 'Conversation changed. Reopen history.'; return; }
+        if (id !== getAssignmentConversationId()) {
+          body.textContent = "Conversation changed. Reopen history.";
+          return;
+        }
         render(events);
       } catch (error) {
-        if (number === requestNumber) body.replaceChildren(make('div','alert alert-danger mb-0',error.message || 'Unable to load history.'));
+        if (number === requestNumber)
+          body.replaceChildren(
+            make(
+              "div",
+              "alert alert-danger mb-0",
+              error.message || "Unable to load history.",
+            ),
+          );
       }
     });
   }
 
   function showError(message) {
-    const element = $('assignError');
+    const element = $("assignError");
     element.textContent = message;
-    element.classList.remove('d-none');
+    element.classList.remove("d-none");
   }
 
   function clearError() {
-    $('assignError').textContent = '';
-    $('assignError').classList.add('d-none');
+    $("assignError").textContent = "";
+    $("assignError").classList.add("d-none");
   }
 
   function resetSelect(select, text) {
-    select.replaceChildren(new Option(text, ''));
+    select.replaceChildren(new Option(text, ""));
   }
 
   function getAssignmentConversationId() {
@@ -291,25 +420,29 @@
 
   function setSaving(isSaving) {
     loading = isSaving;
-    $('assignSave').disabled = isSaving;
-    $('assignTeam').disabled = isSaving;
-    $('assignAgent').disabled = isSaving;
-    $('assignSaveSpinner').classList.toggle('d-none',!isSaving);
-    $('assignSaveText').textContent = isSaving ? 'Saving...' : 'Save assignment';
+    $("assignSave").disabled = isSaving;
+    $("assignTeam").disabled = isSaving;
+    $("assignAgent").disabled = isSaving;
+    $("assignSaveSpinner").classList.toggle("d-none", !isSaving);
+    $("assignSaveText").textContent = isSaving
+      ? "Saving..."
+      : "Save assignment";
   }
 
-  async function loadAgents(teamId, selectedAgentId = '') {
-    const select = $('assignAgent');
-    const requestedTeamId = String(teamId || '');
+  async function loadAgents(teamId, selectedAgentId = "") {
+    const select = $("assignAgent");
+    const requestedTeamId = String(teamId || "");
     select.disabled = true;
     if (!requestedTeamId) {
-      resetSelect(select, 'Select a support team first');
+      resetSelect(select, "Select a support team first");
       return;
     }
-    resetSelect(select, 'Loading agents...');
+    resetSelect(select, "Loading agents...");
     try {
-      const data = await api(`/teams/${encodeURIComponent(requestedTeamId)}/agents`);
-      console.log('[Assignment] Agents API response:', data);
+      const data = await api(
+        `/teams/${encodeURIComponent(requestedTeamId)}/agents`,
+      );
+      console.log("[Assignment] Agents API response:", data);
       const agents = Array.isArray(data)
         ? data
         : Array.isArray(data?.agents)
@@ -320,42 +453,43 @@
               ? data.items
               : [];
 
-      console.log('[Assignment] Parsed agents:', agents);
-      if (String($('assignTeam').value) !== requestedTeamId) {
+      console.log("[Assignment] Parsed agents:", agents);
+      if (String($("assignTeam").value) !== requestedTeamId) {
         return;
       }
-      resetSelect(select, 'Team queue (no agent)');
-      agents.forEach(member => {
+      resetSelect(select, "Team queue (no agent)");
+      agents.forEach((member) => {
         const user = member.user || member.agent || member;
         const userId = member.userId || user.id;
         if (!userId) return;
-        select.add(new Option(user.name || user.email || String(userId), String(userId)));
+        select.add(
+          new Option(user.name || user.email || String(userId), String(userId)),
+        );
       });
 
-      select.value = String(selectedAgentId || '');
+      select.value = String(selectedAgentId || "");
       select.disabled = false;
-      console.log('[Assignment] Agents loaded:', {
+      console.log("[Assignment] Agents loaded:", {
         teamId: requestedTeamId,
         count: agents.length,
-        options: select.options.length
+        options: select.options.length,
       });
-
     } catch (error) {
-      if (String($('assignTeam').value) !== requestedTeamId) {
+      if (String($("assignTeam").value) !== requestedTeamId) {
         return;
       }
-      console.error('[Assignment] Agents error:', error);
-      resetSelect(select, 'Unable to load agents');
+      console.error("[Assignment] Agents error:", error);
+      resetSelect(select, "Unable to load agents");
       select.disabled = true;
       showError(error.message);
     }
   }
 
-  $('assignTeam').addEventListener('change', async () => {
+  $("assignTeam").addEventListener("change", async () => {
     clearError();
     const conversationId = getAssignmentConversationId();
-    const teamId = $('assignTeam').value;
-    $('assignSave').disabled = true;
+    const teamId = $("assignTeam").value;
+    $("assignSave").disabled = true;
 
     await loadAgents(teamId);
 
@@ -363,36 +497,41 @@
       return;
     }
 
-    $('assignSave').disabled = loading || Boolean(teamId && $('assignAgent').disabled);
+    $("assignSave").disabled =
+      loading || Boolean(teamId && $("assignAgent").disabled);
   });
 
-  $('assignSave').addEventListener('click', async () => {
+  $("assignSave").addEventListener("click", async () => {
     const conversationId = getAssignmentConversationId();
     if (!conversationId || loading) return;
     clearError();
     setSaving(true);
 
     try {
-      const assignment = await api(`/conversations/${encodeURIComponent(conversationId)}/assignment`,{
-          method: 'POST',
+      const assignment = await api(
+        `/conversations/${encodeURIComponent(conversationId)}/assignment`,
+        {
+          method: "POST",
           body: JSON.stringify({
-            teamId: $('assignTeam').value || null,
-            agentId: $('assignAgent').value || null
-          })
-        }
+            teamId: $("assignTeam").value || null,
+            agentId: $("assignAgent").value || null,
+          }),
+        },
       );
 
       assignmentModal.hide();
       window.dispatchEvent(
-        new CustomEvent('bevatel:assignment-updated', {
+        new CustomEvent("bevatel:assignment-updated", {
           detail: {
             conversationId,
-            assignment
-          }
-        })
+            assignment,
+          },
+        }),
       );
 
-      window.BevatelToast?.success?.('Conversation assignment updated successfully.');
+      window.BevatelToast?.success?.(
+        "Conversation assignment updated successfully.",
+      );
     } catch (error) {
       showError(error.message);
     } finally {
@@ -402,56 +541,58 @@
 
   function setConversationId(id) {
     currentId = id ? String(id) : null;
-    console.log('[Bevatel Assignment] Selected conversation:',currentId);
+    console.log("[Tiara Group Assignment] Selected conversation:", currentId);
   }
 
-  window.addEventListener('bevatel:conversation-selected', event => {
+  window.addEventListener("bevatel:conversation-selected", (event) => {
     const conversationId = event.detail?.conversationId;
-    console.log('[Assignment Widget] Conversation selected:', conversationId);
+    console.log(
+      "[Tiara Group Assignment Widget] Conversation selected:",
+      conversationId,
+    );
     setConversationId(event.detail?.conversationId);
   });
 
   window.BevatelAssignment = {
     setConversationId,
-    getConversationId: getAssignmentConversationId
+    getConversationId: getAssignmentConversationId,
   };
 
-  const initialConversationId =
-    window.BevatelConversation?.getSelectedId?.();
+  const initialConversationId = window.BevatelConversation?.getSelectedId?.();
 
   if (initialConversationId) {
     setConversationId(initialConversationId);
   }
 
-button.addEventListener('click', async event => {
-  event.preventDefault();
-  const conversationId = getAssignmentConversationId();
-  console.log('[Assignment Debug]', {
-    widgetCurrentId: currentId,
-    appSelectedId: window.BevatelConversation?.getSelectedId?.(),
-    resolvedConversationId: conversationId
-  });
+  button.addEventListener("click", async (event) => {
+    event.preventDefault();
+    const conversationId = getAssignmentConversationId();
+    console.log("[Assignment Debug]", {
+      widgetCurrentId: currentId,
+      appSelectedId: window.BevatelConversation?.getSelectedId?.(),
+      resolvedConversationId: conversationId,
+    });
 
-  if (!conversationId) {
-    warningModal.show();
-    return;
-  }
+    if (!conversationId) {
+      warningModal.show();
+      return;
+    }
 
-  setConversationId(conversationId);
+    setConversationId(conversationId);
     clearError();
-    resetSelect($('assignTeam'), 'Loading teams...');
-    resetSelect($('assignAgent'), 'Team queue (no agent)');
+    resetSelect($("assignTeam"), "Loading teams...");
+    resetSelect($("assignAgent"), "Team queue (no agent)");
 
-    $('assignTeam').disabled = true;
-    $('assignAgent').disabled = true;
-    $('assignSave').disabled = true;
+    $("assignTeam").disabled = true;
+    $("assignAgent").disabled = true;
+    $("assignSave").disabled = true;
 
     assignmentModal.show();
 
     try {
       const [teamsData, current] = await Promise.all([
-        api('/teams'),
-        api(`/conversations/${encodeURIComponent(conversationId)}/assignment`)
+        api("/teams"),
+        api(`/conversations/${encodeURIComponent(conversationId)}/assignment`),
       ]);
 
       if (currentId !== conversationId) return;
@@ -463,24 +604,34 @@ button.addEventListener('click', async event => {
             ? teamsData.items
             : [];
 
-      resetSelect($('assignTeam'), 'Unassigned');
-      teams.filter(team => team.isActive !== false || String(team.id) === String(current?.teamId))
-        .forEach(team => {
-          $('assignTeam').add(new Option(`${team.name}${team.isActive === false ? ' (inactive)' : ''}`, String(team.id)));
+      resetSelect($("assignTeam"), "Unassigned");
+      teams
+        .filter(
+          (team) =>
+            team.isActive !== false ||
+            String(team.id) === String(current?.teamId),
+        )
+        .forEach((team) => {
+          $("assignTeam").add(
+            new Option(
+              `${team.name}${team.isActive === false ? " (inactive)" : ""}`,
+              String(team.id),
+            ),
+          );
         });
 
-      $('assignTeam').value = current?.teamId || '';
-      $('assignTeam').disabled = false;
+      $("assignTeam").value = current?.teamId || "";
+      $("assignTeam").disabled = false;
 
-      await loadAgents($('assignTeam').value, current?.agentId || '');
+      await loadAgents($("assignTeam").value, current?.agentId || "");
       if (getAssignmentConversationId() !== conversationId) {
         return;
       }
-      $('assignSave').disabled = loading || Boolean($('assignTeam').value &&$('assignAgent').disabled);
+      $("assignSave").disabled =
+        loading || Boolean($("assignTeam").value && $("assignAgent").disabled);
     } catch (error) {
       showError(error.message);
-      $('assignSave').disabled = true;
+      $("assignSave").disabled = true;
     }
   });
-
 })();

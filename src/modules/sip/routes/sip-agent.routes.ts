@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { loadAuthorization, requirePermission } from '../../rbac/permission.middleware';
 import type { PrismaClient } from '../../../../generated/prisma/client';
 import {encryptSipAgentSecret,decryptSipAgentSecret,} from '../services/sip-agent-crypto';
 import type {AuthenticatedRequest,} from '../../../middleware/auth.middleware';
@@ -21,7 +22,7 @@ export function createSipAgentRoutes(prisma: PrismaClient,): Router {
     next();
   });
 
-  router.get('/me', async (req, res, next) => {
+  router.get('/me', loadAuthorization, requirePermission('sip.view.own'), async (req, res, next) => {
     try {
       const user = (req as AuthenticatedRequest).user;
       if (!user) {
@@ -29,8 +30,8 @@ export function createSipAgentRoutes(prisma: PrismaClient,): Router {
         return;
       }
 
-      const connectionId = String(req.query.connectionId ?? '');
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(connectionId)) {
+      const connectionId = req.query.connectionId;
+      if (connectionId !== undefined && (typeof connectionId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(connectionId))) {
         fail(res, 400, 'Invalid connection ID');
         return;
       }
@@ -39,7 +40,7 @@ export function createSipAgentRoutes(prisma: PrismaClient,): Router {
         where: {
           organizationId: user.organizationId,
           userId: user.id,
-          sipConnectionId: connectionId,
+          ...(connectionId === undefined ? {} : { sipConnectionId: connectionId }),
           enabled: true,
           user: {
             is: {
@@ -63,12 +64,6 @@ export function createSipAgentRoutes(prisma: PrismaClient,): Router {
             },
           },
         },
-      });
-
-      console.log('[SIP Agent Assignment Debug]', {
-        authenticatedUserId: user.id,
-        authenticatedOrganizationId: user.organizationId,
-        requestedConnectionId: connectionId,
       });
 
       if (!assignment) {
@@ -98,10 +93,14 @@ export function createSipAgentRoutes(prisma: PrismaClient,): Router {
   });
 
   // Administrative inventory: never return encrypted or plaintext credentials.
-  router.get('/management', async (req, res, next) => {
+  router.get('/management', loadAuthorization, (req, res, next) => {
+    const permissions = res.locals.authorization.permissions;
+    if (!permissions.includes('sip.manage') && !permissions.includes('sip.assign')) { fail(res, 403, 'Insufficient permissions'); return; }
+    next();
+  }, async (req, res, next) => {
     try {
       const actor = (req as AuthenticatedRequest).user;
-      if (!actor || !['SUPER_ADMIN', 'ADMIN'].includes(actor.role)) { fail(res, 403, 'Insufficient permissions'); return; }
+      if (!actor) { fail(res, 403, 'Insufficient permissions'); return; }
       const organizationId = actor.organizationId;
       const [users, assignments] = await Promise.all([
         prisma.user.findMany({ where: { organizationId }, select: { id: true, name: true, email: true, status: true, role: true }, orderBy: { name: 'asc' } }),
@@ -111,10 +110,10 @@ export function createSipAgentRoutes(prisma: PrismaClient,): Router {
     } catch (error) { next(error); }
   });
 
-  router.patch('/assignments/:id', async (req, res, next) => {
+  router.patch('/assignments/:id', loadAuthorization, requirePermission('sip.assign'), async (req, res, next) => {
     try {
       const actor = (req as AuthenticatedRequest).user;
-      if (!actor || !['SUPER_ADMIN', 'ADMIN'].includes(actor.role)) { fail(res, 403, 'Insufficient permissions'); return; }
+      if (!actor) { fail(res, 403, 'Insufficient permissions'); return; }
       if (typeof req.body?.enabled !== 'boolean') { fail(res, 422, 'enabled must be boolean'); return; }
       const result = await prisma.sipAgentExtension.updateMany({ where: { id: String(req.params.id), organizationId: actor.organizationId, user: { is: { organizationId: actor.organizationId, ...(req.body.enabled ? { status: 'ACTIVE' as const } : {}) } }, sipConnection: { is: { organizationId: actor.organizationId } } }, data: { enabled: req.body.enabled } });
       if (!result.count) { fail(res, 404, 'Assignment or active user not found'); return; }
@@ -122,17 +121,17 @@ export function createSipAgentRoutes(prisma: PrismaClient,): Router {
     } catch (error) { next(error); }
   });
 
-  router.delete('/assignments/:id', async (req, res, next) => {
+  router.delete('/assignments/:id', loadAuthorization, requirePermission('sip.assign'), async (req, res, next) => {
     try {
       const actor = (req as AuthenticatedRequest).user;
-      if (!actor || !['SUPER_ADMIN', 'ADMIN'].includes(actor.role)) { fail(res, 403, 'Insufficient permissions'); return; }
+      if (!actor) { fail(res, 403, 'Insufficient permissions'); return; }
       const result = await prisma.sipAgentExtension.deleteMany({ where: { id: String(req.params.id), organizationId: actor.organizationId, user: { is: { organizationId: actor.organizationId } }, sipConnection: { is: { organizationId: actor.organizationId } } } });
       if (!result.count) { fail(res, 404, 'Assignment not found'); return; }
       res.json({ success: true, data: { deleted: true } });
     } catch (error) { next(error); }
   });
 
-  router.post('/assign', async (req, res, next) => {
+  router.post('/assign', loadAuthorization, requirePermission('sip.assign'), async (req, res, next) => {
     try {
       const actor = (req as AuthenticatedRequest).user;
       if (!actor) {
@@ -140,10 +139,6 @@ export function createSipAgentRoutes(prisma: PrismaClient,): Router {
         return;
       }
 
-      if (!['SUPER_ADMIN', 'ADMIN'].includes(actor.role)) {
-        fail(res, 403, 'Insufficient permissions');
-        return;
-      }
 
       const {userId,sipConnectionId,extension,authUsername,sipPassword} = req.body ?? {};
       const fields = [userId,sipConnectionId,extension,authUsername,sipPassword];

@@ -1,1 +1,104 @@
-:root{--ink:#14213b;--accent:#5145cd}body{color:var(--ink);font-family:system-ui,sans-serif}header a{color:var(--ink);text-decoration:none}.brand{font-size:1.5rem;font-weight:800}.hero{background:#14213b;color:white;padding:4rem 0}.hero h1{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:800;letter-spacing:-.04em}.hero .lead{color:#cbd5e1;max-width:38rem}.eyebrow{font-size:.75rem;letter-spacing:.16em;font-weight:700;color:#bcb7ff}.hero-panel{border:1px solid #53617c;background:#243450;padding:2rem;border-radius:1.5rem}.mini{background:#354766;padding:1rem .5rem;border-radius:.75rem;text-align:center}.section{padding-top:4rem;padding-bottom:4rem}.section h2{font-weight:750;letter-spacing:-.03em}.pricing{background:#f4f6fb}.tile{border:1px solid #dce2ed;border-radius:1rem;padding:1.5rem;background:white;height:100%}.price{font-size:2rem;font-weight:800}details{border-bottom:1px solid #dce2ed;padding:1rem 0}summary{font-weight:650;cursor:pointer}footer{background:#14213b;color:#dce2ed}.btn-primary{background:var(--accent);border-color:var(--accent)}
+:root {
+    --ink: #14213b;
+    --accent: #5145cd
+}
+
+body {
+    color: var(--ink);
+    font-family: system-ui, sans-serif
+}
+
+header a {
+    color: var(--ink);
+    text-decoration: none
+}
+
+.brand {
+    font-size: 1.5rem;
+    font-weight: 800
+}
+
+.hero {
+    background: #14213b;
+    color: white;
+    padding: 4rem 0
+}
+
+.hero h1 {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -.04em
+}
+
+.hero .lead {
+    color: #cbd5e1;
+    max-width: 38rem
+}
+
+.eyebrow {
+    font-size: .75rem;
+    letter-spacing: .16em;
+    font-weight: 700;
+    color: #bcb7ff
+}
+
+.hero-panel {
+    border: 1px solid #53617c;
+    background: #243450;
+    padding: 2rem;
+    border-radius: 1.5rem
+}
+
+.mini {
+    background: #354766;
+    padding: 1rem .5rem;
+    border-radius: .75rem;
+    text-align: center
+}
+
+.section {
+    padding-top: 4rem;
+    padding-bottom: 4rem
+}
+
+.section h2 {
+    font-weight: 750;
+    letter-spacing: -.03em
+}
+
+.pricing {
+    background: #f4f6fb
+}
+
+.tile {
+    border: 1px solid #dce2ed;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    background: white;
+    height: 100%
+}
+
+.price {
+    font-size: 2rem;
+    font-weight: 800
+}
+
+details {
+    border-bottom: 1px solid #dce2ed;
+    padding: 1rem 0
+}
+
+summary {
+    font-weight: 650;
+    cursor: pointer
+}
+
+footer {
+    background: #14213b;
+    color: #dce2ed
+}
+
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent)
+}

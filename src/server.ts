@@ -28,7 +28,7 @@ httpServer.listen(
   host,
   () => {
     console.log('\n========================================',);
-    console.log('BEVATEL API STARTED',);
+    console.log('Tiara Group API STARTED',);
     console.log('========================================',);
     console.log(`HTTP:     http://localhost:${port}`,);
     console.log(`Health:   http://localhost:${port}/health`,);

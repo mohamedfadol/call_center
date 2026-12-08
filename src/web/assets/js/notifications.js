@@ -1,18 +1,29 @@
 (() => {
-  'use strict';
+  "use strict";
 
   if (window.__bevatelNotificationsInitialized) {
-    console.warn('[Notifications] Already initialized; check duplicate script tags.');
+    console.warn(
+      "[Notifications] Already initialized; check duplicate script tags.",
+    );
     return;
   }
   window.__bevatelNotificationsInitialized = true;
 
-  const API = '/api/notifications';
-  const token = () => localStorage.getItem('bevatel_token');
+  const API = "/api/notifications";
+  const token = () => localStorage.getItem("bevatel_token");
   const $ = (id) => document.getElementById(id);
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+  const escapeHtml = (value) =>
+    String(value ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
 
   let drawerOpen = false;
   let loading = false;
@@ -22,55 +33,54 @@
 
   async function request(path, options = {}) {
     const authToken = token();
-    if (!authToken) throw new Error('Please sign in to view notifications.');
+    if (!authToken) throw new Error("Please sign in to view notifications.");
 
     const response = await fetch(`${API}${path}`, {
       ...options,
-      cache: 'no-store',
-      credentials: 'same-origin',
+      cache: "no-store",
+      credentials: "same-origin",
       headers: {
         Authorization: `Bearer ${authToken}`,
-        ...(options.headers || {})
-      }
+        ...(options.headers || {}),
+      },
     });
 
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || payload.success === false) {
-      throw new Error(payload.message || `Notification request failed (${response.status})`);
+      throw new Error(
+        payload.message || `Notification request failed (${response.status})`,
+      );
     }
     return payload.data ?? {};
   }
 
-
-    function initializeRealtimeNotifications() {
-    if (typeof window.io !== 'function') {
-      console.error(
-        '[Notifications] Socket.IO client library is not loaded'
-      );
+  function initializeRealtimeNotifications() {
+    if (typeof window.io !== "function") {
+      console.error("[Notifications] Socket.IO client library is not loaded");
       return;
     }
- 
+
     let socket = window.bevatelSocket;
     if (!socket) {
       const authToken = token();
       if (!authToken) {
-        console.warn('[Notifications] No authentication token');
+        console.warn("[Notifications] No authentication token");
         return;
       }
 
       socket = window.io({
         auth: {
-          token: authToken
+          token: authToken,
         },
-        transports: ['websocket', 'polling'],
+        transports: ["websocket", "polling"],
         reconnection: true,
-        reconnectionAttempts: Infinity
+        reconnectionAttempts: Infinity,
       });
 
       window.bevatelSocket = socket;
     }
 
-    socket.on('connect', () => {
+    socket.on("connect", () => {
       // console.log('[Notifications] Socket connected:', socket.id);
       refreshCount();
       if (drawerOpen) {
@@ -78,7 +88,7 @@
       }
     });
 
-    socket.on('notification.created', notification => {
+    socket.on("notification.created", (notification) => {
       // console.log('🔔 REALTIME NOTIFICATION RECEIVED:',notification);
       refreshCount();
       if (drawerOpen) {
@@ -86,22 +96,19 @@
       }
     });
 
-    socket.on('connect_error', error => {
-      console.error(
-        '[Notifications] Socket connection failed:',
-        error.message
-      );
+    socket.on("connect_error", (error) => {
+      console.error("[Notifications] Socket connection failed:", error.message);
     });
 
-    socket.on('disconnect', reason => {
-      console.warn('[Notifications] Socket disconnected:',reason);
+    socket.on("disconnect", (reason) => {
+      console.warn("[Notifications] Socket disconnected:", reason);
     });
   }
 
   function ensureDrawer() {
-    if ($('notificationDrawer') && $('notificationOverlay')) return;
+    if ($("notificationDrawer") && $("notificationOverlay")) return;
 
-    const wrapper = document.createElement('div');
+    const wrapper = document.createElement("div");
     wrapper.innerHTML = `
       <div id="notificationOverlay" class="notification-overlay" hidden></div>
       <aside id="notificationDrawer" class="notification-drawer"
@@ -127,12 +134,13 @@
 
   function setCount(count) {
     const n = Math.max(0, Number(count) || 0);
-    document.querySelectorAll('#notificationBadge').forEach(badge => {
-      badge.textContent = n > 99 ? '99+' : String(n);
+    document.querySelectorAll("#notificationBadge").forEach((badge) => {
+      badge.textContent = n > 99 ? "99+" : String(n);
       badge.hidden = n === 0;
     });
-    const label = $('notificationUnreadLabel');
-    if (label) label.textContent = `${n} unread notification${n === 1 ? '' : 's'}`;
+    const label = $("notificationUnreadLabel");
+    if (label)
+      label.textContent = `${n} unread notification${n === 1 ? "" : "s"}`;
     // console.debug('[Notifications] Count:', n, 'badges:', document.querySelectorAll('#notificationBadge').length);
   }
 
@@ -143,34 +151,37 @@
     }
     const requestId = ++countRequestId;
     try {
-      const data = await request('/unread-count');
+      const data = await request("/unread-count");
       if (requestId === countRequestId) setCount(data.unreadCount ?? 0);
     } catch (error) {
-      console.error('[Notifications] Unable to fetch count:', error);
+      console.error("[Notifications] Unable to fetch count:", error);
     }
   }
 
   const icons = {
-    NEW_MESSAGE: '💬',
-    CONVERSATION_ASSIGNED: '👤',
-    CONVERSATION_MENTIONED: '📣',
-    CONVERSATION_RESOLVED: '✅',
-    CONVERSATION_REOPENED: '🔄',
-    SYSTEM: '🔔'
+    NEW_MESSAGE: "💬",
+    CONVERSATION_ASSIGNED: "👤",
+    CONVERSATION_MENTIONED: "📣",
+    CONVERSATION_RESOLVED: "✅",
+    CONVERSATION_REOPENED: "🔄",
+    SYSTEM: "🔔",
   };
 
   function render(items) {
-    const list = $('notificationList');
+    const list = $("notificationList");
     if (!list) return;
     if (!Array.isArray(items) || items.length === 0) {
-      list.innerHTML = '<div class="notification-empty">You have no unread notifications</div>';
+      list.innerHTML =
+        '<div class="notification-empty">You have no unread notifications</div>';
       return;
     }
-    list.innerHTML = items.map(item => `
+    list.innerHTML = items
+      .map(
+        (item) => `
       <button type="button" class="notification-item"
         data-id="${escapeHtml(item.id)}"
-        data-conversation-id="${escapeHtml(item.conversationId || '')}">
-        <span class="notification-icon">${icons[item.type] || '🔔'}</span>
+        data-conversation-id="${escapeHtml(item.conversationId || "")}">
+        <span class="notification-icon">${icons[item.type] || "🔔"}</span>
         <span class="notification-content">
           <strong class="notification-title">${escapeHtml(item.title)}</strong>
           <span class="notification-body">${escapeHtml(item.body)}</span>
@@ -178,9 +189,10 @@
         </span>
         <span class="notification-dot"></span>
       </button>
-    `).join('');
+    `,
+      )
+      .join("");
   }
-
 
   async function loadNotifications() {
     if (!drawerOpen) return;
@@ -190,18 +202,19 @@
     }
 
     loading = true;
-    const list = $('notificationList');
+    const list = $("notificationList");
     if (list) {
-      list.innerHTML = '<div class="notification-empty">Loading notifications...</div>';
+      list.innerHTML =
+        '<div class="notification-empty">Loading notifications...</div>';
     }
 
     try {
-      const data = await request('/?unreadOnly=true&limit=50');
+      const data = await request("/?unreadOnly=true&limit=50");
       if (!drawerOpen) return;
       render(data.notifications || []);
       setCount(data.unreadCount ?? 0);
     } catch (error) {
-      console.error('[Notifications] Unable to load:', error);
+      console.error("[Notifications] Unable to load:", error);
       if (list && drawerOpen) {
         list.textContent = error.message;
       }
@@ -217,61 +230,65 @@
 
   function closeDrawer() {
     drawerOpen = false;
-    if ($('notificationDrawer')) $('notificationDrawer').hidden = true;
-    if ($('notificationOverlay')) $('notificationOverlay').hidden = true;
-    document.querySelectorAll('#notificationBell').forEach(bell => {
-      bell.setAttribute('aria-expanded', 'false');
+    if ($("notificationDrawer")) $("notificationDrawer").hidden = true;
+    if ($("notificationOverlay")) $("notificationOverlay").hidden = true;
+    document.querySelectorAll("#notificationBell").forEach((bell) => {
+      bell.setAttribute("aria-expanded", "false");
     });
   }
 
   function openDrawer() {
     ensureDrawer();
     drawerOpen = true;
-    $('notificationDrawer').hidden = false;
-    $('notificationOverlay').hidden = false;
-    document.querySelectorAll('#notificationBell').forEach(bell => {
-      bell.setAttribute('aria-expanded', 'true');
+    $("notificationDrawer").hidden = false;
+    $("notificationOverlay").hidden = false;
+    document.querySelectorAll("#notificationBell").forEach((bell) => {
+      bell.setAttribute("aria-expanded", "true");
     });
-    console.info('[Notifications] Drawer opened');
+    console.info("[Notifications] Drawer opened");
     loadNotifications();
   }
- 
-  document.addEventListener('click', async event => {
+
+  document.addEventListener("click", async (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    if (target.closest('#notificationBell')) {
+    if (target.closest("#notificationBell")) {
       event.preventDefault();
       event.stopPropagation();
-      console.info('[Notifications] Bell clicked');
+      console.info("[Notifications] Bell clicked");
       drawerOpen ? closeDrawer() : openDrawer();
       return;
     }
 
-    if (target.closest('#notificationClose, #notificationOverlay')) {
+    if (target.closest("#notificationClose, #notificationOverlay")) {
       closeDrawer();
       return;
     }
 
-    if (target.closest('#notificationMarkAll')) {
+    if (target.closest("#notificationMarkAll")) {
       try {
-        await request('/read-all', { method: 'POST' });
+        await request("/read-all", { method: "POST" });
         setCount(0);
         render([]);
-        window.dispatchEvent(new Event('notifications:updated'));
+        window.dispatchEvent(new Event("notifications:updated"));
         await refreshCount();
       } catch (error) {
-        console.error('[Notifications] Mark all failed:', error);
+        console.error("[Notifications] Mark all failed:", error);
         alert(error.message);
       }
       return;
     }
 
-    const item = target.closest('#notificationDrawer .notification-item[data-id]');
+    const item = target.closest(
+      "#notificationDrawer .notification-item[data-id]",
+    );
     if (!item) return;
 
     try {
-      await request(`/${encodeURIComponent(item.dataset.id)}/read`, { method: 'POST' });
+      await request(`/${encodeURIComponent(item.dataset.id)}/read`, {
+        method: "POST",
+      });
       const conversationId = item.dataset.conversationId;
       await refreshCount();
       if (conversationId) {
@@ -281,90 +298,100 @@
         await loadNotifications();
       }
     } catch (error) {
-      console.error('[Notifications] Mark read failed:', error);
+      console.error("[Notifications] Mark read failed:", error);
       alert(error.message);
     }
   });
 
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && drawerOpen) closeDrawer();
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && drawerOpen) closeDrawer();
   });
 
-  window.addEventListener('notification:new', () => {
+  window.addEventListener("notification:new", () => {
     refreshCount();
     if (drawerOpen) loadNotifications();
   });
-  window.addEventListener('notifications:updated', refreshCount);
+  window.addEventListener("notifications:updated", refreshCount);
 
   function initializeNotifications() {
     ensureDrawer();
 
-    console.info('[Notifications] Initialized', {
-      bell: !!$('notificationBell'),
-      badge: !!$('notificationBadge'),
-      drawer: !!$('notificationDrawer'),
-      tokenExists: !!token()
+    console.info("[Notifications] Initialized", {
+      bell: !!$("notificationBell"),
+      badge: !!$("notificationBadge"),
+      drawer: !!$("notificationDrawer"),
+      tokenExists: !!token(),
     });
-  
+
     refreshCount();
     initializeRealtimeNotifications();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeNotifications, { once: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeNotifications, {
+      once: true,
+    });
   } else {
     initializeNotifications();
   }
 
-
   async function handleNotificationClick(notification) {
     if (!notification || !notification.id) {
-      console.error('[Notifications] Invalid notification:', notification);
+      console.error("[Notifications] Invalid notification:", notification);
       return;
     }
 
     const notificationId = notification.id;
-    const conversationId = notification.conversationId ?? notification.conversation_id;
-    const notificationType = String(notification.type || '').toUpperCase();
+    const conversationId =
+      notification.conversationId ?? notification.conversation_id;
+    const notificationType = String(notification.type || "").toUpperCase();
 
     try {
       if (!notification.isRead && !notification.readAt) {
         const response = await fetch(
           `/api/notifications/${encodeURIComponent(notificationId)}/read`,
           {
-            method: 'PATCH',
-            credentials: 'include',
+            method: "PATCH",
+            credentials: "include",
             headers: {
-              Accept: 'application/json',
+              Accept: "application/json",
             },
-          }
+          },
         );
 
         if (!response.ok) {
-          console.warn('[Notifications] Failed to mark as read:', response.status);
+          console.warn(
+            "[Notifications] Failed to mark as read:",
+            response.status,
+          );
         }
       }
-
     } catch (error) {
-      console.error('[Notifications] Error marking notification as read:', error);
+      console.error(
+        "[Notifications] Error marking notification as read:",
+        error,
+      );
     }
- 
-    if (typeof refreshCount === 'function') {
+
+    if (typeof refreshCount === "function") {
       try {
         await refreshCount();
       } catch (error) {
-        console.error('[Notifications] Failed to refresh count:', error);
+        console.error("[Notifications] Failed to refresh count:", error);
       }
     }
- 
-    if (notificationType === 'NEW_MESSAGE') {
+
+    if (notificationType === "NEW_MESSAGE") {
       if (!conversationId) {
-        console.warn('[Notifications] NEW_MESSAGE notification has no conversationId:', notificationId);
+        console.warn(
+          "[Notifications] NEW_MESSAGE notification has no conversationId:",
+          notificationId,
+        );
         return;
       }
 
-      const inboxUrl = new URL('/admin/inbox', window.location.origin);
-      inboxUrl.searchParams.set('conversationId', String(conversationId));
+      const inboxUrl = new URL("/admin/inbox", window.location.origin);
+      inboxUrl.searchParams.set("conversationId", String(conversationId));
       window.location.assign(inboxUrl.toString());
       return;
     }

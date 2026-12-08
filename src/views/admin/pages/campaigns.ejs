@@ -1,16 +1,21 @@
 <!doctype html>
 <html lang="en">
-<head> 
-<%- include('../partials/head.ejs') %>
+
+<head>
+  <%- include('../partials/head.ejs') %>
 </head>
+
 <body>
   <bevatel-sidebar active="campaigns"></bevatel-sidebar>
   <main class="campaigns-page">
-    <bevatel-header title="WhatsApp Campaigns" subtitle="Create, schedule and monitor outbound WhatsApp campaigns." eyebrow="Marketing / Campaigns" icon="📣" show-menu="true">
+    <bevatel-header title="WhatsApp Campaigns" subtitle="Create, schedule and monitor outbound WhatsApp campaigns."
+      eyebrow="Marketing / Campaigns" icon="📣" show-menu="true">
       <div slot="actions" class="campaign-header-actions">
         <span class="campaign-secure-note"><span class="campaign-secure-dot"></span> WhatsApp marketing</span>
-        <button id="refresh-campaigns" class="btn campaign-btn-outline" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
-        <button id="create-campaign-button" class="btn campaign-btn-primary" type="button"><i class="bi bi-plus-lg"></i> Create campaign</button>
+        <button id="refresh-campaigns" class="btn campaign-btn-outline" type="button"><i
+            class="bi bi-arrow-clockwise"></i> Refresh</button>
+        <button id="create-campaign-button" class="btn campaign-btn-primary" type="button"><i class="bi bi-plus-lg"></i>
+          Create campaign</button>
       </div>
     </bevatel-header>
 
@@ -35,20 +40,26 @@
         </article>
         <article class="campaign-stat-card">
           <span class="campaign-stat-icon blue">
-            <i class="bi bi-send"></i></span><div><strong id="campaign-sent">0</strong><span>Messages sent</span></div></article>
+            <i class="bi bi-send"></i></span>
+          <div><strong id="campaign-sent">0</strong><span>Messages sent</span></div>
+        </article>
         <article class="campaign-stat-card">
           <span class="campaign-stat-icon green">
-            <i class="bi bi-check2-all"></i></span><div><strong id="campaign-delivered">0</strong><span>Delivered</span></div></article>
+            <i class="bi bi-check2-all"></i></span>
+          <div><strong id="campaign-delivered">0</strong><span>Delivered</span></div>
+        </article>
         <article class="campaign-stat-card">
           <span class="campaign-stat-icon orange">
-            <i class="bi bi-eye"></i></span><div><strong id="campaign-read">0</strong><span>Read</span></div></article>
+            <i class="bi bi-eye"></i></span>
+          <div><strong id="campaign-read">0</strong><span>Read</span></div>
+        </article>
       </section>
 
       <section class="campaign-workspace">
         <div class="campaign-section-top">
           <div>
             <span class="campaign-eyebrow">CAMPAIGN WORKSPACE</span>
-            <h2>All campaigns 
+            <h2>All campaigns
               <span id="campaign-result-count" class="campaign-count">0</span>
             </h2>
             <p>View campaign performance, delivery status, and scheduled sends.</p>
@@ -61,15 +72,21 @@
         </div>
         <div class="campaign-filter-row">
           <div class="campaign-filter-tabs" aria-label="Campaign status filters">
-            <button type="button" class="campaign-filter-tab active" data-campaign-status="" aria-pressed="true">All campaigns</button>
-            <button type="button" class="campaign-filter-tab" data-campaign-status="SCHEDULED" aria-pressed="false">Scheduled</button>
-            <button type="button" class="campaign-filter-tab" data-campaign-status="RUNNING" aria-pressed="false">Ongoing</button>
-            <button type="button" class="campaign-filter-tab" data-campaign-status="COMPLETED" aria-pressed="false">Completed</button>
-            <button type="button" class="campaign-filter-tab" data-campaign-status="FAILED" aria-pressed="false">Failed</button>
-            <button type="button" class="campaign-filter-tab" data-campaign-status="CANCELLED" aria-pressed="false">Cancelled</button>
+            <button type="button" class="campaign-filter-tab active" data-campaign-status="" aria-pressed="true">All
+              campaigns</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="SCHEDULED"
+              aria-pressed="false">Scheduled</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="RUNNING"
+              aria-pressed="false">Ongoing</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="COMPLETED"
+              aria-pressed="false">Completed</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="FAILED"
+              aria-pressed="false">Failed</button>
+            <button type="button" class="campaign-filter-tab" data-campaign-status="CANCELLED"
+              aria-pressed="false">Cancelled</button>
           </div>
           <div class="campaign-filter-actions">
-              <select id="status-filter" aria-label="Status" class="form-select form-select-sm">
+            <select id="status-filter" aria-label="Status" class="form-select form-select-sm">
               <option value="">All statuses</option>
               <option value="SCHEDULED">Scheduled</option>
               <option value="RUNNING">Ongoing</option>
@@ -77,7 +94,8 @@
               <option value="FAILED">Failed</option>
               <option value="CANCELLED">Cancelled</option>
             </select>
-            <button id="clear-filter" class="btn campaign-btn-outline" type="button"><i class="bi bi-x-circle"></i> Clear</button>
+            <button id="clear-filter" class="btn campaign-btn-outline" type="button"><i class="bi bi-x-circle"></i>
+              Clear</button>
           </div>
         </div>
         <div id="campaign-message" class="campaign-message hidden" role="alert"></div>
@@ -130,7 +148,8 @@
     </div>
   </main>
 
-  <div id="campaign-modal" class="campaign-modal hidden" role="dialog" aria-modal="true" aria-labelledby="campaign-modal-title">
+  <div id="campaign-modal" class="campaign-modal hidden" role="dialog" aria-modal="true"
+    aria-labelledby="campaign-modal-title">
     <div class="campaign-modal-backdrop" data-close-modal></div>
     <div class="campaign-modal-panel">
       <div class="campaign-modal-header">
@@ -140,7 +159,8 @@
           </span>
           <div>
             <span class="campaign-eyebrow">NEW OUTBOUND CAMPAIGN</span>
-            <h2 id="campaign-modal-title">Create a campaign</h2><p>Send approved WhatsApp templates to your audience.</p>
+            <h2 id="campaign-modal-title">Create a campaign</h2>
+            <p>Send approved WhatsApp templates to your audience.</p>
           </div>
         </div>
         <button class="campaign-close" type="button" data-close-modal aria-label="Close">
@@ -158,15 +178,15 @@
           </div>
           <div class="campaign-field-grid">
             <label class="campaign-field"><span>WhatsApp channel <em>*</em></span>
-            <select id="channel-account-id" required>
-              <option value="">Select WhatsApp channel</option>
-            </select>
-          </label>
-          <label class="campaign-field">
-            <span>Campaign title <em>*</em></span>
-            <input id="campaign-title" type="text" maxlength="160" placeholder="e.g. November special offer" required>
-          </label>
-        </div>
+              <select id="channel-account-id" required>
+                <option value="">Select WhatsApp channel</option>
+              </select>
+            </label>
+            <label class="campaign-field">
+              <span>Campaign title <em>*</em></span>
+              <input id="campaign-title" type="text" maxlength="160" placeholder="e.g. November special offer" required>
+            </label>
+          </div>
           <div class="campaign-form-divider"></div>
           <div class="campaign-form-section-title">
             <span>02</span>
@@ -191,7 +211,7 @@
             </label>
           </div>
           <button id="refresh-labels" class="campaign-refresh" type="button">
-            <i class="bi bi-arrow-clockwise"></i> 
+            <i class="bi bi-arrow-clockwise"></i>
             Refresh channels and labels
           </button>
           <div class="campaign-form-divider"></div>
@@ -214,7 +234,8 @@
           </div>
           <label class="campaign-field">
             <span>Template components JSON <small>(optional)</small></span>
-            <textarea id="template-components" rows="4" spellcheck="false" placeholder='[{"type":"body","parameters":[{"type":"text","text":"Customer"}]}]'></textarea>
+            <textarea id="template-components" rows="4" spellcheck="false"
+              placeholder='[{"type":"body","parameters":[{"type":"text","text":"Customer"}]}]'></textarea>
             <small>Include template variables only when required by your approved template.</small>
           </label>
           <div class="campaign-form-divider"></div>
@@ -242,6 +263,7 @@
     </div>
   </div>
 
-<%- include('../partials/scripts.ejs') %>
+  <%- include('../partials/scripts.ejs') %>
 </body>
+
 </html>

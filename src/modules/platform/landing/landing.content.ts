@@ -25,14 +25,14 @@ seoTitleAr: text(150).optional(),
 seoDescriptionAr: text(300).optional() 
 }).strict();
 export const defaultLanding = {
-    brand: 'Bevatel', 
+    brand: 'Tiara Group', 
     title: 'Every conversation. One powerful platform.',
     description: 'Manage customer conversations, voice calls and teams in one workspace.', 
     cta: 'Explore plans',
     featuresTitle: 'Everything your team needs', 
     pricingTitle: 'Choose your plan', 
     faqTitle: 'Frequently asked questions',
-    footer: 'Bevatel · Customer engagement platform',
+    footer: 'Tiara Group · Customer engagement platform',
     features: [{ 
         title: 'WhatsApp', 
         description: 'Manage customer messages in a shared inbox.' 

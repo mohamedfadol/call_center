@@ -403,8 +403,7 @@ body:has(.notifications-page) {
     }
 }
 
-
-/* Shared notification icon across all Bevatel pages */
+ 
 
 .app-sidebar .notification-bell {
     position: relative;

@@ -71,7 +71,7 @@ async function main(): Promise<void> {
       writeRequestSent: false,
       nextStep: 'Confirm documented addInboundRoute request schema for this firmware, then test on an approved nonproduction route. No changes were applied.',
     };
-    console.log('[Bevatel DID creation plan]\n' + JSON.stringify(plan, null, 2));
+    console.log('[Tiara Group DID creation plan]\n' + JSON.stringify(plan, null, 2));
     if (active.length) process.exitCode = 2;
   } finally {
     await client.logout().catch(() => undefined);
@@ -79,6 +79,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error('[Bevatel DID plan failed]', error instanceof Error ? error.message : String(error));
+  console.error('[Tiara Group DID plan failed]', error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
 });

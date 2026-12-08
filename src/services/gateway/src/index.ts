@@ -44,6 +44,6 @@ const port = Number(process.env.PORT,) || 4000;
 app.listen(
   port,
   () => {
-    console.log(`Bevatel API running on http://localhost:${port}`,);
+    console.log(`Tiara Group API running on http://localhost:${port}`,);
   },
 );

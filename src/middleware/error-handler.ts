@@ -108,7 +108,7 @@ function logApplicationError(
   },
 ): void {
   console.error('========================================');
-  console.error('BEVATEL APPLICATION ERROR');
+  console.error('Tiara Group APPLICATION ERROR');
   console.error('========================================');
 
   console.error({

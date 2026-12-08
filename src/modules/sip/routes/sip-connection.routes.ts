@@ -1,18 +1,21 @@
 import { Router, type RequestHandler } from 'express';
-import type { AuthenticatedRequest } from '../../../middleware/auth.middleware';
+import { loadAuthorization, requirePermission } from '../../rbac/permission.middleware';
 import { SipConnectionController } from '../controllers/sip-connection.controller';
 
-export function createSipConnectionRoutes(controller:SipConnectionController, authenticate:RequestHandler):Router {
+export function createSipConnectionRoutes(controller: SipConnectionController, authenticate: RequestHandler): Router {
   const router = Router();
-  router.use(authenticate);
-  router.get('/connections',controller.list);
-  const manage: RequestHandler = (req, res, next) => {
-    if (!['ADMIN', 'SUPER_ADMIN'].includes((req as AuthenticatedRequest).user?.role ?? '')) { res.status(403).json({ success: false, message: 'Insufficient permissions' }); return; }
+  const inventory: RequestHandler = (_req, res, next) => {
+    const permissions = res.locals.authorization.permissions;
+    if (!permissions.includes('sip.manage') && !permissions.includes('sip.assign')) {
+      res.status(403).json({ success: false, message: 'Insufficient permissions' });
+      return;
+    }
     next();
   };
-  router.post('/connections',manage,controller.create);
-  router.get('/connections/:id',controller.get);
-  router.patch('/connections/:id',manage,controller.update);
-  router.delete('/connections/:id',manage,controller.remove);
+  router.get('/connections', authenticate, loadAuthorization, inventory, controller.list);
+  router.get('/connections/:id', authenticate, loadAuthorization, inventory, controller.get);
+  router.post('/connections', authenticate, loadAuthorization, requirePermission('sip.manage'), controller.create);
+  router.patch('/connections/:id', authenticate, loadAuthorization, requirePermission('sip.manage'), controller.update);
+  router.delete('/connections/:id', authenticate, loadAuthorization, requirePermission('sip.manage'), controller.remove);
   return router;
 }
