@@ -297,7 +297,7 @@ export function createPbxRingGroupsRouter({
 
     res.json({
       success: true,
-      message: "Deleted from Bevatel. Remove it from Grandstream separately."
+      message: "Deleted from Rabit. Remove it from Grandstream separately."
     });
   }));
 

@@ -12,7 +12,7 @@ router.use((req, res, next) => {
   next();
 });
 router.get("/", (_req, res) =>
-  res.render("platform/site", { title: "Bevatel", customerSite: true }),
+  res.render("platform/site", { title: "Rabit", customerSite: true }),
 );
 
 router.get("/pricing", (_req, res) => res.redirect("/#pricing"));

@@ -23,7 +23,7 @@ export async function pushNotification(n: {
     const result = await getMessaging(app).sendEachForMulticast({
       tokens: devices.map(d => d.token),
       notification:{
-        title:'Bevatel',
+        title:'Rabit',
         body: 'You have a new notification'
       },
       data:{
@@ -48,7 +48,7 @@ export async function pushNotification(n: {
       where:{
         id: devices[i].id,
         updatedAt: devices[i].updatedAt
-      }
+      } 
     });
     }
   }catch(e){

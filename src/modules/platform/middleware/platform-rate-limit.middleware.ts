@@ -26,20 +26,15 @@ export function platformRateLimit(
   ): Promise<void> => {
     try {
       const ip = request.ip ?? request.socket.remoteAddress ?? "unknown";
-
       const identity = createHash("sha256").update(ip).digest("hex");
-
       const key = `bevatel:platform:rate:${scope}:${identity}`;
-
       const count = Number(
         await redis.eval(RATE_LIMIT_SCRIPT, 1, key, windowSeconds),
       );
 
       if (count > limit) {
         const ttl = await redis.ttl(key);
-
         response.setHeader("Retry-After", String(Math.max(1, ttl)));
-
         response.status(429).json({
           success: false,
           code: "RATE_LIMIT_EXCEEDED",

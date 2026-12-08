@@ -58,7 +58,7 @@ const shutdown =
     }
     shuttingDown = true;
     console.log(`\n${signal} received`,);
-    console.log('Shutting down Bevatel...',);
+    console.log('Shutting down Rabit...',);
     httpServer.close(
       async () => {
         try {

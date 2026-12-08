@@ -4,14 +4,14 @@ window.initializeLanding = async (api, permissions) => {
   if (!permissions.includes("platform.landing.view"))
     throw Error("Permission denied");
   const arDefault = {
-    brand: "بيفاتيل",
+    brand: "رابط",
     title: "كل محادثاتك في منصة واحدة",
     description: "أدر محادثات العملاء والمكالمات والفرق من مكان واحد.",
     cta: "استكشف الباقات",
     featuresTitle: "كل ما يحتاجه فريقك",
     pricingTitle: "اختر باقتك",
     faqTitle: "الأسئلة الشائعة",
-    footer: "بيفاتيل · منصة التواصل مع العملاء",
+    footer: "رابط · منصة التواصل مع العملاء",
     features: [
       { title: "واتساب", description: "إدارة الرسائل في صندوق وارد مشترك." },
       { title: "المكالمات", description: "ربط نظام الهاتف وإدارة المكالمات." },
@@ -62,9 +62,7 @@ window.initializeLanding = async (api, permissions) => {
     $("publishConfirm").disabled = !can || busy || dirty;
     $("draftState").textContent = dirty ? "Unsaved changes" : "Saved";
     $("liveState").textContent = publishedAt ? "Published" : "Default content";
-    $("draftHint").textContent = dirty
-      ? "Save changes before publishing."
-      : "Saved draft is ready to publish.";
+    $("draftHint").textContent = dirty ? "Save changes before publishing." : "Saved draft is ready to publish.";
   };
   const node = (tag, text, cls) => {
     const n = document.createElement(tag);
