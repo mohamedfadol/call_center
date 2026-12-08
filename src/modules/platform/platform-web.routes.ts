@@ -19,6 +19,9 @@ router.use((req, res, next) => {
     }
 });
 
+router.get('/site', (_req,res) => res.render('platform/site', {title:'Bevatel'}));
+router.get('/landing', (_req,res) => res.render('platform/landing', {title:'Landing Page'}));
+
 router.get('/login', (_req, res) => {
     res.render('platform/login', {
         title: 'Platform Login',

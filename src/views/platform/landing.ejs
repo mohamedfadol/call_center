@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> | Tiara Call Center</title>
+    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6">
+    <link rel="stylesheet" href="/assets/css/platform.css">
+    <link rel="stylesheet" href="/assets/css/platform-subscriptions.css?v=1">
+<link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
+</head>
+
+<body class="platform-dashboard subscription-page billing-page">
+<div id="platformApp" class="d-none">
+    <aside id="platformSidebar" class="platform-sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i data-lucide="headset"></i>
+            </div>
+
+            <div>
+                <strong>Bevatel</strong>
+                <small>Platform Admin</small>
+            </div>
+        </div>
+
+        <div class="sidebar-caption">WORKSPACE</div>
+
+        <nav id="platformNavigation"></nav>
+
+        <div class="sidebar-footer">
+            <button id="logoutButton"
+                    class="sidebar-link border-0 w-100">
+                <i data-lucide="log-out"></i>
+                <span>Sign out</span>
+            </button>
+        </div>
+
+    </aside>
+
+    <main class="platform-main">
+
+        <header class="platform-header">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button id="sidebarToggle"
+                        class="btn btn-light"
+                        aria-label="Toggle sidebar">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div>
+                    <strong>Landing Page</strong>
+                    <div class="small text-secondary">
+                        Administration workspace
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="profile-avatar">
+                    <i data-lucide="user-round"></i>
+                </div>
+
+                <div class="d-none d-sm-block">
+                    <div id="platformUserName"
+                         class="fw-semibold"></div>
+
+                    <small id="platformUserRole"
+                           class="text-secondary"></small>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="container-fluid p-3 p-lg-4">
+
+            <div id="dashboardError"
+                 class="alert alert-danger d-none"
+                 role="alert"></div>
+
+<div id="landingContent" class="d-none"><div class="d-flex justify-content-between flex-wrap gap-2 mb-4"><div><h1 class="h3">Landing page</h1><p class="text-secondary">Edit draft content and publish when ready.</p></div><a class="btn btn-outline-primary" href="/platform/site" target="_blank" rel="noopener">View public site</a></div><div id="landingStatus" class="alert alert-info" role="status"></div><form id="landingForm" class="card card-body shadow-sm"><div id="landingFields" class="row g-3"></div><div id="landingCollections"></div><div class="mt-4 d-flex gap-2"><button id="landingSave" class="btn btn-primary">Save draft</button><button id="landingPublish" type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#publishModal">Publish saved draft</button></div></form></div>
+<div class="modal fade" id="publishModal" tabindex="-1" aria-labelledby="publishTitle"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h2 id="publishTitle" class="h5">Publish landing page?</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body">The saved draft will replace the public content.</div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button id="publishConfirm" class="btn btn-primary">Publish</button></div></div></div></div>
+        </section>
+
+        <footer class="platform-footer">
+            Bevatel Platform Administration
+        </footer>
+
+    </main>
+
+</div>
+
+<div id="platformLoading"
+     class="min-vh-100 d-flex
+            align-items-center justify-content-center">
+
+    <div class="spinner-border text-primary"
+         role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+
+</div>
+
+<script src="/assets/js/platform-ui.js?v=7"></script>
+<script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
+<script src="/assets/js/platform-landing.js?v=1"></script>
+<script src="/assets/js/platform.js?v=9"></script>
+
+</body>
+</html>

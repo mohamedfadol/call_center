@@ -44,7 +44,7 @@
         {
             label: 'Landing Page',
             icon: 'globe',
-            permission: 'platform.landing.view'
+            permission: 'platform.landing.view', path: '/platform/landing'
         },
         {
             label: 'Email Templates',
@@ -407,6 +407,7 @@
 
             $('platformApp').classList.remove('d-none');
 
+            if ($('landingContent')) { await window.initializeLanding(apiRequest, permissions); return; }
             if ($('billingContent')) { await window.initializeBilling(apiRequest, permissions); return; }
             if ($('subscriptionContent')) { await window.initializeSubscriptions(apiRequest, permissions); return; }
             if ($('catalogContent')) { await window.initializePlatformCatalog(apiRequest, permissions); return; }

@@ -1723,3 +1723,12 @@ model BillingSetting {
   taxRate Decimal @db.Decimal(5, 2)
   @@map("billingsetting")
 }
+
+model LandingPageSetting {
+  id String @id @db.VarChar(36)
+  draft Json
+  published Json?
+  updatedAt DateTime @updatedAt
+  publishedAt DateTime?
+  @@map("landingpagesetting")
+}
