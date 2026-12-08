@@ -1,7 +1,20 @@
 (() => {
   'use strict';
   const token = localStorage.getItem('bevatel_token');
-  if (!token) { window.location.href = '/admin/conversations'; return; }
+  function redirectToLogin() {
+    for (const key of ['bevatel_token', 'bevatel_email', 'bevatel_user', 'bevatel_user_id', 'user', 'auth_user']) {
+      localStorage.removeItem(key);
+    }
+    let host = window;
+    try {
+      if (window.parent !== window && window.parent.__bevatelPersistentShell) host = window.parent;
+      if (host.__bvSidebarPermissionStore) {
+        Object.assign(host.__bvSidebarPermissionStore, { token: null, data: null, until: 0, pending: null });
+      }
+    } catch (_) {}
+    host.location.replace('/login');
+  }
+  if (!token) { redirectToLogin(); return; }
 
   const $ = selector => document.querySelector(selector);
   const modal = $('#campaign-modal');
@@ -24,8 +37,7 @@
     });
     const payload = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      localStorage.removeItem('bevatel_token');
-      window.location.href = '/admin/conversations';
+      if (localStorage.getItem('bevatel_token') === token) redirectToLogin();
       throw new Error('Session expired.');
     }
     if (!response.ok) throw new Error(payload.message || 'Request failed.');

@@ -28,22 +28,31 @@ function getToken() {
     return localStorage.getItem(TOKEN_KEY,);
 }
 
+function getAuthHost() {
+    try {
+        if (window.parent !== window && window.parent.__bevatelPersistentShell) {
+            return window.parent;
+        }
+    } catch (_) {}
+    return window;
+}
+
 function redirectToLogin() {
-    window.location.href = '/admin/conversations';
+    getAuthHost().location.replace('/login');
 }
 
-function clearAuthentication() 
-{
-    localStorage.removeItem('bevatel_token',);
-    localStorage.removeItem('bevatel_email',);
-    localStorage.removeItem('bevatel_user',);
-    localStorage.removeItem('user',);
-    localStorage.removeItem('auth_user',);
+function clearAuthentication() {
+    for (const key of ['bevatel_token', 'bevatel_email', 'bevatel_user', 'bevatel_user_id', 'user', 'auth_user']) {
+        localStorage.removeItem(key);
+    }
+    const store = getAuthHost().__bvSidebarPermissionStore;
+    if (store) Object.assign(store, { token: null, data: null, until: 0, pending: null });
 }
 
-async function apiRequest(url, options = {}) {
+async function profileApiRequest(url, options = {}) {
     const token = getToken();
     if (!token) {
+        clearAuthentication();
         redirectToLogin();
         throw new Error('Authentication required.');
     }
@@ -71,8 +80,10 @@ async function apiRequest(url, options = {}) {
 
     const result = await response.json().catch(() => null);
     if (response.status === 401) {
-        clearAuthentication();
-        redirectToLogin();
+        if (getToken() === token) {
+            clearAuthentication();
+            redirectToLogin();
+        }
         const error = new Error('Your session has expired.');
         error.status = 401;
         error.toastShown = true;
@@ -98,7 +109,7 @@ async function apiRequest(url, options = {}) {
 async function loadProfile() {
     showLoading();
     try { 
-        const result = await window.apiRequest(API_URL);
+        const result = await profileApiRequest(API_URL);
         const profile = result?.data;
         if (!profile) {
             throw new Error('Profile data was not returned by the server.',);
@@ -144,7 +155,7 @@ async function handleProfileSubmit(event,) {
     }
     setButtonLoading(elements.saveProfileButton,true,'Saving...',);
     try {
-        const result = await window.apiRequest(API_URL, {
+        const result = await profileApiRequest(API_URL, {
             method: 'PATCH',
             body: JSON.stringify({
                 name,
@@ -194,7 +205,7 @@ async function handlePasswordSubmit(event,) {
 
     try { 
 
-        const result = await window.apiRequest(`${API_URL}/password`, {
+        const result = await profileApiRequest(`${API_URL}/password`, {
             method: 'PATCH',
             body: JSON.stringify({
                 currentPassword,
@@ -332,6 +343,7 @@ function initializeEvents() {
 async function initialize()
 {
     if (!getToken()) {
+        clearAuthentication();
         redirectToLogin();
         return;
     }

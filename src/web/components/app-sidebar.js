@@ -259,18 +259,24 @@ class BevatelSidebar extends HTMLElement {
 
 
     initializeLogout() {
-        const button = this.querySelector('#sidebar-logout-button',);
-        button?.addEventListener(
-            'click',
-            () => {
-                localStorage.removeItem('bevatel_token',);
-                localStorage.removeItem('bevatel_email',);
-                localStorage.removeItem('bevatel_user',);
-                localStorage.removeItem('user',);
-                localStorage.removeItem('auth_user',);
-                window.location.href = '/admin/conversations';
-            },
-        );
+        const button = this.querySelector('#sidebar-logout-button');
+        button?.addEventListener('click', () => {
+            for (const key of ['bevatel_token', 'bevatel_email', 'bevatel_user', 'bevatel_user_id', 'user', 'auth_user']) {
+                localStorage.removeItem(key);
+            }
+            let host = window;
+            try {
+                if (window.parent !== window && window.parent.__bevatelPersistentShell) {
+                    host = window.parent;
+                }
+                if (host.__bvSidebarPermissionStore) {
+                    Object.assign(host.__bvSidebarPermissionStore, {
+                        token: null, data: null, until: 0, pending: null
+                    });
+                }
+            } catch (_) {}
+            host.location.replace('/login');
+        });
     }
 }
 

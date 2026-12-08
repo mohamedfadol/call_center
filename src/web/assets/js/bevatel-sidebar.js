@@ -92,19 +92,24 @@ class BevatelSidebar extends HTMLElement {
       </aside>`;
     this.initializeUser();
     this.initializeLogout();
-    this.onPermissionRefresh = () => { if (!document.hidden) void this.refreshPermissions(); };
+    this.onPermissionRefresh = () => { 
+      if (!document.hidden) void this.refreshPermissions(); 
+    };
+
     this.onPermissionStorage = event => {
       if (event.key === 'bevatel_token' || event.key === null) {
         this.applyPermissions(null);
         void this.refreshPermissions();
       }
     };
+
     document.addEventListener('visibilitychange', this.onPermissionRefresh);
     window.addEventListener('storage', this.onPermissionStorage);
     this.permissionInterval = setInterval(this.onPermissionRefresh, 60000);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', this.onPermissionRefresh, { once: true });
     else void this.refreshPermissions();
   }
+
   disconnectedCallback() {
     clearInterval(this.permissionInterval);
     document.removeEventListener('DOMContentLoaded', this.onPermissionRefresh);
@@ -186,11 +191,25 @@ class BevatelSidebar extends HTMLElement {
     initialsElement.textContent = words.length > 1 ? (words[0][0]+words[1][0]).toUpperCase() : (words[0] || 'U').slice(0,2).toUpperCase();
     avatar.title = name ? `${name} - My Profile` : 'My Profile';
   }
+ 
+
   initializeLogout() {
     this.querySelector('#sidebar-logout-button')?.addEventListener('click', () => {
-      for (const key of ['bevatel_token','bevatel_email','bevatel_user','bevatel_user_id','user','auth_user']) localStorage.removeItem(key);
-      window.location.href = '/admin/conversations';
-    });
+            const keys = ['bevatel_token','bevatel_email','bevatel_user','bevatel_user_id','user','auth_user'];
+            for (const key of keys) {
+                localStorage.removeItem(key);
+            }
+            const store = bvSidebarStore();
+            Object.assign(store, {token: null,data: null,until: 0,pending: null});
+            let host = window;
+            try {
+                if (window.parent !== window && window.parent.__bevatelPersistentShell) {
+                    host = window.parent;
+                }
+            } catch (_) {}
+            host.location.replace('/login');
+        });
   }
 }
+
 if (!customElements.get('bevatel-sidebar')) customElements.define('bevatel-sidebar', BevatelSidebar);

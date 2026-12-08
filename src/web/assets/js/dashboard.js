@@ -38,6 +38,28 @@
     return (localStorage.getItem('bevatel_token',) || '');
   }
 
+  let redirecting = false;
+
+  function redirectToLogin(expectedToken = getToken()) {
+    if (redirecting || getToken() !== expectedToken) return;
+    redirecting = true;
+    if (heartbeatInterval) window.clearInterval(heartbeatInterval);
+    heartbeatInterval = null;
+    presenceSocket?.disconnect();
+    presenceSocket = null;
+    for (const key of ['bevatel_token', 'bevatel_email', 'bevatel_user', 'bevatel_user_id', 'user', 'auth_user']) {
+      localStorage.removeItem(key);
+    }
+    let host = window;
+    try {
+      if (window.parent !== window && window.parent.__bevatelPersistentShell) host = window.parent;
+      if (host.__bvSidebarPermissionStore) {
+        Object.assign(host.__bvSidebarPermissionStore, { token: null, data: null, until: 0, pending: null });
+      }
+    } catch (_) {}
+    host.location.replace('/login');
+  }
+
   function escapeHtml(value) {
     return String(value ?? '')
       .replaceAll('&', '&amp;')
@@ -271,9 +293,10 @@ function showToast(message, type = 'info') {
   }
 
 async function loadDashboard(silent = false) {
+    if (redirecting) return;
     const token = getToken();
     if (!token) {
-        window.location.href = '/admin/conversations';
+        redirectToLogin(token);
         return;
     }
     const refreshButton = elements.refreshDashboard;
@@ -300,8 +323,7 @@ async function loadDashboard(silent = false) {
             return;
         }
         if (response.status === 401) {
-            localStorage.removeItem('bevatel_token');
-            window.location.href = '/admin/conversations';
+            redirectToLogin(token);
             return;
         }
         const result = await response.json().catch(() => null);
@@ -316,6 +338,7 @@ async function loadDashboard(silent = false) {
             console.error('Dashboard API error:', result);
             return;
         }
+        if (getToken() !== token || redirecting) return;
         dashboardData = result.data;
         render();
         if (!silent) {
@@ -335,13 +358,16 @@ async function loadDashboard(silent = false) {
 }
 
   async function loadMyPresence() {
+    if (redirecting) return;
     const token = getToken();
-    if (!token) return;
+    if (!token) { redirectToLogin(token); return; }
     try {
       const response = await fetch(PRESENCE_URL, {
         headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
         cache: 'no-store',
       });
+      if (response.status === 401) { redirectToLogin(token); return; }
+      if (getToken() !== token || redirecting) return;
       if (!response.ok) throw new Error(`Presence request failed (${response.status})`);
       const result = await response.json();
       const data = result?.data;
@@ -361,6 +387,9 @@ async function loadDashboard(silent = false) {
   async function updateMyAvailability(value) {
     const select = elements.myAvailability;
     if (!select) return;
+    if (redirecting) return;
+    const token = getToken();
+    if (!token) { redirectToLogin(token); return; }
     const previous = select.dataset.savedValue || 'AVAILABLE';
     select.disabled = true;
     try {
@@ -369,10 +398,12 @@ async function loadDashboard(silent = false) {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ availability: value }),
       });
+      if (response.status === 401) { redirectToLogin(token); return; }
+      if (getToken() !== token || redirecting) return;
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.success === false) {
         throw new Error(result?.message || `Request failed (${response.status})`);
@@ -436,8 +467,9 @@ async function loadDashboard(silent = false) {
       console.warn('[Dashboard] Socket.IO browser client not loaded');
       return;
     }
+    if (redirecting) return;
     const token = getToken();
-    if (!token) return;
+    if (!token) { redirectToLogin(token); return; }
     try {
       const socket = window.io({ auth: { token } });
       presenceSocket = socket;
@@ -485,11 +517,13 @@ async function loadDashboard(silent = false) {
   }
 
   async function initialize() {
+    if (!getToken()) { redirectToLogin(); return; }
     initializeEvents();
     initializeSidebarUser();
     await loadDashboard(true);
+    if (redirecting) return;
     await loadMyPresence();
-    initializeRealtime();
+    if (!redirecting) initializeRealtime();
   }
   initialize();
 })();

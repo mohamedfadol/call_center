@@ -13,20 +13,26 @@
 </head>
 
 <body style="--brand:<%= base.accent||'#6935db' %>">
-    <header class="container py-4 d-flex align-items-center justify-content-between flex-wrap gap-3"><a class="brand"
-            href="/?lang=<%= ar?'ar':'en' %>">
+    <header class="container py-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <a class="brand" href="/?lang=<%= ar?'ar':'en' %>">
             <%= content.brand %>
         </a>
-        <nav class="d-flex gap-3 align-items-center"><a href="/?lang=<%= ar?'ar':'en' %>">
+        <nav class="d-flex gap-3 align-items-center">
+            <a href="/?lang=<%= ar?'ar':'en' %>">
                 <%= ar?'الرئيسية':'Home' %>
             </a>
-            <% if(settings.showPricing!==false){ %><a href="/?lang=<%= ar?'ar':'en' %>#pricing">
+            <% if(settings.showPricing!==false){ %>
+                <a href="/?lang=<%= ar?'ar':'en' %>#pricing">
                     <%= ar?'الباقات':'Pricing' %>
                 </a>
-                <% } if(base.ar&&settings.showLanguage!==false){ %><a href="?lang=<%= ar?'en':'ar' %>">
-                        <%= ar?'English':'العربية' %>
-                    </a>
-                    <% } %>
+                <% } %>
+
+
+                    <% if (base.ar && settings.showLanguage !==false) { %>
+                        <a href="?lang=<%= ar?'en':'ar' %>">
+                            <%= ar?'English':'العربية' %>
+                        </a>
+                        <% } %>
         </nav>
     </header>
     <main class="container py-4">
@@ -45,12 +51,16 @@
                     <% if(settings.showFeatures!==false){ %>
                         <ul class="feature-list">
                             <% for(const f of content.features.slice(0,6)){ %>
-                                <li><span aria-hidden="true">✓</span>
-                                    <div><strong>
+                                <li>
+                                    <span aria-hidden="true">✓</span>
+                                    <div>
+                                        <strong>
                                             <%= f.title %>
-                                        </strong><small>
+                                        </strong>
+                                        <small>
                                             <%= f.description %>
-                                        </small></div>
+                                        </small>
+                                    </div>
                                 </li>
                                 <% } %>
                         </ul>
@@ -64,22 +74,28 @@
                                 <%= (ar?settings.headingAr:settings.heading)||(ar?'مرحباً بعودتك':'Welcome back') %>
                             </h2>
                             <p class="text-secondary">
-                                <%= (ar?settings.descriptionAr:settings.description)||(ar?'سجل الدخول إلى مساحة
-                                    عملك':'Sign in to your workspace') %>
+                                <%= (ar?settings.descriptionAr:settings.description)||(ar?'سجل الدخول إلى مساحة عملك':'Sign in to your workspace') %>
                             </p>
-                            <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
-                            <form id="customerLogin"><label for="email" class="form-label">
+                            <div id="loginError" class="alert alert-danger d-none" role="alert">
+                            </div>
+                            <form id="customerLogin">
+                                <label for="email" class="form-label">
                                     <%= ar?'البريد الإلكتروني':'Email address' %>
-                                </label><input id="email" type="email" autocomplete="username" required
-                                    class="form-control mb-3"><label for="password" class="form-label">
+                                </label>
+                                <input id="email" type="email" autocomplete="username" required
+                                    class="form-control mb-3">
+                                <label for="password" class="form-label">
                                     <%= ar?'كلمة المرور':'Password' %>
                                 </label>
-                                <div class="input-group mb-4"><input id="password" type="password"
-                                        autocomplete="current-password" required class="form-control"><button
-                                        type="button" id="togglePassword" class="btn btn-outline-secondary"
+                                <div class="input-group mb-4">
+                                    <input id="password" type="password" autocomplete="current-password" required
+                                        class="form-control">
+                                    <button type="button" id="togglePassword" class="btn btn-outline-secondary"
                                         aria-pressed="false">
                                         <%= ar?'إظهار':'Show' %>
-                                    </button></div><button id="signIn" class="btn login-button w-100" type="submit">
+                                    </button>
+                                </div>
+                                <button id="signIn" class="btn login-button w-100" type="submit">
                                     <%= ar?'تسجيل الدخول':'Sign in' %>
                                 </button>
                             </form>
@@ -95,8 +111,9 @@
         <footer class="container text-center py-4 text-secondary">
             <%= content.footer %>
         </footer>
-        <% } %>
-            <script src="/admin/assets/js/customer-login.js?v=1"></script>
+        <% } %>   
+            <script src="/admin/assets/js/customer-login.js?v=1">
+            </script>
 </body>
 
 </html>
