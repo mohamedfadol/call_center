@@ -1,111 +1,181 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %> | Rabit</title>
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6"
+    />
+    <link rel="stylesheet" href="/assets/css/platform.css" />
+    <link rel="stylesheet" href="/assets/css/platform-ui.css?v=7" />
+  </head>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>
-        <%= title %> | Tiara Call Center
-    </title>
-    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6">
-    <link rel="stylesheet" href="/assets/css/platform.css">
-    <link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
-</head>
-
-<body class="platform-dashboard">
+  <body class="platform-dashboard">
     <div id="platformApp" class="d-none">
-        <aside id="platformSidebar" class="platform-sidebar">
-            <div class="sidebar-brand">
-                <div class="sidebar-logo">
-                    <i data-lucide="headset"></i>
-                </div>
+      <aside id="platformSidebar" class="platform-sidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-logo">
+            <i data-lucide="headset"></i>
+          </div>
 
-                <div>
-                    <strong>Tiara Group</strong>
-                    <small>Platform Admin</small>
-                </div>
-            </div>
-
-            <div class="sidebar-caption">WORKSPACE</div>
-
-            <nav id="platformNavigation"></nav>
-
-            <div class="sidebar-footer">
-                <button id="logoutButton" class="sidebar-link border-0 w-100">
-                    <i data-lucide="log-out"></i>
-                    <span>Sign out</span>
-                </button>
-            </div>
-
-        </aside>
-
-        <main class="platform-main">
-
-            <header class="platform-header">
-
-                <div class="d-flex align-items-center gap-3">
-
-                    <button id="sidebarToggle" class="btn btn-light" aria-label="Toggle sidebar">
-                        <i data-lucide="menu"></i>
-                    </button>
-
-                    <div>
-                        <strong><%= title %></strong>
-                        <div class="small text-secondary">
-                            Administration workspace
-                        </div>
-                    </div>
-
-                </div>
-
-                <div class="d-flex align-items-center gap-3">
-
-                    <div class="profile-avatar">
-                        <i data-lucide="user-round"></i>
-                    </div>
-
-                    <div class="d-none d-sm-block">
-                        <div id="platformUserName" class="fw-semibold"></div>
-
-                        <small id="platformUserRole" class="text-secondary"></small>
-                    </div>
-
-                </div>
-
-            </header>
-
-            <section class="container-fluid p-3 p-lg-4">
-
-                <div id="dashboardError" class="alert alert-danger d-none" role="alert"></div>
-
-<div id="accessContent" data-section="<%= section %>">
-<div class="d-flex justify-content-between align-items-center mb-3"><div><h3 class="fw-bold mb-1"><%= title %></h3><p class="text-secondary mb-0">Manage platform access</p></div><button id="accessCreate" class="btn btn-primary d-none">Create user</button></div>
-<div class="platform-card"><form id="accessFilter" class="row g-2 mb-3"><div class="col-md-8"><input id="accessSearch" class="form-control" placeholder="Search name or email"></div><div class="col-md-4"><button class="btn btn-outline-primary w-100">Search</button></div></form><div id="accessRows" class="table-responsive"></div><div id="accessPaging" class="d-flex justify-content-between align-items-center"><span id="accessPage"></span><div><button id="accessPrev" class="btn btn-outline-secondary btn-sm">Previous</button> <button id="accessNext" class="btn btn-outline-secondary btn-sm">Next</button></div></div></div>
-<div class="modal fade" id="accessModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><form id="accessForm" class="modal-content"><div class="modal-header"><h5 id="accessTitle" class="modal-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><div id="accessError" class="alert alert-danger d-none"></div><div id="accessFields"></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button id="accessSave" class="btn btn-primary" type="submit">Save</button></div></form></div></div></div>
-            </section>
-
-            <footer class="platform-footer">
-                Tiara Group Platform Administration
-            </footer>
-
-        </main>
-
-    </div>
-
-    <div id="platformLoading" class="min-vh-100 d-flex
-            align-items-center justify-content-center">
-
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+          <div>
+            <strong>Rabit</strong>
+            <small>Platform Admin</small>
+          </div>
         </div>
 
+        <div class="sidebar-caption">WORKSPACE</div>
+
+        <nav id="platformNavigation"></nav>
+
+        <div class="sidebar-footer">
+          <button id="logoutButton" class="sidebar-link border-0 w-100">
+            <i data-lucide="log-out"></i>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="platform-main">
+        <header class="platform-header">
+          <div class="d-flex align-items-center gap-3">
+            <button
+              id="sidebarToggle"
+              class="btn btn-light"
+              aria-label="Toggle sidebar"
+            >
+              <i data-lucide="menu"></i>
+            </button>
+
+            <div>
+              <strong><%= title %></strong>
+              <div class="small text-secondary">Administration workspace</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <div class="profile-avatar">
+              <i data-lucide="user-round"></i>
+            </div>
+
+            <div class="d-none d-sm-block">
+              <div id="platformUserName" class="fw-semibold"></div>
+
+              <small id="platformUserRole" class="text-secondary"></small>
+            </div>
+          </div>
+        </header>
+
+        <section class="container-fluid p-3 p-lg-4">
+          <div
+            id="dashboardError"
+            class="alert alert-danger d-none"
+            role="alert"
+          ></div>
+
+          <div id="accessContent" data-section="<%= section %>">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h3 class="fw-bold mb-1"><%= title %></h3>
+                <p class="text-secondary mb-0">Manage platform access</p>
+              </div>
+              <button id="accessCreate" class="btn btn-primary d-none">
+                Create user
+              </button>
+            </div>
+            <div class="platform-card">
+              <form id="accessFilter" class="row g-2 mb-3">
+                <div class="col-md-8">
+                  <input
+                    id="accessSearch"
+                    class="form-control"
+                    placeholder="Search name or email"
+                  />
+                </div>
+                <div class="col-md-4">
+                  <button class="btn btn-outline-primary w-100">Search</button>
+                </div>
+              </form>
+              <div id="accessRows" class="table-responsive"></div>
+              <div
+                id="accessPaging"
+                class="d-flex justify-content-between align-items-center"
+              >
+                <span id="accessPage"></span>
+                <div>
+                  <button
+                    id="accessPrev"
+                    class="btn btn-outline-secondary btn-sm"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    id="accessNext"
+                    class="btn btn-outline-secondary btn-sm"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="modal fade" id="accessModal" tabindex="-1">
+              <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <form id="accessForm" class="modal-content">
+                  <div class="modal-header">
+                    <h5 id="accessTitle" class="modal-title"></h5>
+                    <button
+                      type="button"
+                      class="btn-close"
+                      data-bs-dismiss="modal"
+                      aria-label="Close"
+                    ></button>
+                  </div>
+                  <div class="modal-body">
+                    <div
+                      id="accessError"
+                      class="alert alert-danger d-none"
+                    ></div>
+                    <div id="accessFields"></div>
+                  </div>
+                  <div class="modal-footer">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-bs-dismiss="modal"
+                    >
+                      Close</button
+                    ><button
+                      id="accessSave"
+                      class="btn btn-primary"
+                      type="submit"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="platform-footer">Rabit Platform Administration</footer>
+      </main>
+    </div>
+
+    <div
+      id="platformLoading"
+      class="min-vh-100 d-flex align-items-center justify-content-center"
+    >
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
     </div>
 
     <script src="/assets/js/platform-ui.js?v=7"></script>
     <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
     <script src="/assets/js/platform-access.js?v=1"></script>
     <script src="/assets/js/platform.js?v=10"></script>
-
-</body>
-
+  </body>
 </html>
