@@ -1,6 +1,7 @@
 import pushRouter from './modules/push-notifications/push.routes';
 import pbxServersRouter from './modules/pbx/pbx.routes';
 import rbacManagementRouter from './modules/rbac/management.routes';
+import customerSiteRouter from './modules/platform/landing/customer-site.routes';
 import platformWebRouter from './modules/platform/platform-web.routes';
 import 'dotenv/config';
  
@@ -156,6 +157,7 @@ const viewsPath = path.resolve(process.cwd(),'src','views',);
 app.set('view engine', 'ejs');
 app.set('views', viewsPath);
 app.locals.assetVersion = process.env.ASSET_VERSION || '1';
+app.use(customerSiteRouter);
 app.use('/admin',createAdminPagesRouter(webPath,viewsPath,),);
 app.use('/admin',express.static(webPath, {index: false,}),);
 

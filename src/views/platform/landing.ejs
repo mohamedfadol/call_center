@@ -1,120 +1,171 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= title %> | Tiara Call Center</title>
+    <title>
+        <%= title %> | Tiara Call Center
+    </title>
     <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6">
     <link rel="stylesheet" href="/assets/css/platform.css">
     <link rel="stylesheet" href="/assets/css/platform-subscriptions.css?v=1">
-<link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
-<link rel="stylesheet" href="/assets/css/landing-builder.css?v=2">
+    <link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
+    <link rel="stylesheet" href="/assets/css/landing-builder.css?v=2">
 </head>
 
 <body class="platform-dashboard subscription-page billing-page">
-<div id="platformApp" class="d-none">
-    <aside id="platformSidebar" class="platform-sidebar">
-        <div class="sidebar-brand">
-            <div class="sidebar-logo">
-                <i data-lucide="headset"></i>
-            </div>
-
-            <div>
-                <strong>Bevatel</strong>
-                <small>Platform Admin</small>
-            </div>
-        </div>
-
-        <div class="sidebar-caption">WORKSPACE</div>
-
-        <nav id="platformNavigation"></nav>
-
-        <div class="sidebar-footer">
-            <button id="logoutButton"
-                    class="sidebar-link border-0 w-100">
-                <i data-lucide="log-out"></i>
-                <span>Sign out</span>
-            </button>
-        </div>
-
-    </aside>
-
-    <main class="platform-main">
-
-        <header class="platform-header">
-
-            <div class="d-flex align-items-center gap-3">
-
-                <button id="sidebarToggle"
-                        class="btn btn-light"
-                        aria-label="Toggle sidebar">
-                    <i data-lucide="menu"></i>
-                </button>
+    <div id="platformApp" class="d-none">
+        <aside id="platformSidebar" class="platform-sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <i data-lucide="headset"></i>
+                </div>
 
                 <div>
-                    <strong>Landing Page</strong>
-                    <div class="small text-secondary">
-                        Administration workspace
+                    <strong>Bevatel</strong>
+                    <small>Platform Admin</small>
+                </div>
+            </div>
+
+            <div class="sidebar-caption">WORKSPACE</div>
+
+            <nav id="platformNavigation"></nav>
+
+            <div class="sidebar-footer">
+                <button id="logoutButton" class="sidebar-link border-0 w-100">
+                    <i data-lucide="log-out"></i>
+                    <span>Sign out</span>
+                </button>
+            </div>
+
+        </aside>
+
+        <main class="platform-main">
+
+            <header class="platform-header">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <button id="sidebarToggle" class="btn btn-light" aria-label="Toggle sidebar">
+                        <i data-lucide="menu"></i>
+                    </button>
+
+                    <div>
+                        <strong>Landing Page</strong>
+                        <div class="small text-secondary">
+                            Administration workspace
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="profile-avatar">
+                        <i data-lucide="user-round"></i>
+                    </div>
+
+                    <div class="d-none d-sm-block">
+                        <div id="platformUserName" class="fw-semibold"></div>
+
+                        <small id="platformUserRole" class="text-secondary"></small>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <section class="container-fluid p-3 p-lg-4">
+
+                <div id="dashboardError" class="alert alert-danger d-none" role="alert"></div>
+
+                <div id="landingContent" class="d-none landing-builder">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                        <div>
+                            <h1 class="h3 mb-1">Landing page builder</h1>
+                            <p class="text-secondary mb-0">Manage your website content and publication.</p>
+                        </div><a class="btn btn-outline-primary" href="/platform/site" target="_blank"
+                            rel="noopener">View public site ↗</a>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="builder-stat"><small>Public website</small><strong
+                                    id="liveState">Loading</strong></div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="builder-stat"><small>Draft status</small><strong
+                                    id="draftState">Loading</strong></div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="builder-stat"><small>Content language</small><strong>English / Arabic</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="landingStatus" class="alert alert-info" role="status"></div>
+                    <form id="landingForm" novalidate>
+                        <div class="builder-panel">
+                            <div
+                                class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 border-bottom">
+                                <div id="builderTabs" class="nav nav-pills flex-wrap gap-1" role="group"
+                                    aria-label="Content sections"></div><select id="editLanguage"
+                                    class="form-select w-auto" aria-label="Editing language">
+                                    <option value="en">English</option>
+                                    <option value="ar">العربية</option>
+                                </select>
+                            </div>
+                            <div class="p-3 p-lg-4">
+                                <h2 id="sectionTitle" class="h5 mb-3"></h2>
+                                <div id="landingFields" class="row g-3"></div>
+                                <div id="landingCollections"></div>
+                                <div id="builderPreview" class="mt-4"></div>
+                            </div>
+                        </div>
+                        <div class="builder-actions d-flex align-items-center justify-content-end flex-wrap gap-2"><span
+                                id="draftHint" class="me-auto small text-secondary"></span><button id="landingSave"
+                                class="btn btn-outline-primary">Save draft</button><button id="landingPublish"
+                                type="button" class="btn btn-primary" data-bs-toggle="modal"
+                                data-bs-target="#publishModal">Publish saved draft</button></div>
+                    </form>
+                </div>
+                <div class="modal fade" id="publishModal" tabindex="-1" aria-labelledby="publishTitle">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 id="publishTitle" class="h5">Publish landing page?</h2><button class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">The saved draft will replace the public content.</div>
+                            <div class="modal-footer"><button class="btn btn-secondary"
+                                    data-bs-dismiss="modal">Cancel</button><button id="publishConfirm"
+                                    class="btn btn-primary">Publish</button></div>
+                        </div>
                     </div>
                 </div>
+            </section>
 
-            </div>
+            <footer class="platform-footer">
+                Bevatel Platform Administration
+            </footer>
 
-            <div class="d-flex align-items-center gap-3">
+        </main>
 
-                <div class="profile-avatar">
-                    <i data-lucide="user-round"></i>
-                </div>
-
-                <div class="d-none d-sm-block">
-                    <div id="platformUserName"
-                         class="fw-semibold"></div>
-
-                    <small id="platformUserRole"
-                           class="text-secondary"></small>
-                </div>
-
-            </div>
-
-        </header>
-
-        <section class="container-fluid p-3 p-lg-4">
-
-            <div id="dashboardError"
-                 class="alert alert-danger d-none"
-                 role="alert"></div>
-
-<div id="landingContent" class="d-none landing-builder">
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4"><div><h1 class="h3 mb-1">Landing page builder</h1><p class="text-secondary mb-0">Manage your website content and publication.</p></div><a class="btn btn-outline-primary" href="/platform/site" target="_blank" rel="noopener">View public site ↗</a></div>
-<div class="row g-3 mb-3"><div class="col-md-4"><div class="builder-stat"><small>Public website</small><strong id="liveState">Loading</strong></div></div><div class="col-md-4"><div class="builder-stat"><small>Draft status</small><strong id="draftState">Loading</strong></div></div><div class="col-md-4"><div class="builder-stat"><small>Content language</small><strong>English / Arabic</strong></div></div></div>
-<div id="landingStatus" class="alert alert-info" role="status"></div>
-<form id="landingForm" novalidate><div class="builder-panel"><div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 border-bottom"><div id="builderTabs" class="nav nav-pills flex-wrap gap-1" role="group" aria-label="Content sections"></div><select id="editLanguage" class="form-select w-auto" aria-label="Editing language"><option value="en">English</option><option value="ar">العربية</option></select></div><div class="p-3 p-lg-4"><h2 id="sectionTitle" class="h5 mb-3"></h2><div id="landingFields" class="row g-3"></div><div id="landingCollections"></div><div id="builderPreview" class="mt-4"></div></div></div><div class="builder-actions d-flex align-items-center justify-content-end flex-wrap gap-2"><span id="draftHint" class="me-auto small text-secondary"></span><button id="landingSave" class="btn btn-outline-primary">Save draft</button><button id="landingPublish" type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#publishModal">Publish saved draft</button></div></form></div>
-<div class="modal fade" id="publishModal" tabindex="-1" aria-labelledby="publishTitle"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h2 id="publishTitle" class="h5">Publish landing page?</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body">The saved draft will replace the public content.</div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button id="publishConfirm" class="btn btn-primary">Publish</button></div></div></div></div>
-        </section>
-
-        <footer class="platform-footer">
-            Bevatel Platform Administration
-        </footer>
-
-    </main>
-
-</div>
-
-<div id="platformLoading"
-     class="min-vh-100 d-flex
-            align-items-center justify-content-center">
-
-    <div class="spinner-border text-primary"
-         role="status">
-        <span class="visually-hidden">Loading...</span>
     </div>
 
-</div>
+    <div id="platformLoading" class="min-vh-100 d-flex
+            align-items-center justify-content-center">
 
-<script src="/assets/js/platform-ui.js?v=7"></script>
-<script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
-<script src="/assets/js/platform-landing.js?v=2"></script>
-<script src="/assets/js/platform.js?v=9"></script>
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+
+    </div>
+
+    <script src="/assets/js/platform-ui.js?v=7"></script>
+    <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
+    <script src="/assets/js/platform-landing.js?v=3"></script>
+    <script src="/assets/js/platform.js?v=9"></script>
 
 </body>
+
 </html>
