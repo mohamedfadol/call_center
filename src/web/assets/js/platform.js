@@ -58,11 +58,19 @@
       label: "Platform Users",
       icon: "users",
       permission: "platform.users.view",
+      path: "/platform/users",
+    },
+    {
+      label: "Roles",
+      icon: "shield",
+      permission: "platform.permissions.view",
+      path: "/platform/roles",
     },
     {
       label: "Permissions",
       icon: "shield-check",
       permission: "platform.permissions.view",
+      path: "/platform/permissions",
     },
     {
       label: "Audit Logs",
@@ -370,10 +378,14 @@
       $("platformUserName").textContent = user.name;
       $("platformUserRole").textContent = user.role;
 
-      renderNavigation(permissions);
+      renderNavigation(user.role === "OWNER" ? permissions : permissions.filter(p => !["platform.users.view", "platform.permissions.view"].includes(p)));
 
       $("platformApp").classList.remove("d-none");
 
+      if ($("accessContent")) {
+        await window.initializePlatformAccess(apiRequest, permissions, user);
+        return;
+      }
       if ($("registrationContent")) {
         await window.initializeRegistrations(apiRequest, permissions);
         return;

@@ -24,6 +24,7 @@ import subscriptionsRouter from './subscriptions/subscription.routes';
 import billingRouter from './subscriptions/billing.routes';
 import landingRouter from './landing/landing.routes';
 import registrationRouter from './registrations/registration.routes';
+import accessRouter from './access/access.routes';
 const router = Router();
 
 router.use((request, response, next) => {
@@ -132,5 +133,6 @@ router.use('/subscriptions', subscriptionsRouter);
 router.use('/billing', billingRouter);
 router.use('/landing', landingRouter);
 router.use('/registrations', registrationRouter);
+router.use('/access', accessRouter);
 router.use(catalogRouter);
 export default router;

@@ -1,112 +1,193 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %> | Tiara Call Center</title>
+    <link
+      rel="stylesheet"
+      href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6"
+    />
+    <link rel="stylesheet" href="/assets/css/platform.css" />
+    <link rel="stylesheet" href="/assets/css/platform-ui.css?v=7" />
+  </head>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>
-        <%= title %> | Tiara Call Center
-    </title>
-    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css?v=5.3.6">
-    <link rel="stylesheet" href="/assets/css/platform.css">
-    <link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
-</head>
-
-<body class="platform-dashboard">
+  <body class="platform-dashboard">
     <div id="platformApp" class="d-none">
-        <aside id="platformSidebar" class="platform-sidebar">
-            <div class="sidebar-brand">
-                <div class="sidebar-logo">
-                    <i data-lucide="headset"></i>
-                </div>
+      <aside id="platformSidebar" class="platform-sidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-logo">
+            <i data-lucide="headset"></i>
+          </div>
 
-                <div>
-                    <strong>Bevatel</strong>
-                    <small>Platform Admin</small>
-                </div>
-            </div>
-
-            <div class="sidebar-caption">WORKSPACE</div>
-
-            <nav id="platformNavigation"></nav>
-
-            <div class="sidebar-footer">
-                <button id="logoutButton" class="sidebar-link border-0 w-100">
-                    <i data-lucide="log-out"></i>
-                    <span>Sign out</span>
-                </button>
-            </div>
-
-        </aside>
-
-        <main class="platform-main">
-
-            <header class="platform-header">
-
-                <div class="d-flex align-items-center gap-3">
-
-                    <button id="sidebarToggle" class="btn btn-light" aria-label="Toggle sidebar">
-                        <i data-lucide="menu"></i>
-                    </button>
-
-                    <div>
-                        <strong>Registrations</strong>
-                        <div class="small text-secondary">
-                            Administration workspace
-                        </div>
-                    </div>
-
-                </div>
-
-                <div class="d-flex align-items-center gap-3">
-
-                    <div class="profile-avatar">
-                        <i data-lucide="user-round"></i>
-                    </div>
-
-                    <div class="d-none d-sm-block">
-                        <div id="platformUserName" class="fw-semibold"></div>
-
-                        <small id="platformUserRole" class="text-secondary"></small>
-                    </div>
-
-                </div>
-
-            </header>
-
-            <section class="container-fluid p-3 p-lg-4">
-
-                <div id="dashboardError" class="alert alert-danger d-none" role="alert"></div>
-
-<div id="registrationContent">
-<div class="d-flex justify-content-between align-items-center mb-3"><div><h3 class="fw-bold mb-1">Registrations</h3><p class="text-secondary mb-0">Manage organization applications</p></div><button id="regCreate" class="btn btn-primary d-none">Create registration</button></div>
-<div id="regStats" class="row g-3 mb-3"></div>
-<div class="platform-card"><form id="regFilter" class="row g-2 mb-3"><div class="col-md-6"><input id="regSearch" class="form-control" placeholder="Search name, slug or email"></div><div class="col-md-4"><select id="regStatus" class="form-select"><option value="">All unarchived</option><option>PENDING_EMAIL_VERIFICATION</option><option>PENDING_APPROVAL</option><option>APPROVED</option><option>REJECTED</option><option>ARCHIVED</option></select></div><div class="col-md-2"><button class="btn btn-outline-primary w-100">Search</button></div></form><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Organization</th><th>Email</th><th>Package</th><th>Status</th><th>Actions</th></tr></thead><tbody id="regRows"></tbody></table></div><div class="d-flex justify-content-between align-items-center"><span id="regPage"></span><div><button id="regPrev" class="btn btn-outline-secondary btn-sm">Previous</button> <button id="regNext" class="btn btn-outline-secondary btn-sm">Next</button></div></div></div>
-<div class="modal fade" id="regModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><form id="regForm" class="modal-content"><div class="modal-header"><h5 id="regTitle" class="modal-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><div id="regError" class="alert alert-danger d-none"></div><div id="regFields"></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button id="regSave" class="btn btn-primary" type="submit">Save</button></div></form></div></div></div>
-            </section>
-
-            <footer class="platform-footer">
-                Tiara Group Platform Administration
-            </footer>
-
-        </main>
-
-    </div>
-
-    <div id="platformLoading" class="min-vh-100 d-flex
-            align-items-center justify-content-center">
-
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+          <div>
+            <strong>Tiara Group</strong>
+            <small>Platform Admin</small>
+          </div>
         </div>
 
+        <div class="sidebar-caption">WORKSPACE</div>
+
+        <nav id="platformNavigation"></nav>
+
+        <div class="sidebar-footer">
+          <button id="logoutButton" class="sidebar-link border-0 w-100">
+            <i data-lucide="log-out"></i>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="platform-main">
+        <header class="platform-header">
+          <div class="d-flex align-items-center gap-3">
+            <button
+              id="sidebarToggle"
+              class="btn btn-light"
+              aria-label="Toggle sidebar"
+            >
+              <i data-lucide="menu"></i>
+            </button>
+
+            <div>
+              <strong>Registrations</strong>
+              <div class="small text-secondary">Administration workspace</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <div class="profile-avatar">
+              <i data-lucide="user-round"></i>
+            </div>
+
+            <div class="d-none d-sm-block">
+              <div id="platformUserName" class="fw-semibold"></div>
+
+              <small id="platformUserRole" class="text-secondary"></small>
+            </div>
+          </div>
+        </header>
+
+        <section class="container-fluid p-3 p-lg-4">
+          <div
+            id="dashboardError"
+            class="alert alert-danger d-none"
+            role="alert"
+          ></div>
+
+          <div id="registrationContent">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h3 class="fw-bold mb-1">Registrations</h3>
+                <p class="text-secondary mb-0">
+                  Manage organization applications
+                </p>
+              </div>
+              <button id="regCreate" class="btn btn-primary d-none">
+                Create registration
+              </button>
+            </div>
+            <div id="regStats" class="row g-3 mb-3"></div>
+            <div class="platform-card">
+              <form id="regFilter" class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <input
+                    id="regSearch"
+                    class="form-control"
+                    placeholder="Search name, slug or email"
+                  />
+                </div>
+                <div class="col-md-4">
+                  <select id="regStatus" class="form-select">
+                    <option value="">All unarchived</option>
+                    <option>PENDING_EMAIL_VERIFICATION</option>
+                    <option>PENDING_APPROVAL</option>
+                    <option>APPROVED</option>
+                    <option>REJECTED</option>
+                    <option>ARCHIVED</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <button class="btn btn-outline-primary w-100">Search</button>
+                </div>
+              </form>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Organization</th>
+                      <th>Email</th>
+                      <th>Package</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="regRows"></tbody>
+                </table>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span id="regPage"></span>
+                <div>
+                  <button id="regPrev" class="btn btn-outline-secondary btn-sm">
+                    Previous
+                  </button>
+                  <button id="regNext" class="btn btn-outline-secondary btn-sm">
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="modal fade" id="regModal" tabindex="-1">
+              <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <form id="regForm" class="modal-content">
+                  <div class="modal-header">
+                    <h5 id="regTitle" class="modal-title"></h5>
+                    <button
+                      type="button"
+                      class="btn-close"
+                      data-bs-dismiss="modal"
+                      aria-label="Close"
+                    ></button>
+                  </div>
+                  <div class="modal-body">
+                    <div id="regError" class="alert alert-danger d-none"></div>
+                    <div id="regFields"></div>
+                  </div>
+                  <div class="modal-footer">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-bs-dismiss="modal"
+                    >
+                      Close</button
+                    ><button id="regSave" class="btn btn-primary" type="submit">
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="platform-footer">
+          Tiara Group Platform Administration
+        </footer>
+      </main>
+    </div>
+
+    <div
+      id="platformLoading"
+      class="min-vh-100 d-flex align-items-center justify-content-center"
+    >
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
     </div>
 
     <script src="/assets/js/platform-ui.js?v=7"></script>
     <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
     <script src="/assets/js/platform-registrations.js?v=1"></script>
     <script src="/assets/js/platform.js?v=9"></script>
-
-</body>
-
+  </body>
 </html>

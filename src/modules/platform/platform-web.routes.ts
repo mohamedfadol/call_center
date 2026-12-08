@@ -32,6 +32,9 @@ router.get('/organizations', (_req, res) => {
     res.render('platform/organizations', { title: 'Organizations' });
 });
 
+router.get('/users', (_req,res)=>res.render('platform/access',{title:'Platform Users',section:'users'}));
+router.get('/roles', (_req,res)=>res.render('platform/access',{title:'Roles',section:'roles'}));
+router.get('/permissions', (_req,res)=>res.render('platform/access',{title:'Permissions',section:'permissions'}));
 router.get('/registrations', (_req,res) => res.render('platform/registrations',{title:'Registrations'}));
 router.get('/billing', (_req,res) => res.render('platform/billing',{title:'Billing'}));
 router.get('/subscriptions', (_req,res) => res.render('platform/subscriptions',{title:'Subscriptions'}));

@@ -1,244 +1,244 @@
 export const permissions = [
   {
-    "key": "dashboard.view",
-    "description": "dashboard view"
+    key: "dashboard.view",
+    description: "dashboard view",
   },
   {
-    "key": "users.view",
-    "description": "users view"
+    key: "users.view",
+    description: "users view",
   },
   {
-    "key": "users.create",
-    "description": "users create"
+    key: "users.create",
+    description: "users create",
   },
   {
-    "key": "users.update",
-    "description": "users update"
+    key: "users.update",
+    description: "users update",
   },
   {
-    "key": "users.suspend",
-    "description": "users suspend"
+    key: "users.suspend",
+    description: "users suspend",
   },
   {
-    "key": "roles.view",
-    "description": "roles view"
+    key: "roles.view",
+    description: "roles view",
   },
   {
-    "key": "roles.create",
-    "description": "roles create"
+    key: "roles.create",
+    description: "roles create",
   },
   {
-    "key": "roles.update",
-    "description": "roles update"
+    key: "roles.update",
+    description: "roles update",
   },
   {
-    "key": "roles.assign",
-    "description": "roles assign"
+    key: "roles.assign",
+    description: "roles assign",
   },
   {
-    "key": "permissions.view",
-    "description": "permissions view"
+    key: "permissions.view",
+    description: "permissions view",
   },
   {
-    "key": "conversations.view.own",
-    "description": "conversations view own"
+    key: "conversations.view.own",
+    description: "conversations view own",
   },
   {
-    "key": "conversations.view.team",
-    "description": "conversations view team"
+    key: "conversations.view.team",
+    description: "conversations view team",
   },
   {
-    "key": "conversations.view.organization",
-    "description": "conversations view organization"
+    key: "conversations.view.organization",
+    description: "conversations view organization",
   },
   {
-    "key": "conversations.reply",
-    "description": "conversations reply"
+    key: "conversations.reply",
+    description: "conversations reply",
   },
   {
-    "key": "conversations.assign",
-    "description": "conversations assign"
+    key: "conversations.assign",
+    description: "conversations assign",
   },
   {
-    "key": "conversations.resolve",
-    "description": "conversations resolve"
+    key: "conversations.resolve",
+    description: "conversations resolve",
   },
   {
-    "key": "whatsapp.send",
-    "description": "whatsapp send"
+    key: "whatsapp.send",
+    description: "whatsapp send",
   },
   {
-    "key": "whatsapp.templates.view",
-    "description": "whatsapp templates view"
+    key: "whatsapp.templates.view",
+    description: "whatsapp templates view",
   },
   {
-    "key": "whatsapp.templates.manage",
-    "description": "whatsapp templates manage"
+    key: "whatsapp.templates.manage",
+    description: "whatsapp templates manage",
   },
   {
-    "key": "messenger.send",
-    "description": "messenger send"
+    key: "messenger.send",
+    description: "messenger send",
   },
   {
-    "key": "instagram.send",
-    "description": "instagram send"
+    key: "instagram.send",
+    description: "instagram send",
   },
   {
-    "key": "contacts.view",
-    "description": "contacts view"
+    key: "contacts.view",
+    description: "contacts view",
   },
   {
-    "key": "contacts.create",
-    "description": "contacts create"
+    key: "contacts.create",
+    description: "contacts create",
   },
   {
-    "key": "contacts.update",
-    "description": "contacts update"
+    key: "contacts.update",
+    description: "contacts update",
   },
   {
-    "key": "labels.view",
-    "description": "labels view"
+    key: "labels.view",
+    description: "labels view",
   },
   {
-    "key": "labels.manage",
-    "description": "labels manage"
+    key: "labels.manage",
+    description: "labels manage",
   },
   {
-    "key": "campaigns.view",
-    "description": "campaigns view"
+    key: "campaigns.view",
+    description: "campaigns view",
   },
   {
-    "key": "campaigns.create",
-    "description": "campaigns create"
+    key: "campaigns.create",
+    description: "campaigns create",
   },
   {
-    "key": "campaigns.send",
-    "description": "campaigns send"
+    key: "campaigns.send",
+    description: "campaigns send",
   },
   {
-    "key": "teams.view",
-    "description": "teams view"
+    key: "teams.view",
+    description: "teams view",
   },
   {
-    "key": "teams.manage",
-    "description": "teams manage"
+    key: "teams.manage",
+    description: "teams manage",
   },
   {
-    "key": "calls.view.own",
-    "description": "calls view own"
+    key: "calls.view.own",
+    description: "calls view own",
   },
   {
-    "key": "calls.view.team",
-    "description": "calls view team"
+    key: "calls.view.team",
+    description: "calls view team",
   },
   {
-    "key": "calls.view.organization",
-    "description": "calls view organization"
+    key: "calls.view.organization",
+    description: "calls view organization",
   },
   {
-    "key": "calls.inbound",
-    "description": "calls inbound"
+    key: "calls.inbound",
+    description: "calls inbound",
   },
   {
-    "key": "calls.outbound",
-    "description": "calls outbound"
+    key: "calls.outbound",
+    description: "calls outbound",
   },
   {
-    "key": "calls.transfer",
-    "description": "calls transfer"
+    key: "calls.transfer",
+    description: "calls transfer",
   },
   {
-    "key": "recordings.play",
-    "description": "recordings play"
+    key: "recordings.play",
+    description: "recordings play",
   },
   {
-    "key": "recordings.download",
-    "description": "recordings download"
+    key: "recordings.download",
+    description: "recordings download",
   },
   {
-    "key": "sip.view.own",
-    "description": "sip view own"
+    key: "sip.view.own",
+    description: "sip view own",
   },
   {
-    "key": "sip.assign",
-    "description": "sip assign"
+    key: "sip.assign",
+    description: "sip assign",
   },
   {
-    "key": "sip.manage",
-    "description": "sip manage"
+    key: "sip.manage",
+    description: "sip manage",
   },
   {
-    "key": "ringgroups.view",
-    "description": "ringgroups view"
+    key: "ringgroups.view",
+    description: "ringgroups view",
   },
   {
-    "key": "ringgroups.manage",
-    "description": "ringgroups manage"
+    key: "ringgroups.manage",
+    description: "ringgroups manage",
   },
   {
-    "key": "pbx.routing.view",
-    "description": "pbx routing view"
+    key: "pbx.routing.view",
+    description: "pbx routing view",
   },
   {
-    "key": "pbx.routing.manage",
-    "description": "pbx routing manage"
+    key: "pbx.routing.manage",
+    description: "pbx routing manage",
   },
   {
-    "key": "pbx.routing.apply",
-    "description": "pbx routing apply"
+    key: "pbx.routing.apply",
+    description: "pbx routing apply",
   },
   {
-    "key": "reports.view",
-    "description": "reports view"
+    key: "reports.view",
+    description: "reports view",
   },
   {
-    "key": "reports.export",
-    "description": "reports export"
+    key: "reports.export",
+    description: "reports export",
   },
   {
-    "key": "channels.view",
-    "description": "channels view"
+    key: "channels.view",
+    description: "channels view",
   },
   {
-    "key": "channels.manage",
-    "description": "channels manage"
+    key: "channels.manage",
+    description: "channels manage",
   },
   {
-    "key": "webchat.view",
-    "description": "webchat view"
+    key: "webchat.view",
+    description: "webchat view",
   },
   {
-    "key": "webchat.manage",
-    "description": "webchat manage"
+    key: "webchat.manage",
+    description: "webchat manage",
   },
   {
-    "key": "settings.view",
-    "description": "settings view"
+    key: "settings.view",
+    description: "settings view",
   },
   {
-    "key": "settings.manage",
-    "description": "settings manage"
+    key: "settings.manage",
+    description: "settings manage",
   },
   {
-    "key": "audit.view",
-    "description": "audit view"
+    key: "audit.view",
+    description: "audit view",
   },
   {
-    "key": "notifications.view",
-    "description": "notifications view"
+    key: "notifications.view",
+    description: "notifications view",
   },
   {
-    "key": "organizations.manage",
-    "description": "organizations manage"
+    key: "organizations.manage",
+    description: "organizations manage",
   },
   {
-    "key": "subscriptions.manage",
-    "description": "subscriptions manage"
-  }
+    key: "subscriptions.manage",
+    description: "subscriptions manage",
+  },
 ];
 
 export const grants = {
-  "ADMIN": [
+  ADMIN: [
     "audit.view",
     "calls.inbound",
     "calls.outbound",
@@ -293,9 +293,9 @@ export const grants = {
     "webchat.view",
     "whatsapp.send",
     "whatsapp.templates.manage",
-    "whatsapp.templates.view"
+    "whatsapp.templates.view",
   ],
-  "MANAGER": [
+  MANAGER: [
     "calls.inbound",
     "calls.outbound",
     "calls.transfer",
@@ -323,9 +323,9 @@ export const grants = {
     "sip.view.own",
     "teams.view",
     "whatsapp.send",
-    "whatsapp.templates.view"
+    "whatsapp.templates.view",
   ],
-  "SUPERVISOR": [
+  SUPERVISOR: [
     "calls.inbound",
     "calls.outbound",
     "calls.transfer",
@@ -345,9 +345,9 @@ export const grants = {
     "sip.view.own",
     "teams.view",
     "whatsapp.send",
-    "whatsapp.templates.view"
+    "whatsapp.templates.view",
   ],
-  "AGENT": [
+  AGENT: [
     "calls.inbound",
     "calls.outbound",
     "calls.transfer",
@@ -360,9 +360,9 @@ export const grants = {
     "messenger.send",
     "notifications.view",
     "sip.view.own",
-    "whatsapp.send"
+    "whatsapp.send",
   ],
-  "SALES": [
+  SALES: [
     "calls.inbound",
     "calls.outbound",
     "calls.transfer",
@@ -377,11 +377,7 @@ export const grants = {
     "messenger.send",
     "notifications.view",
     "sip.view.own",
-    "whatsapp.send"
+    "whatsapp.send",
   ],
-  "REPORT_VIEWER": [
-    "dashboard.view",
-    "reports.view"
-  ]
+  REPORT_VIEWER: ["dashboard.view", "reports.view"],
 } as const;
-
