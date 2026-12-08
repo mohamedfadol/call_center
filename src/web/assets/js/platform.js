@@ -22,7 +22,8 @@
     {
       label: "Registrations",
       icon: "clipboard-check",
-      permission: "platform.organizations.approve",
+      permission: "platform.registrations.view",
+      path: "/platform/registrations",
     },
     {
       label: "Packages",
@@ -373,6 +374,10 @@
 
       $("platformApp").classList.remove("d-none");
 
+      if ($("registrationContent")) {
+        await window.initializeRegistrations(apiRequest, permissions);
+        return;
+      }
       if ($("landingContent")) {
         await window.initializeLanding(apiRequest, permissions);
         return;

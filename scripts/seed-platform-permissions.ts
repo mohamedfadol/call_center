@@ -7,6 +7,13 @@ import type {
 } from '../generated/prisma/client';
 
 const permissions = [
+    ['platform.registrations.view', 'View registrations'],
+    ['platform.registrations.create', 'Create registrations'],
+    ['platform.registrations.update', 'Update registrations'],
+    ['platform.registrations.delete', 'Delete registrations'],
+    ['platform.registrations.approve', 'Approve registrations'],
+    ['platform.registrations.reject', 'Reject registrations'],
+    ['platform.registrations.history', 'History registrations'],
     ['platform.dashboard.view', 'View dashboard'],
     ['platform.organizations.view', 'View organizations'],
     ['platform.organizations.create', 'Create organizations'],
