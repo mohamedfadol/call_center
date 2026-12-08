@@ -1,11 +1,12 @@
 import { z } from 'zod';
 const text = (max: number) => z.string().trim().min(1).max(max);
-export const landingSchema = z.object({
+const localeSchema = z.object({
  brand: text(80), title: text(150), description: text(600), cta: text(60),
  featuresTitle: text(100), pricingTitle: text(100), faqTitle: text(100), footer: text(300),
  features: z.array(z.object({title:text(100),description:text(400)}).strict()).max(12),
  faqs: z.array(z.object({question:text(200),answer:text(600)}).strict()).max(20),
 }).strict();
+export const landingSchema = localeSchema.extend({ ar: localeSchema.optional(), accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), seoTitle: text(150).optional(), seoDescription: text(300).optional(), seoTitleAr: text(150).optional(), seoDescriptionAr: text(300).optional() }).strict();
 export const defaultLanding = {
  brand:'Bevatel', title:'Every conversation. One powerful platform.',
  description:'Manage customer conversations, voice calls and teams in one workspace.', cta:'Explore plans',

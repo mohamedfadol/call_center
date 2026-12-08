@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/assets/css/platform.css">
     <link rel="stylesheet" href="/assets/css/platform-subscriptions.css?v=1">
 <link rel="stylesheet" href="/assets/css/platform-ui.css?v=7">
+<link rel="stylesheet" href="/assets/css/landing-builder.css?v=2">
 </head>
 
 <body class="platform-dashboard subscription-page billing-page">
@@ -83,7 +84,11 @@
                  class="alert alert-danger d-none"
                  role="alert"></div>
 
-<div id="landingContent" class="d-none"><div class="d-flex justify-content-between flex-wrap gap-2 mb-4"><div><h1 class="h3">Landing page</h1><p class="text-secondary">Edit draft content and publish when ready.</p></div><a class="btn btn-outline-primary" href="/platform/site" target="_blank" rel="noopener">View public site</a></div><div id="landingStatus" class="alert alert-info" role="status"></div><form id="landingForm" class="card card-body shadow-sm"><div id="landingFields" class="row g-3"></div><div id="landingCollections"></div><div class="mt-4 d-flex gap-2"><button id="landingSave" class="btn btn-primary">Save draft</button><button id="landingPublish" type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#publishModal">Publish saved draft</button></div></form></div>
+<div id="landingContent" class="d-none landing-builder">
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4"><div><h1 class="h3 mb-1">Landing page builder</h1><p class="text-secondary mb-0">Manage your website content and publication.</p></div><a class="btn btn-outline-primary" href="/platform/site" target="_blank" rel="noopener">View public site ↗</a></div>
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="builder-stat"><small>Public website</small><strong id="liveState">Loading</strong></div></div><div class="col-md-4"><div class="builder-stat"><small>Draft status</small><strong id="draftState">Loading</strong></div></div><div class="col-md-4"><div class="builder-stat"><small>Content language</small><strong>English / Arabic</strong></div></div></div>
+<div id="landingStatus" class="alert alert-info" role="status"></div>
+<form id="landingForm" novalidate><div class="builder-panel"><div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 border-bottom"><div id="builderTabs" class="nav nav-pills flex-wrap gap-1" role="group" aria-label="Content sections"></div><select id="editLanguage" class="form-select w-auto" aria-label="Editing language"><option value="en">English</option><option value="ar">العربية</option></select></div><div class="p-3 p-lg-4"><h2 id="sectionTitle" class="h5 mb-3"></h2><div id="landingFields" class="row g-3"></div><div id="landingCollections"></div><div id="builderPreview" class="mt-4"></div></div></div><div class="builder-actions d-flex align-items-center justify-content-end flex-wrap gap-2"><span id="draftHint" class="me-auto small text-secondary"></span><button id="landingSave" class="btn btn-outline-primary">Save draft</button><button id="landingPublish" type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#publishModal">Publish saved draft</button></div></form></div>
 <div class="modal fade" id="publishModal" tabindex="-1" aria-labelledby="publishTitle"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h2 id="publishTitle" class="h5">Publish landing page?</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body">The saved draft will replace the public content.</div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button id="publishConfirm" class="btn btn-primary">Publish</button></div></div></div></div>
         </section>
 
@@ -108,7 +113,7 @@
 
 <script src="/assets/js/platform-ui.js?v=7"></script>
 <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js?v=5.3.6"></script>
-<script src="/assets/js/platform-landing.js?v=1"></script>
+<script src="/assets/js/platform-landing.js?v=2"></script>
 <script src="/assets/js/platform.js?v=9"></script>
 
 </body>
