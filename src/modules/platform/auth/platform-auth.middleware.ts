@@ -93,17 +93,9 @@ export async function platformAuth(
 
     const user = session.platformUser;
 
-    const permissions = await prisma.platformRolePermission.findMany({
-      where: {
-        role: user.role,
-      },
-      select: {
-        permission: {
-          select: {
-            code: true,
-          },
-        },
-      },
+    const permissions = await prisma.platformDynamicRolePermission.findMany({
+      where: { role: { active: true, users: { some: { userId: user.id } } } },
+      select: { permission: { select: { code: true } } },
     });
 
     request.platformUser = {
@@ -112,7 +104,9 @@ export async function platformAuth(
       email: user.email,
       role: user.role,
       sessionId: session.id,
-      permissions: permissions.map((item) => item.permission.code),
+      permissions: [
+        ...new Set(permissions.map((item) => item.permission.code)),
+      ],
     };
 
     next();
