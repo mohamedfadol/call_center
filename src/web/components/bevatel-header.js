@@ -51,7 +51,7 @@
 
       this.shadowRoot.innerHTML = `
         <link rel="stylesheet"
-          href="/admin/assets/css/bevatel-header.css?v=rabit-sidebar2">
+          href="/admin/assets/css/bevatel-header.css?v=rabit-header4">
 
         <header class="bv-header">
             <div class="bv-header-left">

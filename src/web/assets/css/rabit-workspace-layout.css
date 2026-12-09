@@ -31,3 +31,21 @@
 @media(max-width:900px) {
   :root[data-rabit-sidebar="expanded"] bevatel-sidebar .app-sidebar { z-index: 1030; }
 }
+
+/* Header alignment: remove outer page padding only on padded shells.
+   Keep existing body spacing; do not change the inbox or contacts grids. */
+:root[data-rabit-sidebar] { --rabit-page-gutter: 24px; }
+:root[data-rabit-sidebar] :is(.reports-main,.users-shell,.teams-page,.notifications-page) {
+  padding: 0 var(--rabit-page-gutter) 24px !important;
+  max-width: none;
+}
+:root[data-rabit-sidebar] body > .notifications-page { margin-top: 0; margin-bottom: 0; }
+:root[data-rabit-sidebar] :is(.reports-main,.users-shell,.teams-page,.notifications-page) > bevatel-header {
+  width: calc(100% + 2 * var(--rabit-page-gutter));
+  margin-inline: calc(-1 * var(--rabit-page-gutter));
+}
+:root[data-rabit-sidebar] bevatel-header { display: block; padding: 0; margin-block: 0 24px; box-sizing: border-box; }
+:root[data-rabit-sidebar] .ring-groups-page > bevatel-header { border-bottom: 0; }
+@media (max-width: 700px) {
+  :root[data-rabit-sidebar] { --rabit-page-gutter: 16px; }
+}
