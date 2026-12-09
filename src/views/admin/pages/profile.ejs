@@ -2,6 +2,7 @@
 <html lang="en">
 <head> 
     <%- include('../partials/head.ejs') %>
+    <link rel="stylesheet" href="/admin/assets/css/profile-performance.css?v=1">
 </head>
 
 <body>
@@ -15,6 +16,11 @@
         show-menu="true">
         </bevatel-header>
         <div class="profile-content">
+            <section class="profile-card perf-panel" aria-labelledby="perf-title">
+              <div class="perf-heading"><div><h2 id="perf-title">My performance</h2><p>Personal activity · Asia/Riyadh</p></div><label>Period <select id="perf-period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label></div>
+              <div id="perf-state" role="status" aria-live="polite">Loading performance…</div>
+              <div id="perf-body" hidden><div id="perf-cards" class="perf-cards"></div><div class="perf-charts"><div><h3>Daily activity</h3><div id="perf-trend"></div></div><div><h3>Current assigned conversations</h3><div id="perf-status"></div></div></div><p class="perf-note">Conversation metrics count recorded actions, not unique conversations. Call metrics include only outbound calls explicitly attributed to your user. Incoming, missed and transferred calls require agent-level PBX tracking.</p></div>
+            </section>
             <div id="profile-loading" class="profile-loading">
                 Loading your profile...
             </div> 
@@ -120,5 +126,6 @@
     </main>
     <div id="toast-container"></div>  
     <%- include('../partials/scripts.ejs') %>
+    <script src="/admin/assets/js/profile-performance.js?v=1"></script>
 </body>
 </html>
