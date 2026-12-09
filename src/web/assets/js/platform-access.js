@@ -4,7 +4,7 @@ window.initializePlatformAccess = async function (api, permissions, user) {
     has = (p) => permissions.includes("platform." + p),
     section = $("accessContent").dataset.section;
   if (
-    user.code !== "OWNER" ||
+    user.role !== "OWNER" ||
     !has(section === "users" ? "users.view" : "permissions.view")
   )
     throw Error("Access denied");
