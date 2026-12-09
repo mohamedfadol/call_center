@@ -78,12 +78,65 @@
     ["#9333ea", "M3 8h17l-4-4 M21 16H4l4 4"],
     ["#4f46e5", "M3 3l18 9-18 9 4-9z M7 12h14"],
   ];
+  const phonePath =
+    "M5 3h4l2 5-3 2a13 13 0 0 0 6 6l2-3 5 2v4c0 2-2 2-3 2C10 20 4 14 3 6c0-2 1-3 2-3";
+  const callIcons = [
+    ["#2563eb", phonePath + " M15 3h6v6 M21 3l-7 7"],
+    ["#16a34a", phonePath + " M14 6l2 2 5-5"],
+    ["#dc2626", phonePath + " M15 3l6 6 M21 3l-6 6"],
+    ["#0891b2", "M12 6a8 8 0 1 0 0 16a8 8 0 1 0 0-16 M10 2h4 M12 10v5l3 2"],
+    ["#4f46e5", phonePath + " M14 3v7h7 M14 10l7-7"],
+    ["#ea580c", phonePath + " M3 3l18 18"],
+    ["#9333ea", phonePath + " M14 5h7l-3-3 M21 5l-3 3"],
+  ];
+  const statusIcons = {
+    online: [
+      "Online",
+      "#16a34a",
+      "M3 9a14 14 0 0 1 18 0 M6 13a9 9 0 0 1 12 0 M9 17a4 4 0 0 1 6 0 M12 21h.01",
+    ],
+    available: [
+      "Available",
+      "#0d9488",
+      "M10 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M3 21v-3a5 5 0 0 1 5-5h4 M15 17l2 2 4-5",
+    ],
+    busy: ["Busy", "#dc2626", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M8 12h8"],
+    away: [
+      "Away",
+      "#d97706",
+      "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l4 2",
+    ],
+    onCall: ["On call", "#2563eb", phonePath],
+    offline: [
+      "Offline",
+      "#64748b",
+      "M3 3l18 18 M3 9l2-1 M9 5a14 14 0 0 1 12 4 M6 13l3-2 M15 11l3 2 M9 17a4 4 0 0 1 6 0 M12 21h.01",
+    ],
+    total: [
+      "Total agents",
+      "#6366f1",
+      "M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3 M17 3a4 4 0 0 1 0 8 M18 13a5 5 0 0 1 4 5v3",
+    ],
+  };
   function metrics(id, items) {
     $(id).replaceChildren(
       ...items.map(([label, value], i) => {
         const c = el("div", undefined, "pd-card");
-        if (id === "pd-conversations") {
-          const [color, path] = conversationIcons[i];
+        const status = id === "pd-status-summary" ? statusIcons[label] : null;
+        const icon =
+          id === "pd-conversations"
+            ? conversationIcons[i]
+            : id === "pd-calls"
+              ? callIcons[i]
+              : status
+                ? status.slice(1)
+                : null;
+        if (icon) {
+          if (status) {
+            if (label === "total") c.classList.add("pd-total-card");
+            label = status[0];
+          }
+          const [color, path] = icon;
           c.classList.add("pd-icon-card");
           c.tabIndex = 0;
           c.setAttribute("aria-label", label + ": " + (value ?? "N/A"));

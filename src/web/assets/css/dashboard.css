@@ -278,12 +278,14 @@ body {
     color: #2563eb
 }
 
-#pd-conversations {
+#pd-conversations,
+#pd-calls {
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 10px
 }
 
-#pd-conversations .pd-icon-card {
+.pd-metrics .pd-icon-card,
+.pd-status-grid .pd-icon-card {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -369,13 +371,46 @@ body {
 }
 
 @media(max-width:1400px) {
-    #pd-conversations {
+
+    #pd-conversations,
+    #pd-calls {
         grid-template-columns: repeat(4, minmax(0, 1fr))
     }
 }
 
 @media(max-width:600px) {
-    #pd-conversations {
+
+    #pd-conversations,
+    #pd-calls {
         grid-template-columns: repeat(3, minmax(0, 1fr))
     }
+}
+
+.pd-status-grid .pd-icon-card {
+    min-height: 76px;
+    padding: 8px;
+    gap: 4px
+}
+
+.pd-status-grid .pd-metric-icon {
+    width: 32px;
+    height: 32px
+}
+
+.pd-status-grid .pd-metric-icon svg {
+    width: 20px;
+    height: 20px
+}
+
+.pd-status-grid .pd-total-card {
+    grid-column: 1/-1;
+    flex-direction: row;
+    gap: 12px;
+    min-height: 52px;
+    background: #f8fafc
+}
+
+.pd-icon-card:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px
 }
