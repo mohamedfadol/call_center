@@ -1,11 +1,77 @@
 /* Shared visual contract; existing pagination handlers and API limits remain unchanged. */
-.rabit-workspace-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:auto;padding:20px 24px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12px;box-sizing:border-box;width:100%;flex-shrink:0}
-.rabit-workspace-footer span:first-child{font-weight:600}
-:root[data-rabit-sidebar] :is(.recordings-page,.campaigns-page,.channels-page,.contacts-page,.dashboard-page,.notifications-page,.pbxr-page,.users-shell,.profile-page,.reports-main,.ring-groups-page,.sip-page,.teams-page,.wt-page){min-height:100vh}
-:is(.rabit-pagination,.rec-pagination,.contacts-pagination,.page-pagination,.pbxr-pagination,.sip-pagination,.pagination):not(.modal *){display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;color:#64748b;font-size:12px}
-:is(.rabit-pagination,.rec-pagination,.contacts-pagination,.page-pagination,.pbxr-pagination,.sip-pagination,.pagination) button{min-width:36px;min-height:36px;padding:6px 12px;border:1px solid #dbe3ef!important;border-radius:8px!important;background:#fff!important;color:#334155!important;font-size:12px;font-weight:600;box-shadow:none!important}
-:is(.rabit-pagination,.rec-pagination,.contacts-pagination,.page-pagination,.pbxr-pagination,.sip-pagination,.pagination) button:is(.is-current,[aria-current="page"]){background:#2563eb!important;color:white!important;border-color:#2563eb!important}
-:is(.rabit-pagination,.rec-pagination,.contacts-pagination,.page-pagination,.pbxr-pagination,.sip-pagination,.pagination) button:hover:not(:disabled):not([aria-current="page"]){border-color:#2563eb!important;color:#2563eb!important}
-:is(.rabit-pagination,.rec-pagination,.contacts-pagination,.page-pagination,.pbxr-pagination,.sip-pagination,.pagination) button:disabled{opacity:.45;cursor:not-allowed}
-:is(.rabit-pagination,.rec-pagination,.contacts-pagination,.page-pagination,.pbxr-pagination,.sip-pagination,.pagination) select{min-height:36px;border:1px solid #dbe3ef;border-radius:8px;padding:4px 8px;font-size:12px}
-@media(max-width:700px){.rabit-workspace-footer{padding:16px}}
+.rabit-workspace-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding: 20px 24px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    flex-shrink: 0
+}
+
+.rabit-workspace-footer span:first-child {
+    font-weight: 600
+}
+
+:root[data-rabit-sidebar] :is(.recordings-page, .campaigns-page, .channels-page, .contacts-page, .dashboard-page, .notifications-page, .pbxr-page, .users-shell, .profile-page, .reports-main, .ring-groups-page, .sip-page, .teams-page, .wt-page) {
+    min-height: 100vh
+}
+
+:is(.rabit-pagination, .rec-pagination, .contacts-pagination, .page-pagination, .pbxr-pagination, .sip-pagination, .pagination):not(.modal *) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 0;
+    color: #64748b;
+    font-size: 12px
+}
+
+:is(.rabit-pagination, .rec-pagination, .contacts-pagination, .page-pagination, .pbxr-pagination, .sip-pagination, .pagination) button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid #dbe3ef !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: #334155 !important;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: none !important
+}
+
+:is(.rabit-pagination, .rec-pagination, .contacts-pagination, .page-pagination, .pbxr-pagination, .sip-pagination, .pagination) button:is(.is-current, [aria-current="page"]) {
+    background: #2563eb !important;
+    color: white !important;
+    border-color: #2563eb !important
+}
+
+:is(.rabit-pagination, .rec-pagination, .contacts-pagination, .page-pagination, .pbxr-pagination, .sip-pagination, .pagination) button:hover:not(:disabled):not([aria-current="page"]) {
+    border-color: #2563eb !important;
+    color: #2563eb !important
+}
+
+:is(.rabit-pagination, .rec-pagination, .contacts-pagination, .page-pagination, .pbxr-pagination, .sip-pagination, .pagination) button:disabled {
+    opacity: .45;
+    cursor: not-allowed
+}
+
+:is(.rabit-pagination, .rec-pagination, .contacts-pagination, .page-pagination, .pbxr-pagination, .sip-pagination, .pagination) select {
+    min-height: 36px;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px
+}
+
+@media(max-width:700px) {
+    .rabit-workspace-footer {
+        padding: 16px
+    }
+}
