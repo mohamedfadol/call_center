@@ -12,6 +12,18 @@
       if (this.dataset.headerReady === "1") return;
       this.dataset.headerReady = "1";
       this.render();
+      this.onSidebarState = () => this.syncMenu();
+      document.addEventListener("rabit:sidebar-state", this.onSidebarState);
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener("rabit:sidebar-state", this.onSidebarState);
+      delete this.dataset.headerReady;
+    }
+
+    syncMenu() {
+      const menu = this.shadowRoot?.querySelector(".bv-menu");
+      if (menu) window.rabitSyncSidebarButton?.(menu);
     }
 
     attributeChangedCallback() {
@@ -39,7 +51,7 @@
 
       this.shadowRoot.innerHTML = `
         <link rel="stylesheet"
-          href="/admin/assets/css/bevatel-header.css?v=1">
+          href="/admin/assets/css/bevatel-header.css?v=rabit-sidebar2">
 
         <header class="bv-header">
             <div class="bv-header-left">
@@ -47,7 +59,7 @@
                   showMenu
                     ? `
                 <button class="bv-menu" type="button"
-                    aria-label="Toggle sidebar">☰</button>
+                    aria-label="Toggle sidebar"></button>
                 `
                     : ""
                 }
@@ -83,17 +95,9 @@
       const menu = root.querySelector(".bv-menu");
 
       if (menu) {
+        this.syncMenu();
         menu.addEventListener("click", () => {
           const sidebar = document.querySelector("bevatel-sidebar");
-          const existingToggle = document.querySelector(
-            "#sidebar-toggle, .app-page-menu-button",
-          );
-
-          if (existingToggle) {
-            existingToggle.click();
-            return;
-          }
-
           if (sidebar && typeof sidebar.toggle === "function") {
             sidebar.toggle();
             return;

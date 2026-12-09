@@ -132,14 +132,20 @@ class BevatelSidebar extends HTMLElement {
       ],
       ["reports", "/admin/reports", "Reports", "chart-column"],
     ];
+    const groups = [
+      ["Workspace", ["dashboard", "conversations", "contacts", "reports"]],
+      ["Messaging", ["channels", "whatsapp-templates", "campaigns"]],
+      ["Telephony", ["sip-management", "pbx-servers", "pbx-routing", "ring-groups", "call-recordings"]],
+      ["Administration", ["teams", "users", "roles", "permissions", "user-role-assignments"]],
+    ];
     this.innerHTML = `
       <aside class="app-sidebar" aria-label="Main sidebar">
-        <a class="app-sidebar-logo" href="/admin/profile" aria-label="Tiara Group home">
-          <span class="app-sidebar-logo-inner">B</span>
+        <a class="app-sidebar-logo" href="/admin/profile" aria-label="Rabit home">
+          <span class="app-sidebar-logo-inner">R</span><span class="bv-sidebar-brand">Rabit<small>Contact Center</small></span>
         </a>
-        <div class="app-sidebar-divider"></div>
+        <button type="button" class="bv-sidebar-close" aria-label="Collapse sidebar" title="Collapse sidebar">${this.icon("panel-left-close")}</button><div class="app-sidebar-divider"></div>
         <nav class="app-sidebar-navigation" aria-label="Main navigation">
-          ${items.map(([page, href, title, icon]) => this.createItem({ page, activePage: currentPage, href, title, icon })).join("")}
+          ${groups.map(([label, keys]) => `<section class="bv-sidebar-group" hidden><div class="bv-sidebar-group-title">${label}</div>${keys.map(key => items.find(item => item[0] === key)).filter(Boolean).map(([page, href, title, icon]) => this.createItem({ page, activePage: currentPage, href, title, icon })).join("")}</section>`).join("")}
         </nav>
         <div class="app-sidebar-bottom">
           ${this.createItem({ page: "settings", activePage: currentPage, href: "/admin/settings", title: "Settings", icon: "settings" })}
@@ -154,6 +160,11 @@ class BevatelSidebar extends HTMLElement {
           </a>
         </div>
       </aside>`;
+    this.querySelector(".bv-sidebar-close").addEventListener("click", () => this.toggle());
+    this.media = window.matchMedia("(max-width: 900px)");
+    this.onMedia = () => this.setCollapsed(this.media.matches || this.savedCollapsed());
+    this.media.addEventListener("change", this.onMedia);
+    this.onMedia();
     this.initializeUser();
     this.initializeLogout();
     this.onPermissionRefresh = () => {
@@ -178,11 +189,24 @@ class BevatelSidebar extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.media?.removeEventListener("change", this.onMedia);
     clearInterval(this.permissionInterval);
     document.removeEventListener("DOMContentLoaded", this.onPermissionRefresh);
     document.removeEventListener("visibilitychange", this.onPermissionRefresh);
     window.removeEventListener("storage", this.onPermissionStorage);
     delete this.dataset.initialized;
+  }
+  savedCollapsed() {
+    try { return sessionStorage.getItem("rabit.sidebar.collapsed") === "1"; } catch (_) { return false; }
+  }
+  setCollapsed(collapsed) {
+    document.documentElement.dataset.rabitSidebar = collapsed ? "collapsed" : "expanded";
+    document.dispatchEvent(new CustomEvent("rabit:sidebar-state", { detail: { collapsed } }));
+  }
+  toggle() {
+    const collapsed = document.documentElement.dataset.rabitSidebar !== "collapsed";
+    try { sessionStorage.setItem("rabit.sidebar.collapsed", collapsed ? "1" : "0"); } catch (_) {}
+    this.setCollapsed(collapsed);
   }
   async refreshPermissions() {
     const token = localStorage.getItem("bevatel_token");
@@ -215,11 +239,15 @@ class BevatelSidebar extends HTMLElement {
         if (!first && item.tagName === "A") first = item;
       } else item.style.setProperty("display", "none", "important");
     }
+    for (const group of this.querySelectorAll(".bv-sidebar-group")) {
+      group.hidden = !Array.from(group.querySelectorAll("[data-bv-permission]")).some(item => item.style.display !== "none");
+    }
     this.querySelector(".app-sidebar-logo").href =
       first?.href || "/admin/profile";
   }
   icon(name) {
     const paths = {
+      "panel-left-close": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m7-13-4 4 4 4"/>',
       "file-text":
         '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
       "user-round":
@@ -343,3 +371,18 @@ class BevatelSidebar extends HTMLElement {
 
 if (!customElements.get("bevatel-sidebar"))
   customElements.define("bevatel-sidebar", BevatelSidebar);
+
+window.rabitSyncSidebarButton = function (button) {
+  const expanded = document.documentElement.dataset.rabitSidebar !== "collapsed";
+  button.setAttribute("aria-expanded", String(expanded));
+  button.setAttribute("aria-label", expanded ? "Collapse sidebar" : "Expand sidebar");
+  button.title = button.getAttribute("aria-label");
+  button.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18 ${expanded ? "m7-13-4 4 4 4" : "m3-13 4 4-4 4"}"/></svg>`;
+};
+const bvInboxToggle = document.querySelector(".bv-inbox-sidebar-toggle");
+if (bvInboxToggle) {
+  const sync = () => window.rabitSyncSidebarButton(bvInboxToggle);
+  bvInboxToggle.addEventListener("click", () => document.querySelector("bevatel-sidebar")?.toggle());
+  document.addEventListener("rabit:sidebar-state", sync);
+  sync();
+}

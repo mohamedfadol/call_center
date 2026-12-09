@@ -107,3 +107,4 @@
     margin-left: 0;
   }
 }
+@media(max-width:768px) { :root[data-rabit-sidebar] .app-page, :root[data-rabit-sidebar] .app-page.profile-page { margin-left: var(--app-sidebar-width); } :root[data-rabit-sidebar] #app-screen .conversations-page { margin-left:0; } }
