@@ -49,3 +49,12 @@ body>#bv-global-phone-trigger {
         width: 100%
     }
 }
+#rabit-navigation-skeleton[hidden]{display:none}
+#rabit-navigation-skeleton{position:fixed;inset:0 0 0 var(--rabit-sk-offset,260px);z-index:1000;pointer-events:none;background:#f4f6fa;padding:24px;box-sizing:border-box;overflow:hidden}
+.rabit-sk-header,.rabit-sk-table{background:white;border-radius:12px;padding:20px;display:grid;gap:16px;margin-bottom:24px}
+.rabit-sk-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+#rabit-navigation-skeleton i{display:block;height:28px;border-radius:8px;background:linear-gradient(100deg,#e2e8f0 25%,#f8fafc 50%,#e2e8f0 75%);background-size:200% 100%;animation:rabit-shine 1.5s linear infinite}
+.rabit-sk-header i:first-child{width:45%}.rabit-sk-header i:last-child{width:65%;height:16px}.rabit-sk-cards i{height:100px!important}.rabit-sk-table i{height:38px!important}
+@keyframes rabit-shine{from{background-position:200% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){#rabit-navigation-skeleton i{animation:none}}
+@media(max-width:900px){#rabit-navigation-skeleton{left:64px;padding:16px}}

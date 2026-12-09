@@ -6,13 +6,27 @@
   const initialToken = localStorage.getItem("bevatel_token");
   let leaving = false;
   let timeout;
+  let shimmerTimer;
+  const skeleton = document.getElementById("rabit-navigation-skeleton");
+  function stopLoading() {
+    clearTimeout(timeout);
+    clearTimeout(shimmerTimer);
+    progress.hidden = true;
+    skeleton.hidden = true;
+    frame.removeAttribute("aria-busy");
+  }
 
   function loading() {
+    stopLoading();
     progress.hidden = false;
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-      progress.hidden = true;
-    }, 15000);
+    frame.setAttribute("aria-busy", "true");
+    let width = 260;
+    try {
+      width = frame.contentDocument?.querySelector("bevatel-sidebar .app-sidebar")?.getBoundingClientRect().width || (sessionStorage.getItem("rabit.sidebar.collapsed") === "1" ? 64 : 260);
+    } catch (_) {}
+    skeleton.style.setProperty("--rabit-sk-offset", `${width}px`);
+    shimmerTimer = setTimeout(() => { skeleton.hidden = false; }, 120);
+    timeout = setTimeout(stopLoading, 15000);
   }
 
   function sync() {
@@ -41,7 +55,7 @@
   function leaveShell(path) {
     if (leaving) return;
     leaving = true;
-    clearTimeout(timeout);
+    stopLoading();
     if (window.__bvSidebarPermissionStore) {
       Object.assign(window.__bvSidebarPermissionStore, {
         token: null,
@@ -71,8 +85,7 @@
   });
 
   frame.addEventListener("load", () => {
-    clearTimeout(timeout);
-    progress.hidden = true;
+    stopLoading();
     sessionChanged();
     if (leaving) return;
     try {
@@ -99,7 +112,7 @@
       child.addEventListener("pageshow", () => {
         sessionChanged();
         if (leaving) return;
-        progress.hidden = true;
+        stopLoading();
         history.replaceState(
           null,
           "",

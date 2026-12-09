@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Rabit</title>
     <link rel="stylesheet" href="/admin/assets/css/global-softphone.css?v=9" />
-    <link rel="stylesheet" href="/admin/assets/css/persistent-shell.css?v=9" />
+    <link rel="stylesheet" href="/admin/assets/css/persistent-shell.css?v=rabit5" />
   </head>
 
   <body>
@@ -15,13 +15,18 @@
       aria-label="Loading page"
       hidden
     ></div>
+    <div id="rabit-navigation-skeleton" hidden aria-hidden="true">
+      <div class="rabit-sk-header"><i></i><i></i></div>
+      <div class="rabit-sk-cards"><i></i><i></i><i></i></div>
+      <div class="rabit-sk-table"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
     <iframe
       id="bv-dashboard-frame"
       title="Rabit dashboard"
       data-initial-path="<%= initialPath %>"
       allow="microphone; autoplay; clipboard-write"
     ></iframe>
-    <script src="/admin/assets/js/persistent-shell.js?v=11.1"></script>
+    <script src="/admin/assets/js/persistent-shell.js?v=rabit5"></script>
     <script src="/admin/assets/js/api.js?v=9"></script>
     <script src="/admin/assets/js/softphone-channel.js?v=11.1"></script>
     <script src="/admin/assets/js/global-softphone.js?v=11.1"></script>
