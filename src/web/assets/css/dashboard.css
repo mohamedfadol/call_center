@@ -1,232 +1,381 @@
 body {
-  margin: 0;
-  background: #f5f7fb;
-  color: #192a43;
-  font-family: Inter, system-ui, sans-serif;
+    margin: 0;
+    background: #f5f7fb;
+    color: #192a43;
+    font-family: Inter, system-ui, sans-serif
 }
+
 .dashboard-page {
-  margin-left: var(--app-sidebar-width, 64px);
-  min-width: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+    margin-left: var(--app-sidebar-width, 64px);
+    min-width: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column
 }
+
 .pd-content {
-  padding: 0 24px 24px;
-  flex: 1;
-  min-width: 0;
+    padding: 0 24px 24px;
+    flex: 1;
+    min-width: 0
 }
+
 .pd-hero {
-  background: linear-gradient(120deg, #14243b, #20578b);
-  color: white;
-  border-radius: 14px;
-  padding: 24px;
-  margin-bottom: 24px;
+    background: linear-gradient(120deg, #14243b, #20578b);
+    color: white;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px
 }
+
 .pd-hero h2 {
-  font-size: 25px;
+    font-size: 25px
 }
+
 .pd-filter {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap
 }
+
 .pd-filter label {
-  font-size: 13px;
+    font-size: 13px
 }
+
 .pd-presets {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap
 }
+
 .pd-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(270px, 330px);
-  gap: 20px;
-  align-items: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 330px);
+    gap: 20px;
+    align-items: start
 }
+
 .pd-main {
-  min-width: 0;
+    min-width: 0
 }
+
 .pd-content h3 {
-  font-size: 17px;
-  margin: 0 0 14px;
-  font-weight: 650;
+    font-size: 17px;
+    margin: 0 0 14px;
+    font-weight: 650
 }
+
 .pd-metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px
 }
+
 .pd-card {
-  background: #fff;
-  border: 1px solid #e1e7ef;
-  border-radius: 12px;
-  padding: 18px;
-  margin-bottom: 16px;
-  min-width: 0;
+    background: #fff;
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    min-width: 0
 }
+
 .pd-metrics .pd-card {
-  margin: 0;
-  min-height: 100px;
-  display: grid;
-  gap: 8px;
+    margin: 0;
+    min-height: 100px;
+    display: grid;
+    gap: 8px
 }
+
 .pd-metrics strong {
-  font-size: 26px;
-  color: #173c68;
+    font-size: 26px;
+    color: #173c68
 }
+
 .pd-metrics small {
-  color: #64748b;
+    color: #64748b
 }
+
 .pd-online {
-  padding: 12px;
-  background: #eaf7f1;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  color: #166534;
+    padding: 12px;
+    background: #eaf7f1;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    color: #166534
 }
+
 .pd-online strong {
-  font-size: 28px;
+    font-size: 28px
 }
+
 .pd-person {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 0;
-  border-bottom: 1px solid #e8edf5;
-  overflow-wrap: anywhere;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8edf5;
+    overflow-wrap: anywhere
 }
+
 .pd-person span:last-child {
-  font-size: 12px;
-  color: #166534;
+    font-size: 12px;
+    color: #166534
 }
+
 .pd-paging {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin: 16px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 16px 0
 }
+
 .pd-paging label {
-  display: flex;
-  gap: 6px;
-  align-items: center;
+    display: flex;
+    gap: 6px;
+    align-items: center
 }
+
 .pd-paging nav {
-  flex-wrap: wrap;
-  margin: 0;
+    flex-wrap: wrap;
+    margin: 0
 }
+
 .pd-sk {
-  min-height: 100px;
-  background: linear-gradient(100deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%);
-  background-size: 200% 100%;
-  animation: pd-shine 1.5s linear infinite;
+    min-height: 100px;
+    background: linear-gradient(100deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: pd-shine 1.5s linear infinite
 }
+
 .pd-sk-line {
-  height: 38px;
-  min-height: 0;
-  margin: 8px 0;
-  border-radius: 6px;
+    height: 38px;
+    min-height: 0;
+    margin: 8px 0;
+    border-radius: 6px
 }
+
 @keyframes pd-shine {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
+    from {
+        background-position: 200% 0
+    }
+
+    to {
+        background-position: -200% 0
+    }
 }
-@media (prefers-reduced-motion: reduce) {
-  .pd-sk {
-    animation: none;
-  }
+
+@media(prefers-reduced-motion:reduce) {
+    .pd-sk {
+        animation: none
+    }
 }
+
 #pd-chart svg {
-  width: 100%;
-  height: auto;
-  max-height: 290px;
+    width: 100%;
+    height: auto;
+    max-height: 290px
 }
+
 #pd-error,
 #pd-presence-error {
-  color: #b91c1c;
+    color: #b91c1c
 }
+
 #pd-filter-error {
-  color: #fef3c7;
+    color: #fef3c7
 }
+
 [hidden] {
-  display: none !important;
+    display: none !important
 }
-@media (max-width: 1100px) {
-  .pd-grid {
-    grid-template-columns: 1fr;
-  }
+
+@media(max-width:1100px) {
+    .pd-grid {
+        grid-template-columns: 1fr
+    }
 }
-@media (max-width: 700px) {
-  .pd-content {
-    padding: 0 16px 16px;
-  }
-  .pd-hero {
-    padding: 16px;
-  }
-  .pd-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+
+@media(max-width:700px) {
+    .pd-content {
+        padding: 0 16px 16px
+    }
+
+    .pd-hero {
+        padding: 16px
+    }
+
+    .pd-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
 }
 
 .pd-my-status {
-  background: #f1f5fb;
-  border-radius: 10px;
-  padding: 14px;
-  margin-bottom: 16px;
-  display: grid;
-  gap: 8px;
+    background: #f1f5fb;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    display: grid;
+    gap: 8px
 }
+
 .pd-my-status h4 {
-  font-size: 15px;
-  margin: 0;
+    font-size: 15px;
+    margin: 0
 }
+
 .pd-status-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px
 }
+
 .pd-status-grid .pd-card {
-  padding: 10px;
-  margin: 0;
-  display: grid;
-  gap: 4px;
+    padding: 10px;
+    margin: 0;
+    display: grid;
+    gap: 4px
 }
+
 .pd-status-grid strong {
-  font-size: 20px;
+    font-size: 20px
 }
-.pd-presence > label {
-  font-size: 12px;
-  margin-top: 8px;
+
+.pd-presence>label {
+    font-size: 12px;
+    margin-top: 8px
 }
-.pd-presence > select {
-  margin-bottom: 10px;
+
+.pd-presence>select {
+    margin-bottom: 10px
 }
+
 #pd-my-error {
-  color: #b91c1c;
+    color: #b91c1c
 }
+
 .pd-person small {
-  display: block;
-  color: #64748b;
+    display: block;
+    color: #64748b
 }
-.pd-person span[data-status="OFFLINE"] {
-  color: #64748b;
+
+.pd-person span[data-status=OFFLINE] {
+    color: #64748b
 }
-.pd-person span[data-status="BUSY"] {
-  color: #b91c1c;
+
+.pd-person span[data-status=BUSY] {
+    color: #b91c1c
 }
-.pd-person span[data-status="AWAY"] {
-  color: #a16207;
+
+.pd-person span[data-status=AWAY] {
+    color: #a16207
 }
-.pd-person span[data-status="ON_CALL"] {
-  color: #2563eb;
+
+.pd-person span[data-status=ON_CALL] {
+    color: #2563eb
+}
+
+#pd-conversations {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px
+}
+
+#pd-conversations .pd-icon-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 94px;
+    padding: 12px 4px;
+    gap: 6px;
+    transition: box-shadow .15s, border-color .15s
+}
+
+.pd-metric-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px
+}
+
+.pd-metric-icon svg {
+    width: 23px;
+    height: 23px
+}
+
+.pd-icon-card:hover,
+.pd-icon-card:focus-visible {
+    border-color: #93b4e8;
+    box-shadow: 0 4px 14px #173c6812;
+    z-index: 2
+}
+
+.pd-metric-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #17243b;
+    color: #fff;
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 3
+}
+
+.pd-icon-card:hover .pd-metric-tooltip,
+.pd-icon-card:focus .pd-metric-tooltip {
+    display: block
+}
+
+.pd-chart-legend {
+    display: flex;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    margin: 8px 0 16px;
+    font-size: 12px;
+    color: #475569
+}
+
+.pd-chart-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px
+}
+
+.pd-chart-legend i {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px
+}
+
+#pd-chart svg {
+    max-height: none;
+    display: block
+}
+
+.pd-chart-empty {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px
+}
+
+@media(max-width:1400px) {
+    #pd-conversations {
+        grid-template-columns: repeat(4, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:600px) {
+    #pd-conversations {
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
 }

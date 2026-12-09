@@ -69,18 +69,84 @@
       .toISOString()
       .slice(0, 10);
   }
+  const conversationIcons = [
+    ["#2563eb", "M4 4h16v12H4z M4 12h5l2 3h2l2-3h5"],
+    ["#0891b2", "M4 4h16v13H9l-5 4z M12 7v7 M8.5 10.5h7"],
+    ["#d97706", "M3 11a9 9 0 1 1 3 7 M3 4v7h7"],
+    ["#16a34a", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M8 12l3 3 5-6"],
+    ["#64748b", "M3 4h18v5H3z M5 9v11h14V9 M10 13h4"],
+    ["#9333ea", "M3 8h17l-4-4 M21 16H4l4 4"],
+    ["#4f46e5", "M3 3l18 9-18 9 4-9z M7 12h14"],
+  ];
   function metrics(id, items) {
     $(id).replaceChildren(
-      ...items.map(([label, value]) => {
+      ...items.map(([label, value], i) => {
         const c = el("div", undefined, "pd-card");
-        c.append(el("small", label), el("strong", String(value ?? "N/A")));
+        if (id === "pd-conversations") {
+          const [color, path] = conversationIcons[i];
+          c.classList.add("pd-icon-card");
+          c.tabIndex = 0;
+          c.setAttribute("aria-label", label + ": " + (value ?? "N/A"));
+          const badge = el("span", undefined, "pd-metric-icon");
+          badge.style.color = color;
+          badge.style.backgroundColor = color + "12";
+          const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+          );
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("aria-hidden", "true");
+          const shape = document.createElementNS(svg.namespaceURI, "path");
+          for (const [k, v] of Object.entries({
+            d: path,
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": "1.7",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          }))
+            shape.setAttribute(k, v);
+          svg.append(shape);
+          badge.append(svg);
+          c.append(
+            badge,
+            el("strong", String(value ?? "N/A")),
+            el("span", label, "pd-metric-tooltip"),
+          );
+        } else
+          c.append(el("small", label), el("strong", String(value ?? "N/A")));
         return c;
       }),
     );
   }
   function chart(series) {
+    const root = $("pd-chart");
+    root.replaceChildren();
+    if (!series.length) {
+      root.append(el("p", "No activity in this period", "text-secondary"));
+      return;
+    }
+    const keys = ["outbound", "received", "resolved"],
+      labels = ["Outbound calls", "Received assignments", "Resolved"],
+      colors = ["#2563eb", "#0d9488", "#9333ea"];
+    const legend = el("div", undefined, "pd-chart-legend");
+    keys.forEach((k, j) => {
+      const item = el("span");
+      const dot = el("i");
+      dot.style.backgroundColor = colors[j];
+      item.append(
+        dot,
+        document.createTextNode(
+          labels[j] +
+            " · " +
+            series.reduce((sum, r) => sum + (Number(r[k]) || 0), 0),
+        ),
+      );
+      legend.append(item);
+    });
+    root.append(legend);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 600 230");
+    svg.setAttribute("viewBox", "0 0 760 260");
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", "Daily personal activity");
     const add = (tag, a, t) => {
@@ -88,50 +154,74 @@
       Object.entries(a).forEach(([k, v]) => n.setAttribute(k, v));
       if (t !== undefined) n.textContent = t;
       svg.append(n);
+      return n;
     };
-    const keys = ["outbound", "received", "resolved"],
-      max = Math.max(1, ...series.flatMap((r) => keys.map((k) => r[k]))),
-      x = (i) =>
-        series.length === 1 ? 300 : 40 + (i * 540) / (series.length - 1),
-      y = (v) => 195 - (v / max) * 175;
-    for (let i = 0; i <= 4; i++) {
-      const v = (max * i) / 4;
-      add("line", { x1: 40, x2: 580, y1: y(v), y2: y(v), stroke: "#e2e8f0" });
+    const max = Math.max(
+        1,
+        ...series.flatMap((r) => keys.map((k) => Number(r[k]) || 0)),
+      ),
+      step = Math.max(1, Math.ceil(max / 4)),
+      top = step * Math.ceil(max / step),
+      x = (i) => 44 + ((i + 0.5) * 696) / series.length,
+      y = (v) => 218 - (v / top) * 192;
+    for (let v = 0; v <= top; v += step) {
+      add("line", { x1: 44, x2: 740, y1: y(v), y2: y(v), stroke: "#e2e8f0" });
       add(
         "text",
-        { x: 34, y: y(v) + 4, "text-anchor": "end", "font-size": 11 },
-        Math.round(v),
+        {
+          x: 34,
+          y: y(v) + 4,
+          "text-anchor": "end",
+          "font-size": 11,
+          fill: "#64748b",
+        },
+        v,
       );
     }
-    keys.forEach((k, j) => {
-      const color = ["#2563eb", "#0d9488", "#9333ea"][j];
-      add("polyline", {
-        points: series.map((r, i) => `${x(i)},${y(r[k])}`).join(" "),
-        fill: "none",
-        stroke: color,
-        "stroke-width": 2,
-      });
-      if (series.length <= 30)
-        series.forEach((r, i) =>
-          add("circle", { cx: x(i), cy: y(r[k]), r: 3, fill: color }),
-        );
-    });
-    [
-      ...new Set([0, Math.floor((series.length - 1) / 2), series.length - 1]),
-    ].forEach((i) =>
+    const width = Math.min(16, 696 / series.length / 4);
+    series.forEach((r, i) =>
+      keys.forEach((k, j) => {
+        const v = Number(r[k]) || 0;
+        if (!v) return;
+        const bar = add("rect", {
+          x: x(i) + (j - 1.5) * width,
+          y: y(v),
+          width: Math.max(1, width - 1),
+          height: 218 - y(v),
+          rx: 1,
+          fill: colors[j],
+        });
+        const title = document.createElementNS(svg.namespaceURI, "title");
+        title.textContent = r.day + " · " + labels[j] + ": " + v;
+        bar.append(title);
+      }),
+    );
+    const ticks = Math.min(7, series.length);
+    for (let j = 0; j < ticks; j++) {
+      const i =
+        ticks === 1 ? 0 : Math.round((j * (series.length - 1)) / (ticks - 1));
       add(
         "text",
         {
           x: x(i),
-          y: 216,
-          "font-size": 10,
+          y: 242,
+          "font-size": 11,
           "text-anchor":
             i === 0 ? "start" : i === series.length - 1 ? "end" : "middle",
+          fill: "#64748b",
         },
         series[i].day.slice(5),
-      ),
-    );
-    $("pd-chart").replaceChildren(svg);
+      );
+    }
+    root.append(svg);
+    if (!series.some((r) => keys.some((k) => Number(r[k]) > 0)))
+      root.append(
+        el(
+          "p",
+          "No recorded activity for these three metrics.",
+          "pd-chart-empty",
+        ),
+      );
   }
   async function report() {
     const from = $("pd-from").value,
