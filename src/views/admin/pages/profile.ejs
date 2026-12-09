@@ -2,7 +2,7 @@
 <html lang="en">
 <head> 
     <%- include('../partials/head.ejs') %>
-    <link rel="stylesheet" href="/admin/assets/css/profile-performance.css?v=1">
+    <link rel="stylesheet" href="/admin/assets/css/profile-performance.css?v=2">
 </head>
 
 <body>
@@ -10,18 +10,18 @@
     <main class="app-page profile-page">
         <bevatel-header
         title="My Profile"
-        subtitle="Manage your personal information and account security."
-        eyebrow="Account Settings"
+        subtitle="Track your activity, performance and account settings."
+        eyebrow="Workspace / My Account"
         icon="👤"
         show-menu="true">
         </bevatel-header>
         <div class="profile-content">
-            <section class="profile-card perf-panel" aria-labelledby="perf-title">
-              <div class="perf-heading"><div><h2 id="perf-title">My performance</h2><p>Personal activity · Asia/Riyadh</p></div><label>Period <select id="perf-period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label></div>
+            <section class="perf-panel" aria-labelledby="perf-title">
+              <div class="perf-heading"><div><span class="perf-kicker">PERSONAL ANALYTICS</span><h2 id="perf-title">My performance</h2><p>Review your own recorded activity · Asia/Riyadh</p></div><label>Period <select id="perf-period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label></div>
               <div id="perf-state" role="status" aria-live="polite">Loading performance…</div>
-              <div id="perf-body" hidden><div id="perf-cards" class="perf-cards"></div><div class="perf-charts"><div><h3>Daily activity</h3><div id="perf-trend"></div></div><div><h3>Current assigned conversations</h3><div id="perf-status"></div></div></div><p class="perf-note">Conversation metrics count recorded actions, not unique conversations. Call metrics include only outbound calls explicitly attributed to your user. Incoming, missed and transferred calls require agent-level PBX tracking.</p></div>
+              <div id="perf-body" hidden><div id="perf-cards"></div><div class="perf-charts"><div><h3>Daily activity</h3><div id="perf-trend"></div></div><div><h3>Current assigned conversations</h3><div id="perf-status"></div></div></div><p class="perf-note">Conversation metrics count recorded actions, not unique conversations. Call metrics include only outbound calls explicitly attributed to your user. Incoming, missed and transferred calls require agent-level PBX tracking.</p></div>
             </section>
-            <div id="profile-loading" class="profile-loading">
+            <div class="perf-settings-heading"><span class="perf-kicker">ACCOUNT SETTINGS</span><h2>Personal information & security</h2></div><div id="profile-loading" class="profile-loading">
                 Loading your profile...
             </div> 
             <div id="profile-error" class="profile-alert profile-alert-error hidden"></div>
@@ -126,6 +126,6 @@
     </main>
     <div id="toast-container"></div>  
     <%- include('../partials/scripts.ejs') %>
-    <script src="/admin/assets/js/profile-performance.js?v=1"></script>
+    <script src="/admin/assets/js/profile-performance.js?v=2"></script>
 </body>
 </html>
