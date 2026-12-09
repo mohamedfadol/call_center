@@ -1,22 +1,14 @@
 (function (window) {
   "use strict";
   const messages = {
-    NotFoundError:
-      "No microphone was detected. Connect a microphone or headset and try again.",
-    DevicesNotFoundError:
-      "No microphone was detected. Connect a microphone or headset and try again.",
-    NotAllowedError:
-      "Microphone access was denied. Allow microphone access in your browser settings.",
-    PermissionDeniedError:
-      "Microphone access was denied. Allow microphone access in your browser settings.",
-    NotReadableError:
-      "Your microphone is unavailable. Check that it is connected and not being used by another application.",
-    TrackStartError:
-      "Your microphone could not be started. Check your audio device settings.",
-    OverconstrainedError:
-      "The selected microphone is unavailable. Choose another audio input device.",
-    SecurityError:
-      "Microphone access is restricted by your browser security settings.",
+    NotFoundError: "No microphone was detected. Connect a microphone or headset and try again.",
+    DevicesNotFoundError: "No microphone was detected. Connect a microphone or headset and try again.",
+    NotAllowedError: "Microphone access was denied. Allow microphone access in your browser settings.",
+    PermissionDeniedError: "Microphone access was denied. Allow microphone access in your browser settings.",
+    NotReadableError: "Your microphone is unavailable. Check that it is connected and not being used by another application.",
+    TrackStartError: "Your microphone could not be started. Check your audio device settings.",
+    OverconstrainedError: "The selected microphone is unavailable. Choose another audio input device.",
+    SecurityError: "Microphone access is restricted by your browser security settings.",
     AbortError: "The audio device could not be initialized. Please try again.",
   };
 

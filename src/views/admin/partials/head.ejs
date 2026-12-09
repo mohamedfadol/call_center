@@ -30,7 +30,7 @@
 <% } %>
 
 <% if (typeof sidebar !== 'undefined' && sidebar) { %>
-    <link rel="stylesheet" href="/admin/assets/css/bevatel-sidebar.css?v=<%= version %>">
+    <link rel="stylesheet" href="/admin/assets/css/bevatel-sidebar.css?v=<%= version %>-rabit3">
 <% } %>
 
 <% if (typeof toast !== 'undefined' && toast) { %>
@@ -50,5 +50,8 @@
     styles.forEach(function(file) {
     const src = file.startsWith('/admin/') ? file : '/admin/assets/css/' + file;
 %>
-    <link rel="stylesheet" href="<%= src %>?v=<%= version %>">
+    <link rel="stylesheet" href="<%= src %>?v=<%= version %>-rabit3">
 <% }); %>
+<% if (typeof sidebar !== 'undefined' && sidebar) { %>
+    <link rel="stylesheet" href="/admin/assets/css/rabit-workspace-layout.css?v=<%= version %>-rabit3">
+<% } %>

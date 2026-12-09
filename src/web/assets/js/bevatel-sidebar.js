@@ -149,9 +149,9 @@ class BevatelSidebar extends HTMLElement {
         </nav>
         <div class="app-sidebar-bottom">
           ${this.createItem({ page: "settings", activePage: currentPage, href: "/admin/settings", title: "Settings", icon: "settings" })}
-          <button id="notificationBell" data-bv-permission="notifications" style="display:none!important" type="button" class="app-sidebar-item app-sidebar-button notification-bell" title="Notifications" aria-label="Notifications" aria-controls="notificationDrawer" aria-expanded="false">
+          <a href="/admin/notifications" id="sidebar-notifications-link" data-bv-permission="notifications" style="display:none!important" class="app-sidebar-item notification-bell ${currentPage === "notifications" ? "active" : ""}" title="Notifications" aria-label="Notifications" ${currentPage === "notifications" ? 'aria-current="page"' : ""}>
             ${this.icon("bell")}<span id="notificationBadge" class="notification-badge" hidden>0</span><span class="app-sidebar-tooltip">Notifications</span>
-          </button>
+          </a>
           <button id="sidebar-logout-button" type="button" class="app-sidebar-item app-sidebar-button" title="Logout" aria-label="Logout">
             ${this.icon("log-out")}<span class="app-sidebar-tooltip">Logout</span>
           </button>
@@ -241,6 +241,11 @@ class BevatelSidebar extends HTMLElement {
     }
     for (const group of this.querySelectorAll(".bv-sidebar-group")) {
       group.hidden = !Array.from(group.querySelectorAll("[data-bv-permission]")).some(item => item.style.display !== "none");
+    }
+    if (data && !this.activeMenuScrolled) {
+      const active = this.querySelector(".app-sidebar-navigation .active:not([style*=\"display\"])");
+      if (active) active.scrollIntoView({ block: "nearest", inline: "nearest" });
+      this.activeMenuScrolled = true;
     }
     this.querySelector(".app-sidebar-logo").href =
       first?.href || "/admin/profile";

@@ -1,0 +1,33 @@
+/* Loaded after page styles. Reserve sidebar space exactly once. */
+:root[data-rabit-sidebar] { --rabit-content-width: calc(100% - var(--app-sidebar-width)); }
+:root[data-rabit-sidebar] body > :is(.users-shell, .teams-page, .notifications-page) {
+  width: var(--rabit-content-width);
+  max-width: none;
+  margin-left: var(--app-sidebar-width);
+  margin-right: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+:root[data-rabit-sidebar] #app-screen.conversations-app {
+  --bv6-rail: var(--app-sidebar-width);
+  margin-left: 0;
+  width: 100%;
+}
+:root[data-rabit-sidebar] #app-screen > bevatel-sidebar {
+  flex: 0 0 var(--app-sidebar-width);
+  width: var(--app-sidebar-width);
+}
+:root[data-rabit-sidebar] bevatel-sidebar .app-sidebar {
+  background: #14243b;
+  z-index: 1000;
+}
+:root[data-rabit-sidebar] bevatel-sidebar .app-sidebar-item.active,
+:root[data-rabit-sidebar] bevatel-sidebar .app-sidebar-logo-inner { background: #2563eb; }
+:root[data-rabit-sidebar] bevatel-sidebar .app-sidebar-navigation { overflow-y: auto; overflow-x: hidden; min-height: 0; scrollbar-width: thin; }
+:root[data-rabit-sidebar] bevatel-sidebar .app-sidebar-bottom { flex: 0 0 auto; }
+:root[data-rabit-sidebar] bevatel-sidebar .notification-bell { justify-content: flex-start; padding: 0 10px; }
+:root[data-rabit-sidebar="collapsed"] bevatel-sidebar .notification-bell { justify-content: center; padding: 0; }
+:root[data-rabit-sidebar] bevatel-sidebar .notification-badge { pointer-events: none; right: 4px; top: 0; }
+@media(max-width:900px) {
+  :root[data-rabit-sidebar="expanded"] bevatel-sidebar .app-sidebar { z-index: 1030; }
+}
