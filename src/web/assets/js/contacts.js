@@ -351,7 +351,7 @@
       const esc = escapeHtml;
       const fields = [["displayName","Name"],["email","Email"],["phone","Phone"],["company","Company"],["bio","Bio"]];
       root.innerHTML = `<div class="ct-profile-hero"><div class="ct-profile-avatar">${esc(c.name.slice(0,2).toUpperCase())}</div><div><h3>${esc(c.name)}</h3><div>${esc(c.phone || c.email || 'No contact details')}</div><small>${esc(c.status)} · ${esc(c.socialProfiles.join(', '))}</small></div></div>
-      <div class="d-flex flex-wrap gap-2 mb-3">${['overview','statistics','conversations','calls','labels','notes','engagement','activities',...(state.capabilities.reminders?['reminders']:[])].map(k=>`<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><div data-crm-panel></div>`;
+      <div class="d-flex flex-wrap gap-2 mb-3">${['overview','statistics','conversations','calls','labels','notes','engagement','activities',...(state.capabilities.reminders?['reminders']:[]),...(state.capabilities.customFieldsView?['custom fields']:[])].map(k=>`<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><div data-crm-panel></div>`;
       const actions = document.createElement('div');
       actions.className='d-flex gap-2 flex-wrap mb-3';
       root.querySelector('.ct-profile-hero').after(actions);
@@ -397,6 +397,21 @@
       let tabVersion = 0;
       async function tab(kind,page=1) {
         const t = ++tabVersion;
+        if(kind==='custom fields') {
+          panel.textContent='Loading…';
+          try {
+            const r=await window.apiRequest(`${API_URL}/${id}/custom-fields`);
+            if(t!==tabVersion||version!==profileVersion)return;
+            panel.replaceChildren();const form=document.createElement('form');form.className='row g-3';panel.append(form);
+            const writable=state.capabilities.customFieldsWrite;
+            const controls=r.data.map(f=>{const wrap=document.createElement('div');wrap.className='col-md-6';const label=document.createElement('label');label.className='form-label d-block';label.textContent=f.label+(f.required?' *':'');wrap.append(label);let input;
+              if(['SELECT','MULTISELECT','BOOLEAN'].includes(f.kind)){input=document.createElement('select');input.className='form-select';input.multiple=f.kind==='MULTISELECT';const opts=f.kind==='BOOLEAN'?['true','false']:f.options;if(!input.multiple)input.add(new Option('Not set',''));for(const v of opts)input.add(new Option(v,v));if(input.multiple){for(const o of input.options)o.selected=Array.isArray(f.value)&&f.value.includes(o.value);}else input.value=f.value===null?'':String(f.value);}
+              else{input=document.createElement('input');input.className='form-control';input.type=({NUMBER:'number',DATE:'date'})[f.kind]||'text';if(f.kind==='NUMBER')input.step='any';input.maxLength=1000;input.value=f.value??'';}
+              input.required=f.required;input.disabled=!writable;label.append(input);form.append(wrap);return {f,input};});
+            if(!controls.length)panel.append(document.createTextNode('No custom fields configured.'));
+            if(writable&&controls.length){const b=document.createElement('button');b.className='btn btn-primary';b.textContent='Save custom fields';form.append(b);form.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{const values=controls.map(({f,input})=>({fieldId:f.id,value:input.multiple?[...input.selectedOptions].map(o=>o.value):input.value===''?null:f.kind==='NUMBER'?Number(input.value):f.kind==='BOOLEAN'?input.value==='true':input.value}));await window.apiRequest(`${API_URL}/${id}/custom-fields`,{method:'PUT',body:JSON.stringify({values})});window.BevatelToast.success('Custom fields saved');}catch(err){reportError(err);}finally{b.disabled=false;}};}
+          }catch(err){reportError(err);panel.textContent='Unable to load custom fields';}return;
+        }
         if(kind==='reminders') {
           panel.textContent='Loading…';
           try {
@@ -473,6 +488,12 @@
     el.innerHTML=`<div class="modal-dialog"><form class="modal-content"><div class="modal-header"><h5 class="modal-title">${title}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">${content}<pre class="small mt-3" style="white-space:pre-wrap" data-result></pre></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-primary" type="submit">Apply</button></div></form></div>`;
     document.body.append(el);const m=bootstrap.Modal.getOrCreateInstance(el);el.addEventListener('hidden.bs.modal',()=>{m.dispose();el.remove();},{once:true});
     el.querySelector('form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await submit(e.target,el.querySelector('[data-result]'),m); }catch(err){reportError(err);}finally{btn.disabled=false;}};m.show();return el;
+  }
+  function manageCustomFields(){
+    const el=actionDialog('Custom field settings','<div data-definitions class="mb-4"></div><h6>Create field</h6><div class="row g-3"><label class="col-md-6">Field key<input name="fieldKey" class="form-control" pattern="[a-z][a-z0-9_]{0,63}" required></label><label class="col-md-6">Label<input name="label" class="form-control" maxlength="100" required></label><label class="col-md-6">Type<select name="kind" class="form-select"><option>TEXT</option><option>NUMBER</option><option>BOOLEAN</option><option>DATE</option><option>SELECT</option><option>MULTISELECT</option></select></label><label class="col-md-6">Position<input name="position" type="number" min="0" max="10000" value="0" class="form-control" required></label><label class="col-12">Options (one per line, select types only)<textarea name="options" class="form-control"></textarea></label><label class="col-12"><input name="required" type="checkbox"> Required when saving custom fields</label></div>',async(form)=>{const f=form.elements;await window.apiRequest(`${API_URL}/custom-fields`,{method:'POST',body:JSON.stringify({fieldKey:f.fieldKey.value,label:f.label.value,kind:f.kind.value,position:Number(f.position.value),required:f.required.checked,options:f.options.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)})});form.reset();await refresh();});
+    el.querySelector('.modal-dialog').classList.add('modal-xl');
+    async function refresh(){const r=await window.apiRequest(`${API_URL}/custom-fields`);const root=el.querySelector('[data-definitions]');root.replaceChildren();for(const f of r.data){const row=document.createElement('div');row.className='row g-2 align-items-center border-bottom py-2';row.innerHTML=`<div class="col-md-3"><strong>${escapeHtml(f.fieldKey)}</strong><small class="d-block">${escapeHtml(f.kind)}</small></div><div class="col-md-3"><input aria-label="Label" class="form-control" data-label maxlength="100" value="${escapeHtml(f.label)}"></div><div class="col-md-2"><input aria-label="Position" class="form-control" data-position type="number" min="0" max="10000" value="${f.position}"></div><label class="col-md-2"><input type="checkbox" data-required ${f.required?'checked':''}> Required</label><label class="col-md-1"><input type="checkbox" data-active ${f.active?'checked':''}> Active</label><div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-primary">Save</button></div>`;const b=row.querySelector('button');b.onclick=async()=>{b.disabled=true;try{await window.apiRequest(`${API_URL}/custom-fields/${f.id}`,{method:'PATCH',body:JSON.stringify({label:row.querySelector('[data-label]').value,position:Number(row.querySelector('[data-position]').value),required:row.querySelector('[data-required]').checked,active:row.querySelector('[data-active]').checked})});await refresh();}catch(err){reportError(err);}finally{b.disabled=false;}};root.append(row);}}
+    refresh().catch(reportError);
   }
   let segmentPage=1;
   function selectSegment(id){state.segmentId=id;state.currentPage=1;state.totalKnown=false;loadContacts();loadSegments();}
@@ -637,6 +658,6 @@
     "Archive or restore selected contacts";
   initializeEvents();
   render();
-  window.apiRequest(`${API_URL}/capabilities`,{showErrors:false}).then(r=>{state.capabilities=r.data;$("add-segment-button").disabled=!r.data.update;loadSegments();$("new-contact-button").disabled=!r.data.create;$("import-button").disabled=!r.data.importCreate; if(r.data.importView){const b=document.createElement("button");b.className="btn btn-outline-secondary";b.textContent="Import history";b.onclick=importHistory;$("import-button").after(b);}render();}).catch(reportError);
+  window.apiRequest(`${API_URL}/capabilities`,{showErrors:false}).then(r=>{state.capabilities=r.data;if(r.data.customFieldsManage){const b=document.createElement("button");b.type="button";b.className="btn btn-outline-secondary";b.textContent="Custom fields";b.onclick=manageCustomFields;$("import-button").after(b);}$("add-segment-button").disabled=!r.data.update;loadSegments();$("new-contact-button").disabled=!r.data.create;$("import-button").disabled=!r.data.importCreate; if(r.data.importView){const b=document.createElement("button");b.className="btn btn-outline-secondary";b.textContent="Import history";b.onclick=importHistory;$("import-button").after(b);}render();}).catch(reportError);
   loadContacts();
 })();

@@ -1,3 +1,4 @@
+import { contactCustomFieldsRouter } from "./contact-custom-fields.routes";
 import { Router } from "express";
 import { authMiddleware } from "../../../middleware/auth.middleware";
 import { ContactController } from "../controllers/contact.controller";
@@ -54,6 +55,7 @@ export function createContactRouter(
       next(e);
     }
   });
+  router.use(contactCustomFieldsRouter);
   router.use(contactAutomationRouter);
   router.use(contactMergeRouter);
   router.use(contactActionsRouter);

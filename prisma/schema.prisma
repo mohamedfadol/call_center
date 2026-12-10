@@ -155,6 +155,7 @@ model Organization {
   users           User[]
   contacts        Contact[]
   contactSegments ContactSegment[]
+  customContactFields ContactCustomField[]
   identities      ContactIdentity[]
   channelAccounts ChannelAccount[]
   conversations   Conversation[]
@@ -258,6 +259,7 @@ model Contact {
   campaignRecipients CampaignRecipient[]
   contactLabels      ContactLabel[]
 
+  customFieldValues ContactCustomFieldValue[]
   followUps ContactFollowUp[]
   crmNotes ContactCrmNote[]
   crmActivities ContactCrmActivity[]
@@ -1870,4 +1872,31 @@ model ContactImportJob {
  createdAt DateTime @default(now())
  @@index([organizationId,createdAt])
  @@map("contactimportjob")
+}
+
+model ContactCustomField {
+ id String @id @default(uuid()) @db.VarChar(36)
+ organizationId String @db.VarChar(36)
+ fieldKey String @db.VarChar(64)
+ label String @db.VarChar(100)
+ kind String @db.VarChar(20)
+ options Json
+ required Boolean @default(false)
+ active Boolean @default(true)
+ position Int @default(0)
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+ values ContactCustomFieldValue[]
+ @@unique([organizationId, fieldKey])
+ @@index([organizationId, active, position])
+ @@map("contactcustomfield")
+}
+model ContactCustomFieldValue {
+ contactId String @db.VarChar(36)
+ fieldId String @db.VarChar(36)
+ value Json
+ contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+ field ContactCustomField @relation(fields: [fieldId], references: [id], onDelete: Restrict)
+ @@id([contactId, fieldId])
+ @@index([fieldId])
+ @@map("contactcustomfieldvalue")
 }

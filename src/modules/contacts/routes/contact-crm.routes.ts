@@ -32,6 +32,9 @@ contactCrmRouter.get(
       success: true,
       data: {
         update: hasPermission(a, "contacts.update"),
+        customFieldsView: hasPermission(a,"contacts.customfields.view"),
+        customFieldsManage: hasPermission(a,"contacts.customfields.manage"),
+        customFieldsWrite: hasPermission(a,"contacts.customfields.write"),
         block: hasPermission(a,"contacts.block.manage"),
         reminders: hasPermission(a,"contacts.reminders.manage"),
         importCreate: hasPermission(a,"contacts.import.create"),
