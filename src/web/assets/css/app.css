@@ -2486,3 +2486,13 @@ bevatel-sidebar {
         margin-left: 36px;
     }
 }
+/* Rabit message actions */
+#messages-container .rabit-message-actions { flex:0 0 auto; }
+#messages-container .outbound .rabit-message-actions { order:-1; }
+#messages-container .rabit-message-menu { color:#64748b; border:0; }
+#messages-container .rabit-message-dropdown { min-width:0; padding:4px; white-space:nowrap; }
+#messages-container .rabit-message-dropdown.show { display:flex; gap:4px; }
+#messages-container .rabit-message-dropdown button { color:#334155; }
+#messages-container .rabit-message-dropdown button:hover { background:#e2e8f0; }
+.rabit-label-filter { width:100%; border:0; background:transparent; text-align:left; cursor:pointer; }
+.rabit-label-filter[aria-pressed=true] { background:#e0e7ff; color:#3730a3; }

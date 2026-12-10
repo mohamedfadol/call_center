@@ -106,7 +106,7 @@
             </div>
 
             <div class="inbox-section">
-                <div class="inbox-section-title">Labels</div>
+                <div class="inbox-section-title">Labels <button type="button" id="rabit-manage-labels" class="btn btn-sm" title="Manage labels" aria-label="Manage labels"><i class="bi bi-gear"></i></button></div>
                 <div id="labels-sidebar-list"></div>
             </div>
 
@@ -260,7 +260,7 @@
                             </div>
                             <div class="details-section">
                                 <h4>Labels</h4>
-                                <div id="conversation-labels" class="conversation-labels"></div>
+                                <div id="conversation-labels" class="conversation-labels"></div><button type="button" id="rabit-assign-labels" class="btn btn-sm btn-outline-secondary">Manage conversation labels</button>
                             </div>
                         </aside>
                     </div>
@@ -394,6 +394,7 @@
             <button id="wa-template-send" type="submit" class="btn btn-primary" disabled>Send template</button>
         </form>
     </dialog>
+    <div class="modal fade" id="rabit-label-modal" tabindex="-1" aria-labelledby="rabit-label-title" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 id="rabit-label-title" class="modal-title">Labels</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><form id="rabit-label-form" class="d-flex gap-2 mb-3"><input id="rabit-label-name" class="form-control" maxlength="100" required placeholder="Label name"><input id="rabit-label-color" type="color" value="#2563eb" aria-label="Label color"><button class="btn btn-primary" type="submit">Save</button></form><input id="rabit-label-search" class="form-control mb-2" placeholder="Search labels"><div id="rabit-label-rows"></div><div class="d-flex justify-content-between mt-3"><button type="button" class="btn btn-outline-secondary btn-sm" id="rabit-label-prev">Previous</button><span id="rabit-label-page"></span><button type="button" class="btn btn-outline-secondary btn-sm" id="rabit-label-next">Next</button></div></div></div></div></div>
     <%- include('../partials/scripts.ejs') %>
         <script src="/admin/assets/js/whatsapp-window.js?v=1"></script>
 </body>

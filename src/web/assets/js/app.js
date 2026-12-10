@@ -5,6 +5,7 @@ let currentUserEmail =localStorage.getItem('bevatel_email',);
 let conversations = [];
 let channels = [];
 let labels = [];
+let selectedLabelId = null;
 let selectedConversation = null;
 let selectedChannelId = null; 
 let sidebarFilter = 'all';
@@ -662,6 +663,8 @@ async function showApp() {
             return;
         }
         connectSocket();
+        const sharedId = new URLSearchParams(location.search).get("conversationId");
+        if (sharedId && /^[0-9a-f-]{36}$/i.test(sharedId)) await openConversation(sharedId);
     } catch (error) {
         console.error('Unable to initialize conversations:',error);
         if (!token) {
@@ -884,6 +887,7 @@ function renderChannels() {
 }
 
 function selectChannel(channelId,) {
+    selectedLabelId = null; renderLabels();
     selectedChannelId = channelId;
     const channel = channels.find(item => item.id === channelId);
     document
@@ -912,18 +916,25 @@ async function loadLabels() {
 }
 
 function renderLabels() {
-    const container = element('labels-sidebar-list',);
-    container.innerHTML =
-        labels.slice(0,10,)
-            .map(
-                label => `
-                    <div class="label-sidebar-item">
-                        <span class="label-dot"></span>
-                        ${escapeHtml( label.name ?? label.title ?? 'Label', )}
-                    </div>
-                `,
-            )
-            .join('',);
+    const container = element('labels-sidebar-list');
+    if (!container) return;
+    container.replaceChildren();
+    for (const label of labels) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'label-sidebar-item rabit-label-filter';
+        button.setAttribute('aria-pressed', String(selectedLabelId === label.id));
+        const dot = document.createElement('span');
+        dot.className = 'label-dot';
+        dot.style.backgroundColor = /^#[0-9a-f]{6}$/i.test(label.color || '') ? label.color : '#64748b';
+        button.append(dot, document.createTextNode(label.name));
+        button.addEventListener('click', () => {
+            selectedLabelId = selectedLabelId === label.id ? null : label.id;
+            renderLabels(); renderConversations();
+        });
+        container.append(button);
+    }
+    if (!labels.length) container.textContent = 'No labels available';
 }
 
 async function loadConversations() {
@@ -1019,6 +1030,7 @@ function updateUnreadBadge() {
 
 function getFilteredConversations() { 
     let data =[...conversations,];
+    if (selectedLabelId) data = data.filter(c => (c.labels || []).some(l => (l.label?.id || l.id) === selectedLabelId));
 
     const statusFilters = {
         open: 'OPEN',
@@ -2114,6 +2126,14 @@ function renderMessages() {
                         </div>
                     </div>
 
+                    <div class="dropdown rabit-message-actions">
+                        <button type="button" class="btn btn-sm rabit-message-menu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Message actions" title="Message actions"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+                        <div class="dropdown-menu dropdown-menu-end rabit-message-dropdown">
+                            <button type="button" class="btn btn-sm rabit-copy-message" title="Copy message" aria-label="Copy message"><i class="bi bi-copy" aria-hidden="true"></i></button>
+                            <button type="button" class="btn btn-sm rabit-share-message" title="Share conversation" aria-label="Share conversation"><i class="bi bi-share" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+
                     ${
                         canEdit
                             ? `
@@ -2135,6 +2155,22 @@ function renderMessages() {
             `;
         })
         .join('');
+
+    container.querySelectorAll('.rabit-copy-message, .rabit-share-message').forEach(button => {
+        button.addEventListener('click', async () => {
+            const id = button.closest('[data-message-id]')?.dataset.messageId;
+            const message = messages.find(m => String(m.id) === id);
+            const share = button.classList.contains('rabit-share-message');
+            const url = new URL('/admin/conversations', location.origin);
+            if (selectedConversation?.id) url.searchParams.set('conversationId', selectedConversation.id);
+            const text = share ? (selectedConversation?.id ? url.href : '') : (message?.body || getMediaCaption(message));
+            if (!text) return toast('No text to copy', 'warning');
+            try {
+                await navigator.clipboard.writeText(text);
+                toast(share ? 'Conversation link copied' : 'Message copied', 'success');
+            } catch (_) { toast('Unable to access clipboard', 'error'); }
+        });
+    });
 
     container
         .querySelectorAll('.message-edit-button')
@@ -3120,6 +3156,7 @@ document.querySelectorAll('.sidebar-item',)
                     'click',
                     () => {
 
+                        selectedLabelId = null; renderLabels();
                         sidebarFilter = button.dataset.inboxFilter;
                         document.querySelectorAll('.sidebar-item',).forEach(item => item.classList.remove('active',),);
                         button.classList.add('active',);
@@ -3159,3 +3196,45 @@ initializeApplication().catch(error => {
     console.error('Application initialization failed:', error);
 },
 );
+// Label management uses the existing authenticated API and Bootstrap modal.
+(() => {
+    const modal = element('rabit-label-modal');
+    if (!modal) return;
+    const form = element('rabit-label-form'), rows = element('rabit-label-rows');
+    let mode = 'manage', page = 1, editId = null, targetId = null, sequence = 0;
+    const name = element('rabit-label-name'), color = element('rabit-label-color'), search = element('rabit-label-search');
+    async function refresh() {
+        const seq = ++sequence;
+        rows.textContent = 'Loading…';
+        try {
+            const result = await api('/labels?' + new URLSearchParams({page,perPage:20,search:search.value}));
+            if (seq !== sequence) return;
+            rows.replaceChildren();
+            const total = result.pagination.total;
+            element('rabit-label-page').textContent = `${page} / ${Math.max(1,Math.ceil(total/20))}`;
+            element('rabit-label-prev').disabled = page <= 1;
+            element('rabit-label-next').disabled = page*20 >= total;
+            for (const label of result.data) {
+                const row = document.createElement('div'); row.className = 'd-flex align-items-center gap-2 border-bottom py-2';
+                const title = document.createElement('span'); title.className='flex-grow-1'; title.textContent=label.name; title.style.color=label.color || '#64748b'; row.append(title);
+                function action(text,fn) { const b=document.createElement('button'); b.type='button'; b.className='btn btn-sm btn-outline-secondary'; b.textContent=text; b.onclick=async()=>{b.disabled=true;try{await fn();}catch(e){if(!e.toastShown)toast(e.message,'error');}finally{b.disabled=false;}};row.append(b); }
+                if(mode==='manage') {
+                    action('Edit',()=>{editId=label.id;name.value=label.name;color.value=/^#[0-9a-f]{6}$/i.test(label.color||'')?label.color:'#2563eb';name.focus();});
+                    action('Delete',async()=>{await api('/labels/'+label.id,{method:'DELETE'});await loadLabels();await refresh();toast('Label deleted','success');});
+                } else {
+                    const assigned=(selectedConversation?.labels||[]).some(l=>(l.label?.id||l.id)===label.id);
+                    action(assigned?'Remove':'Add',async()=>{if(getSelectedConversationId()!==targetId)throw new Error('Conversation changed');await api('/labels/'+label.id+'/conversations/'+targetId,{method:'PUT',body:JSON.stringify({assigned:!assigned})});await openConversation(targetId);await loadConversations();await refresh();});
+                }
+                rows.append(row);
+            }
+            if(!result.data.length)rows.textContent='No labels found';
+        }catch(e){if(seq===sequence)rows.textContent=e.message;}
+    }
+    function open(nextMode){mode=nextMode;targetId=getSelectedConversationId();if(mode==='assign'&&!targetId)return;page=1;editId=null;form.reset();search.value='';form.classList.toggle('d-none',mode!=='manage');bootstrap.Modal.getOrCreateInstance(modal).show();refresh();}
+    element('rabit-manage-labels').onclick=()=>open('manage');
+    element('rabit-assign-labels').onclick=()=>open('assign');
+    form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{await api('/labels'+(editId?'/'+editId:''),{method:editId?'PATCH':'POST',body:JSON.stringify({name:name.value,color:color.value})});editId=null;form.reset();await loadLabels();await refresh();toast('Label saved','success');}catch(e){if(!e.toastShown)toast(e.message,'error');}finally{b.disabled=false;}};
+    let timer;search.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{page=1;refresh();},350);};
+    element('rabit-label-prev').onclick=()=>{if(page>1){page--;refresh();}};
+    element('rabit-label-next').onclick=()=>{page++;refresh();};
+})();
