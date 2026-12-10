@@ -32,6 +32,8 @@ contactCrmRouter.get(
       success: true,
       data: {
         update: hasPermission(a, "contacts.update"),
+        assignmentEngineSettingsView: hasPermission(a,"contacts.assignment.settings.view"),
+        assignmentEngineSettingsManage: hasPermission(a,"contacts.assignment.settings.manage"),
         assignmentRulesView: hasPermission(a,"contacts.assignment.rules.view"),
         assignmentRulesCreate: hasPermission(a,"contacts.assignment.rules.create"),
         assignmentRulesUpdate: hasPermission(a,"contacts.assignment.rules.update"),

@@ -5,7 +5,9 @@ export async function executeAssignment(id:string,organizationId:string){
  return prisma.$transaction(async tx=>{
  await tx.$queryRaw`SELECT id FROM organization WHERE id=${organizationId} FOR UPDATE`;
  const job=await tx.contactAssignmentExecution.findFirst({where:{id,organizationId}});
- if(!job||job.status!=='PENDING')return;
+ if(!job||job.status!=='PENDING'||job.nextAttemptAt>new Date())return;
+ const settings=await tx.contactAssignmentEngineSettings.findUnique({where:{organizationId}});
+ if(job.automatic&&(!settings?.enabled||!await tx.user.findFirst({where:{id:job.actorId,organizationId,status:'ACTIVE'}})))return tx.contactAssignmentExecution.update({where:{id},data:{status:'SKIPPED',result:{reason:'AUTOMATION_DISABLED_OR_ACTOR_INACTIVE'}}});
  const finish=(status:string,result:Record<string,string|null>)=>tx.contactAssignmentExecution.update({where:{id},data:{status,result}});
  await tx.$queryRaw`SELECT id FROM contact WHERE id=${job.contactId} AND organizationId=${organizationId} FOR UPDATE`;
  const contact=await tx.contact.findFirst({where:{id:job.contactId,organizationId}});

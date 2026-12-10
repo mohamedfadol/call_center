@@ -1,4 +1,6 @@
 export const PERMISSIONS = [
+  "contacts.assignment.settings.view",
+  "contacts.assignment.settings.manage",
   "contacts.assignment.execute",
   "contacts.assignment.execution.view",
   "contacts.assignment.rules.view",

@@ -1942,7 +1942,22 @@ model ContactAssignmentRule {
  @@map("contactassignmentrule")
 }
 
+model ContactAssignmentEngineSettings {
+ organizationId String @id @db.VarChar(36)
+ enabled Boolean
+ actorId String @db.VarChar(36)
+ maxAttempts Int
+ retrySeconds Int
+ initialDelaySeconds Int
+ revision Int @default(1)
+ updatedAt DateTime @updatedAt
+ @@map("contactassignmentenginesettings")
+}
 model ContactAssignmentExecution {
+ attempts Int @default(0)
+ nextAttemptAt DateTime @default(now())
+ automatic Boolean @default(false)
+ @@index([status, nextAttemptAt])
  id String @id @default(uuid()) @db.VarChar(36)
  organizationId String @db.VarChar(36)
  contactId String @db.VarChar(36)

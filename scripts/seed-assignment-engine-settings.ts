@@ -1,0 +1,4 @@
+import { prisma } from '../shared/prisma';
+import { engineSettingsInput } from '../src/modules/contacts/services/assignment-engine-settings-policy';
+async function main(){for(const key of ['contacts.assignment.settings.view','contacts.assignment.settings.manage'])await prisma.permission.upsert({where:{key},create:{key,description:key},update:{}});const organizationId=process.env.DEMO_ORGANIZATION_ID;if(!organizationId)return;const actorId=process.env.DEMO_ACTOR_ID;const {expectedRevision,...values}=engineSettingsInput.parse({enabled:false,actorId,maxAttempts:5,retrySeconds:60,initialDelaySeconds:30,expectedRevision:null});if(!await prisma.user.findFirst({where:{id:values.actorId,organizationId,status:'ACTIVE'}}))throw new Error('Invalid demo actor');await prisma.contactAssignmentEngineSettings.upsert({where:{organizationId},create:{organizationId,...values},update:{}});}
+main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>prisma.$disconnect());
