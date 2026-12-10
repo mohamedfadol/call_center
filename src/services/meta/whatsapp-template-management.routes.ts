@@ -17,9 +17,7 @@ const redis = new Redis({
   maxRetriesPerRequest: 1,
   connectTimeout: 5000,
 });
-redis.on("error", () => {
-  /* Requests fail closed if the limiter is unavailable. */
-});
+redis.on("error", () => {});
 const numeric = z.string().regex(/^\d{1,30}$/);
 const button = z.discriminatedUnion("type", [
   z.object({
@@ -201,6 +199,150 @@ async function owned(a: Account, id: string, name: string) {
   }
   throw new HttpError(404, "Template not found in this WABA");
 }
+export async function validateContactTemplate(
+  a: { externalAccountId: string | null; accessToken: string | null },
+  id: string,
+  name: string,
+  language: string,
+  supplied: unknown[],
+) {
+  if (
+    !a.externalAccountId ||
+    !numeric.safeParse(a.externalAccountId).success ||
+    !a.accessToken
+  )
+    throw new HttpError(422, "Configure WABA ID and access token first");
+  const t = await owned(
+    { waba: a.externalAccountId, token: a.accessToken },
+    id,
+    name,
+  );
+  if (
+    t.status !== "APPROVED" ||
+    t.language !== language ||
+    !Array.isArray(t.components)
+  )
+    throw new HttpError(
+      422,
+      "Template is no longer approved for this account and language. Refresh templates.",
+    );
+  const expected = new Map<
+    string,
+    { kind: string; names?: string[]; count: number }
+  >();
+  const fail = () => {
+    throw new HttpError(
+      422,
+      "Template parameters do not match the approved template. Refresh and fill all required fields.",
+    );
+  };
+  for (const c of t.components) {
+    const type = String(c.type).toLowerCase();
+    if (type === "header" && c.format !== "TEXT") {
+      const kind = String(c.format).toLowerCase();
+      if (!["image", "video", "document"].includes(kind)) fail();
+      expected.set(type, { kind, count: 1 });
+      continue;
+    }
+    if (type === "buttons") {
+      for (const [i, b] of (c.buttons ?? []).entries()) {
+        if (b.type === "URL") {
+          const url = String(b.url ?? "");
+          if (/\{\{/.test(url)) {
+            if (
+              !/\{\{\s*1\s*\}\}$/.test(url) ||
+              (url.match(/\{\{/g) ?? []).length !== 1
+            )
+              fail();
+            expected.set(`button:${i}`, { kind: "text", count: 1 });
+          }
+        } else if (!["QUICK_REPLY", "PHONE_NUMBER"].includes(b.type)) fail();
+      }
+      continue;
+    }
+    if (!["header", "body", "footer"].includes(type)) fail();
+    const text = String(c.text ?? "");
+    const re = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
+    const tokens = [...new Set([...text.matchAll(re)].map((m) => m[1]))];
+    if (
+      /\{\{/.test(text.replace(re, "")) ||
+      (type === "footer" && tokens.length)
+    )
+      fail();
+    if (!tokens.length) continue;
+    if (t.parameter_format === "NAMED") {
+      if (tokens.some((k) => !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k))) fail();
+      expected.set(type, { kind: "text", names: tokens, count: tokens.length });
+    } else {
+      tokens.sort((x, y) => Number(x) - Number(y));
+      if (tokens.some((k, i) => k !== String(i + 1))) fail();
+      expected.set(type, { kind: "text", count: tokens.length });
+    }
+  }
+  const schema = z.object({
+    type: z.string(),
+    index: z.string().optional(),
+    sub_type: z.string().optional(),
+    parameters: z.array(
+      z.object({
+        type: z.string(),
+        text: z.string().optional(),
+        parameter_name: z.string().optional(),
+        image: z.object({ link: z.string() }).optional(),
+        video: z.object({ link: z.string() }).optional(),
+        document: z.object({ link: z.string() }).optional(),
+      }),
+    ),
+  });
+  for (const raw of supplied) {
+    const parsed = schema.safeParse(raw);
+    if (!parsed.success) throw new HttpError(422, "Invalid template component");
+    const c = parsed.data;
+    const key = c.type === "button" ? `button:${c.index}` : c.type;
+    const e = expected.get(key);
+    if (
+      !e ||
+      c.parameters.length !== e.count ||
+      (c.type === "button" && c.sub_type !== "url")
+    )
+      throw new HttpError(
+        422,
+        "Unexpected template component or parameter count",
+      );
+    const names = new Set<string>();
+    for (const p of c.parameters) {
+      if (p.type !== e.kind) fail();
+      if (e.kind === "text") {
+        if (!p.text?.trim() || p.text.length > 1024) fail();
+        if (e.names) {
+          if (
+            !p.parameter_name ||
+            !e.names.includes(p.parameter_name) ||
+            names.has(p.parameter_name)
+          )
+            fail();
+          else names.add(p.parameter_name);
+        } else if (p.parameter_name !== undefined) fail();
+      } else {
+        const media =
+          e.kind === "image"
+            ? p.image
+            : e.kind === "video"
+              ? p.video
+              : p.document;
+        if (
+          !media ||
+          !/^https:\/\//i.test(media.link) ||
+          media.link.length > 2048
+        )
+          fail();
+      }
+    }
+    expected.delete(key);
+  }
+  if (expected.size) fail();
+}
+
 function components(v: z.infer<typeof content>) {
   return [
     ...(v.header ? [{ type: "HEADER", format: "TEXT", text: v.header }] : []),
@@ -219,12 +361,10 @@ function handle(res: Response, e: unknown) {
     return res.status(e.status).json({ success: false, message: e.message });
   }
   if (e instanceof z.ZodError)
-    return res
-      .status(422)
-      .json({
-        success: false,
-        message: e.issues.map((i) => i.message).join("; "),
-      });
+    return res.status(422).json({
+      success: false,
+      message: e.issues.map((i) => i.message).join("; "),
+    });
   return res
     .status(500)
     .json({ success: false, message: "Unable to manage templates" });
@@ -260,33 +400,43 @@ router.get(
     }
   },
 );
+const listTemplates = async (req: AuthRequest, res: Response) => {
+  try {
+    const a = await account(req);
+    const q = z
+      .object({
+        after: z.string().max(2048).optional(),
+        name: z.string().max(512).optional(),
+      })
+      .parse(req.query);
+    const data = await graph(a, `${a.waba}/message_templates`, "GET", {
+      fields,
+      limit: "20",
+      ...(q.after ? { after: q.after } : {}),
+      ...(q.name ? { name: q.name } : {}),
+    });
+    res.json({
+      success: true,
+      data: req.path.startsWith("/send-accounts/")
+        ? (data.data ?? []).filter(
+            (t: { status: string }) => t.status === "APPROVED",
+          )
+        : (data.data ?? []),
+      after: data.paging?.next ? (data.paging?.cursors?.after ?? null) : null,
+    });
+  } catch (e) {
+    handle(res, e);
+  }
+};
 router.get(
   "/accounts/:accountId",
   requirePermission("whatsapp.templates.view"),
-  async (req: AuthRequest, res) => {
-    try {
-      const a = await account(req);
-      const q = z
-        .object({
-          after: z.string().max(2048).optional(),
-          name: z.string().max(512).optional(),
-        })
-        .parse(req.query);
-      const data = await graph(a, `${a.waba}/message_templates`, "GET", {
-        fields,
-        limit: "20",
-        ...(q.after ? { after: q.after } : {}),
-        ...(q.name ? { name: q.name } : {}),
-      });
-      res.json({
-        success: true,
-        data: data.data ?? [],
-        after: data.paging?.next ? (data.paging?.cursors?.after ?? null) : null,
-      });
-    } catch (e) {
-      handle(res, e);
-    }
-  },
+  listTemplates,
+);
+router.get(
+  "/send-accounts/:accountId",
+  requirePermission("conversations.reply"),
+  listTemplates,
 );
 router.post(
   "/accounts/:accountId",

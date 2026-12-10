@@ -1,3 +1,4 @@
+import { validateContactTemplate } from './whatsapp-template-management.routes';
 import { assertRecipientNotBlocked } from '../../modules/contacts/services/contact-blocking';
 import 'dotenv/config';
 
@@ -53,6 +54,8 @@ const startConversationSchema = z
       .string()
       .trim()
       .optional(),
+
+    templateId: z.string().regex(/^\d{1,30}$/).optional(),
 
     templateName: z
       .string()
@@ -347,6 +350,17 @@ router.post(
             'The selected WhatsApp account does not have an access token.',
           code: 'ACCESS_TOKEN_MISSING',
         });
+      }
+
+      if (input.mode === 'TEMPLATE' && input.templateId) {
+        try {
+          await validateContactTemplate(channelAccount, input.templateId, input.templateName!, input.templateLanguage, input.templateComponents ?? []);
+        } catch (error) {
+          const e = error as {status?: number; message?: string};
+          const status = [404,422,429,502,503].includes(e.status ?? 0) ? e.status! : 502;
+          if (status === 429) response.set('Retry-After','60');
+          return response.status(status).json({success:false,message:status===502?'Unable to verify approved template. Refresh and retry.':e.message});
+        }
       }
 
       // 4. Resolve existing WhatsApp identity.

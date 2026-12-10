@@ -14,7 +14,10 @@
     currentPage: 1,
     pageSize: 25,
     search: "",
-    segmentId: "", status: "", sort: "newest", capabilities: {},
+    segmentId: "",
+    status: "",
+    sort: "newest",
+    capabilities: {},
     draftColumns: new Set(),
     columns: [
       { key: "name", label: "Name", enabled: true, required: true },
@@ -113,11 +116,14 @@
       throw error;
     }
     try {
-      return await window.apiRequest(`${API_URL}${segmentId ? `/segments/${encodeURIComponent(segmentId)}/contacts` : ""}?${query}`, {
-        signal,
-        cache: "no-store",
-        showErrors: false,
-      });
+      return await window.apiRequest(
+        `${API_URL}${segmentId ? `/segments/${encodeURIComponent(segmentId)}/contacts` : ""}?${query}`,
+        {
+          signal,
+          cache: "no-store",
+          showErrors: false,
+        },
+      );
     } catch (error) {
       if (error.status === 429) retryUntil = Date.now() + 5000;
       throw error;
@@ -164,7 +170,8 @@
       } else if (!state.totalKnown || showSuccess) {
         const count = await requestContacts(
           "page=1&perPage=1",
-          controller.signal, "",
+          controller.signal,
+          "",
         );
         if (controller.signal.aborted) return;
         state.total = count.data.pagination.total;
@@ -277,7 +284,10 @@
     $("previous-page").disabled = state.currentPage <= 1;
     $("next-page").disabled = state.currentPage >= getTotalPages();
     $("selected-count").textContent = `${state.selectedIds.size} selected`;
-    $("delete-selected-button").classList.toggle("hidden", !state.selectedIds.size || !state.capabilities.update);
+    $("delete-selected-button").classList.toggle(
+      "hidden",
+      !state.selectedIds.size || !state.capabilities.update,
+    );
     $("stat-total").textContent = state.total.toLocaleString();
     $("stat-matching").textContent = total.toLocaleString();
     $("stat-selected").textContent = state.selectedIds.size.toLocaleString();
@@ -342,126 +352,1049 @@
   async function showContactDetails(id) {
     const version = ++profileVersion;
     const root = $("contact-details-content");
-    root.innerHTML = '<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-8"></span></div>';
+    root.innerHTML =
+      '<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-8"></span></div>';
     modal("contact-details-modal").show();
     try {
-      const result = await window.apiRequest(`${API_URL}/${encodeURIComponent(id)}`);
+      const result = await window.apiRequest(
+        `${API_URL}/${encodeURIComponent(id)}`,
+      );
       if (version !== profileVersion) return;
       const c = normalizeContact(result.data);
       const esc = escapeHtml;
-      const fields = [["displayName","Name"],["email","Email"],["phone","Phone"],["company","Company"],["bio","Bio"]];
-      root.innerHTML = `<h5>${esc(c.name)}</h5><p class="text-muted">${esc(c.status)} · ${esc(c.socialProfiles.join(', '))}</p>
-      <div class="d-flex flex-wrap gap-2 mb-3">${['overview','statistics','conversations','calls','labels','notes','engagement','activities',...(state.capabilities.reminders?['reminders']:[])].map(k=>`<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><div data-crm-panel></div>`;
-      const actions = document.createElement('div');
-      actions.className='d-flex gap-2 flex-wrap mb-3';
-      root.prepend(actions);
-      if(state.capabilities.update){
-        const merge=document.createElement('button');merge.type='button';merge.className='btn btn-sm btn-outline-secondary';merge.textContent='Merge duplicate';actions.append(merge);
-        merge.onclick=()=>{
-          modal('contact-details-modal').hide();
-          actionDialog('Merge duplicate into this contact', '<p>The source contact will be removed after moving its history. The current contact is retained. Contacts with campaign history or conflicting phone/email cannot be merged.</p><label class="form-label">Source contact UUID</label><input name="sourceId" class="form-control" required><label class="d-block mt-3"><input type="checkbox" required> Confirm permanent merge</label>',async(form,_out,m)=>{
-            await window.apiRequest(`${API_URL}/merge`,{method:'POST',body:JSON.stringify({sourceId:form.elements.sourceId.value.trim(),targetId:id})});m.hide();window.BevatelToast.success('Contacts merged');await loadContacts();
-          });
+      const fields = [
+        ["displayName", "Name"],
+        ["email", "Email"],
+        ["phone", "Phone"],
+        ["company", "Company"],
+        ["bio", "Bio"],
+      ];
+      root.innerHTML = `<div class="ct-profile-hero"><div class="ct-profile-avatar">${esc(c.name.slice(0, 2).toUpperCase())}</div><div><h3>${esc(c.name)}</h3><div>${esc(c.phone || c.email || "No contact details")}</div><small>${esc(c.status)} · ${esc(c.socialProfiles.join(", "))}</small></div></div>
+      <div class="d-flex flex-wrap gap-2 mb-3">${["overview", "statistics", "conversations", "calls", "labels", "notes", "engagement", "activities", ...(state.capabilities.reminders ? ["reminders"] : [])].map((k) => `<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div><div data-crm-panel></div>`;
+      const actions = document.createElement("div");
+      actions.className = "d-flex gap-2 flex-wrap mb-3";
+      root.querySelector(".ct-profile-hero").after(actions);
+      if (state.capabilities.update) {
+        const merge = document.createElement("button");
+        merge.type = "button";
+        merge.className = "btn btn-sm btn-outline-secondary";
+        merge.textContent = "Merge duplicate";
+        actions.append(merge);
+        merge.onclick = () => {
+          modal("contact-details-modal").hide();
+          actionDialog(
+            "Merge duplicate into this contact",
+            '<p>The source contact will be removed after moving its history. The current contact is retained. Contacts with campaign history or conflicting phone/email cannot be merged.</p><label class="form-label">Source contact UUID</label><input name="sourceId" class="form-control" required><label class="d-block mt-3"><input type="checkbox" required> Confirm permanent merge</label>',
+            async (form, _out, m) => {
+              await window.apiRequest(`${API_URL}/merge`, {
+                method: "POST",
+                body: JSON.stringify({
+                  sourceId: form.elements.sourceId.value.trim(),
+                  targetId: id,
+                }),
+              });
+              m.hide();
+              window.BevatelToast.success("Contacts merged");
+              await loadContacts();
+            },
+          );
         };
       }
 
-      window.apiRequest(`${API_URL}/${id}/actions`,{showErrors:false}).then(({data})=>{
-        if(version!==profileVersion)return;
-        const phone=c.phone.trim();
-        if(!/^\+?[0-9]{8,15}$/.test(phone))return;
-        function add(label,handler){const b=document.createElement('button');b.type='button';b.className='btn btn-sm btn-outline-primary';b.textContent=label;b.onclick=handler;actions.append(b);}
-        if(data.call)add('Call',()=>{
-          try {
-            const host=window.parent.__bevatelPersistentShell?window.parent:window;
-            const phonePanel=host.document.getElementById('bv-global-phone-panel');
-            const input=host.document.getElementById('bv-phone-frame')?.contentDocument?.getElementById('sip-number');
-            if(!phonePanel||!input||input.disabled)throw new Error('Open and register your softphone first.');
-            phonePanel.hidden=false;phonePanel.classList.remove('bv-collapsed');
-            input.value=phone;input.dispatchEvent(new Event('input',{bubbles:true}));
-            modal('contact-details-modal').hide();input.focus();
-          }catch(err){reportError(err);}
-        });
-        if(data.message&&data.accounts.length)add('Start WhatsApp conversation',()=>{
-          const details=$('contact-details-modal');
-          details.addEventListener('hidden.bs.modal',()=>{
-            actionDialog('Start WhatsApp conversation',`<p>${esc(phone)}</p><label class="form-label">Account</label><select name="channelAccountId" class="form-select" required>${data.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select><label class="form-label mt-2">Mode</label><select name="mode" class="form-select"><option>TEMPLATE</option><option>TEXT</option></select><label class="form-label mt-2">Approved template name</label><input name="templateName" class="form-control" maxlength="512"><label class="form-label mt-2">Template language</label><input name="templateLanguage" class="form-control" value="en_US" maxlength="20"><label class="form-label mt-2">Text (within 24-hour window only)</label><textarea name="body" class="form-control" maxlength="4096"></textarea>`,async(form,_out,m)=>{
-              const payload=Object.fromEntries(new FormData(form));payload.phone=phone;payload.displayName=c.name;
-              if(payload.mode==='TEMPLATE'){if(!payload.templateName.trim())throw new Error('Template name required');delete payload.body;}else{if(!payload.body.trim())throw new Error('Message required');delete payload.templateName;}
-              const r=await window.apiRequest('/api/whatsapp/start-conversation',{method:'POST',body:JSON.stringify(payload)});
-              m.hide();window.BevatelToast.success('Message accepted');location.href='/admin/conversations?conversationId='+encodeURIComponent(r.data.conversation.id);
+      window
+        .apiRequest(`${API_URL}/${id}/actions`, { showErrors: false })
+        .then(({ data }) => {
+          if (version !== profileVersion) return;
+          const phone = c.phone.trim();
+          if (!/^\+?[0-9]{8,15}$/.test(phone)) return;
+          function add(label, handler) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn btn-sm btn-outline-primary";
+            b.textContent = label;
+            b.onclick = handler;
+            actions.append(b);
+          }
+          if (data.call)
+            add("Call", () => {
+              try {
+                const host = window.parent.__bevatelPersistentShell
+                  ? window.parent
+                  : window;
+                const phonePanel = host.document.getElementById(
+                  "bv-global-phone-panel",
+                );
+                const input = host.document
+                  .getElementById("bv-phone-frame")
+                  ?.contentDocument?.getElementById("sip-number");
+                if (!phonePanel || !input || input.disabled)
+                  throw new Error("Open and register your softphone first.");
+                phonePanel.hidden = false;
+                phonePanel.classList.remove("bv-collapsed");
+                input.value = phone;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+                modal("contact-details-modal").hide();
+                input.focus();
+              } catch (err) {
+                reportError(err);
+              }
             });
-          },{once:true});modal('contact-details-modal').hide();
-        });
-      }).catch(reportError);
-      const panel = root.querySelector('[data-crm-panel]');
+          if (data.message && data.accounts.length)
+            add("Start WhatsApp conversation", () => {
+              const details = $("contact-details-modal");
+              details.addEventListener(
+                "hidden.bs.modal",
+                () => {
+                  openContactWhatsApp(c, phone, data.accounts);
+                },
+                { once: true },
+              );
+              modal("contact-details-modal").hide();
+            });
+        })
+        .catch(reportError);
+      const panel = root.querySelector("[data-crm-panel]");
       let tabVersion = 0;
-      async function tab(kind,page=1) {
+      async function tab(kind, page = 1) {
         const t = ++tabVersion;
-        if(kind==='reminders') {
-          panel.textContent='Loading…';
+        if (kind === "reminders") {
+          panel.textContent = "Loading…";
           try {
-            const r=await window.apiRequest(`${API_URL}/${id}/reminders?page=${page}&perPage=10`);
-            if(t!==tabVersion||version!==profileVersion)return;
-            panel.innerHTML='<form data-reminder-form><label class="form-label">Follow-up note</label><textarea name="note" class="form-control" maxlength="1000" required></textarea><label class="form-label mt-2">Due date (local time)</label><input type="datetime-local" name="dueAt" class="form-control" required><button class="btn btn-primary mt-2">Schedule reminder</button></form><div data-reminder-list class="mt-3"></div>';
-            const form=panel.querySelector('form');form.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/reminders`,{method:'POST',body:JSON.stringify({note:form.elements.note.value,dueAt:new Date(form.elements.dueAt.value).toISOString()})});await tab(kind);}catch(err){reportError(err);}finally{b.disabled=false;}};
-            const list=panel.querySelector('[data-reminder-list]');
-            for(const item of r.data){const line=document.createElement('div');line.className='border-bottom py-2';line.textContent=`${item.note} • ${new Date(item.dueAt).toLocaleString()} • ${item.completedAt?'Completed':item.notifiedAt?'Notified':'Scheduled'}`;if(!item.completedAt){const b=document.createElement('button');b.className='btn btn-sm btn-outline-success ms-2';b.textContent='Complete';b.onclick=async()=>{b.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/reminders/${item.id}`,{method:'PATCH'});await tab(kind,page);}catch(err){reportError(err);b.disabled=false;}};line.append(b);}list.append(line);}
-            for(const [label,delta,disabled] of [['Previous',-1,page===1],['Next',1,page*10>=r.pagination.total]]){const b=document.createElement('button');b.className='btn btn-sm btn-light mt-2';b.textContent=label;b.disabled=disabled;b.onclick=()=>tab(kind,page+delta);list.append(b);}
-          }catch(err){if(t===tabVersion)panel.textContent=err.message;}return;
-        }
-        if(kind==='engagement') {
-          panel.textContent='Loading…';
-          try {const r=await window.apiRequest(`${API_URL}/${id}/engagement`);if(t!==tabVersion||version!==profileVersion)return;
-          panel.innerHTML=`<p>Marketing consent: <strong>${esc(r.data.marketingConsent)}</strong></p><p class="small text-muted">Campaigns require explicit opt-in; consent is checked again before sending.</p>`;
-          if(state.capabilities.update){const form=document.createElement('form');form.innerHTML='<label class="form-label">Consent</label><select name="status" class="form-select"><option>UNKNOWN</option><option>OPTED_IN</option><option>OPTED_OUT</option></select><label class="form-label mt-2">Evidence / reason</label><textarea name="reason" required maxlength="500" class="form-control"></textarea><button class="btn btn-primary mt-2">Save consent</button>';form.elements.status.value=r.data.marketingConsent;panel.append(form);form.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/engagement`,{method:'PUT',body:JSON.stringify(Object.fromEntries(new FormData(form)))});await tab(kind);}catch(err){reportError(err);}finally{b.disabled=false;}};}
-          }catch(err){if(t===tabVersion)panel.textContent=err.message;}return;
-        }
-        if(kind==='overview') {
-          panel.innerHTML = `<form data-crm-edit>${fields.map(([key,label])=>`<label class="form-label mt-2">${label}</label><input class="form-control" name="${key}" value="${esc(c[key]??'')}" ${key==='displayName'?'required maxlength="150"':''} ${key==='email'?'type="email"':''} ${state.capabilities.update?'':'readonly'}>`).join('')}${state.capabilities.update?'<button class="btn btn-primary mt-3" type="submit">Save changes</button>':''}</form>${(state.capabilities.update||state.capabilities.block)?`<div class="border-top mt-3 pt-3"><label class="form-label">Contact status</label><select class="form-select" data-crm-status>${(state.capabilities.block?['ACTIVE','ARCHIVED','BLOCKED']:['ACTIVE','ARCHIVED']).map(x=>`<option ${x===c.status?'selected':''}>${x}</option>`).join('')}</select><button class="btn btn-outline-secondary mt-2" data-crm-save-status>Apply status</button></div>`:''}`;
-          panel.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!state.capabilities.update)return;const btn=e.target.querySelector('button');btn.disabled=true;try{const data=Object.fromEntries(new FormData(e.target));for(const k of Object.keys(data))if(k!=='displayName'&&!data[k].trim())data[k]=null;await window.apiRequest(`${API_URL}/${id}`,{method:'PATCH',body:JSON.stringify(data)});window.BevatelToast.success('Contact updated');await loadContacts();await showContactDetails(id);}catch(err){reportError(err);}finally{btn.disabled=false;}};
-          const statusBtn=panel.querySelector('[data-crm-save-status]');if(statusBtn)statusBtn.onclick=async()=>{statusBtn.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/status`,{method:'POST',body:JSON.stringify({status:panel.querySelector('[data-crm-status]').value})});window.BevatelToast.success('Status updated');await loadContacts();await showContactDetails(id);}catch(err){reportError(err);}finally{statusBtn.disabled=false;}};
+            const r = await window.apiRequest(
+              `${API_URL}/${id}/reminders?page=${page}&perPage=10`,
+            );
+            if (t !== tabVersion || version !== profileVersion) return;
+            panel.innerHTML =
+              '<form data-reminder-form><label class="form-label">Follow-up note</label><textarea name="note" class="form-control" maxlength="1000" required></textarea><label class="form-label mt-2">Due date (local time)</label><input type="datetime-local" name="dueAt" class="form-control" required><button class="btn btn-primary mt-2">Schedule reminder</button></form><div data-reminder-list class="mt-3"></div>';
+            const form = panel.querySelector("form");
+            form.onsubmit = async (e) => {
+              e.preventDefault();
+              const b = e.submitter;
+              b.disabled = true;
+              try {
+                await window.apiRequest(`${API_URL}/${id}/reminders`, {
+                  method: "POST",
+                  body: JSON.stringify({
+                    note: form.elements.note.value,
+                    dueAt: new Date(form.elements.dueAt.value).toISOString(),
+                  }),
+                });
+                await tab(kind);
+              } catch (err) {
+                reportError(err);
+              } finally {
+                b.disabled = false;
+              }
+            };
+            const list = panel.querySelector("[data-reminder-list]");
+            for (const item of r.data) {
+              const line = document.createElement("div");
+              line.className = "border-bottom py-2";
+              line.textContent = `${item.note} • ${new Date(item.dueAt).toLocaleString()} • ${item.completedAt ? "Completed" : item.notifiedAt ? "Notified" : "Scheduled"}`;
+              if (!item.completedAt) {
+                const b = document.createElement("button");
+                b.className = "btn btn-sm btn-outline-success ms-2";
+                b.textContent = "Complete";
+                b.onclick = async () => {
+                  b.disabled = true;
+                  try {
+                    await window.apiRequest(
+                      `${API_URL}/${id}/reminders/${item.id}`,
+                      { method: "PATCH" },
+                    );
+                    await tab(kind, page);
+                  } catch (err) {
+                    reportError(err);
+                    b.disabled = false;
+                  }
+                };
+                line.append(b);
+              }
+              list.append(line);
+            }
+            for (const [label, delta, disabled] of [
+              ["Previous", -1, page === 1],
+              ["Next", 1, page * 10 >= r.pagination.total],
+            ]) {
+              const b = document.createElement("button");
+              b.className = "btn btn-sm btn-light mt-2";
+              b.textContent = label;
+              b.disabled = disabled;
+              b.onclick = () => tab(kind, page + delta);
+              list.append(b);
+            }
+          } catch (err) {
+            if (t === tabVersion) panel.textContent = err.message;
+          }
           return;
         }
-        panel.innerHTML='<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-6"></span></div>';
+        if (kind === "engagement") {
+          panel.textContent = "Loading…";
+          try {
+            const r = await window.apiRequest(`${API_URL}/${id}/engagement`);
+            if (t !== tabVersion || version !== profileVersion) return;
+            panel.innerHTML = `<p>Marketing consent: <strong>${esc(r.data.marketingConsent)}</strong></p><p class="small text-muted">Campaigns require explicit opt-in; consent is checked again before sending.</p>`;
+            if (state.capabilities.update) {
+              const form = document.createElement("form");
+              form.innerHTML =
+                '<label class="form-label">Consent</label><select name="status" class="form-select"><option>UNKNOWN</option><option>OPTED_IN</option><option>OPTED_OUT</option></select><label class="form-label mt-2">Evidence / reason</label><textarea name="reason" required maxlength="500" class="form-control"></textarea><button class="btn btn-primary mt-2">Save consent</button>';
+              form.elements.status.value = r.data.marketingConsent;
+              panel.append(form);
+              form.onsubmit = async (e) => {
+                e.preventDefault();
+                const b = e.submitter;
+                b.disabled = true;
+                try {
+                  await window.apiRequest(`${API_URL}/${id}/engagement`, {
+                    method: "PUT",
+                    body: JSON.stringify(
+                      Object.fromEntries(new FormData(form)),
+                    ),
+                  });
+                  await tab(kind);
+                } catch (err) {
+                  reportError(err);
+                } finally {
+                  b.disabled = false;
+                }
+              };
+            }
+          } catch (err) {
+            if (t === tabVersion) panel.textContent = err.message;
+          }
+          return;
+        }
+        if (kind === "overview") {
+          panel.innerHTML = `<form data-crm-edit class="ct-profile-edit">${fields.map(([key, label]) => `<label class="ct-profile-field"><span class="form-label">${label}</span><input class="form-control" name="${key}" value="${esc(c[key] ?? "")}" ${key === "displayName" ? 'required maxlength="150"' : ""} ${key === "email" ? 'type="email"' : ""} ${state.capabilities.update ? "" : "readonly"}></label>`).join("")}${state.capabilities.update ? '<button class="btn btn-primary mt-3" type="submit">Save changes</button>' : ""}</form>${state.capabilities.update || state.capabilities.block ? `<div class="border-top mt-3 pt-3"><label class="form-label">Contact status</label><select class="form-select" data-crm-status>${(state.capabilities.block ? ["ACTIVE", "ARCHIVED", "BLOCKED"] : ["ACTIVE", "ARCHIVED"]).map((x) => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select><button class="btn btn-outline-secondary mt-2" data-crm-save-status>Apply status</button></div>` : ""}`;
+          panel.querySelector("form").onsubmit = async (e) => {
+            e.preventDefault();
+            if (!state.capabilities.update) return;
+            const btn = e.target.querySelector("button");
+            btn.disabled = true;
+            try {
+              const data = Object.fromEntries(new FormData(e.target));
+              for (const k of Object.keys(data))
+                if (k !== "displayName" && !data[k].trim()) data[k] = null;
+              await window.apiRequest(`${API_URL}/${id}`, {
+                method: "PATCH",
+                body: JSON.stringify(data),
+              });
+              window.BevatelToast.success("Contact updated");
+              await loadContacts();
+              await showContactDetails(id);
+            } catch (err) {
+              reportError(err);
+            } finally {
+              btn.disabled = false;
+            }
+          };
+          const statusBtn = panel.querySelector("[data-crm-save-status]");
+          if (statusBtn)
+            statusBtn.onclick = async () => {
+              statusBtn.disabled = true;
+              try {
+                await window.apiRequest(`${API_URL}/${id}/status`, {
+                  method: "POST",
+                  body: JSON.stringify({
+                    status: panel.querySelector("[data-crm-status]").value,
+                  }),
+                });
+                window.BevatelToast.success("Status updated");
+                await loadContacts();
+                await showContactDetails(id);
+              } catch (err) {
+                reportError(err);
+              } finally {
+                statusBtn.disabled = false;
+              }
+            };
+          return;
+        }
+        panel.innerHTML =
+          '<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-6"></span></div>';
         try {
-          const r=await window.apiRequest(`${API_URL}/${id}/${['notes','activities'].includes(kind)?kind:'history/'+kind}?page=${page}&perPage=10`,{showErrors:false});if(t!==tabVersion||version!==profileVersion)return;
-          if(kind==='statistics'){panel.innerHTML=Object.entries(r.data).map(([k,v])=>`<div class="contact-detail-row"><span>${esc(k)}</span><strong>${esc(v??'Not permitted')}</strong></div>`).join('');return;}
-          panel.innerHTML=(r.data.length?r.data.map(x=>`<div class="border-bottom py-2">${kind==='activities'?`<strong>${esc(x.kind)}</strong><div>${esc(x.detail)}</div><small>${esc(x.actorId)}</small>`:kind==='notes'?`<div style="white-space:pre-wrap">${esc(x.body)}</div>${x.canEdit?`<button class="btn btn-sm btn-light" data-note-edit="${esc(x.id)}">Edit note</button>`:''}`:kind==='labels'?esc(x.label.name):kind==='calls'?`${esc(x.direction)} · ${esc(x.status)} · ${esc(x.caller)} → ${esc(x.callee)} · ${esc(x.talkSeconds??0)}s`:`${esc(x.channel)} · ${esc(x.status)} · ${esc(x.subject??'')} <a href="/admin/conversations?conversationId=${encodeURIComponent(x.id)}">Open</a>`}${x.createdAt?`<div class="small text-muted">${esc(new Date(x.createdAt).toLocaleString())}</div>`:''}</div>`).join(''):'<p class="text-muted">No records</p>')+`<div class="d-flex gap-2 mt-3"><button class="btn btn-light" data-prev ${page<=1?'disabled':''}>Previous</button><span class="align-self-center">${page} / ${Math.max(1,Math.ceil(r.pagination.total/10))}</span><button class="btn btn-light" data-next ${page*10>=r.pagination.total?'disabled':''}>Next</button></div>`;
-          panel.querySelector('[data-prev]').onclick=()=>tab(kind,page-1);panel.querySelector('[data-next]').onclick=()=>tab(kind,page+1);
-          if(kind==='notes'&&state.capabilities.update){
-            const form=document.createElement('form');form.className='mt-3';form.innerHTML='<label class="form-label">Internal note</label><textarea class="form-control" name="body" required maxlength="5000" rows="3"></textarea><button class="btn btn-primary mt-2">Save note</button> <button type="button" class="btn btn-light mt-2" data-cancel>New note</button>';panel.append(form);let editing='';
-            panel.querySelectorAll('[data-note-edit]').forEach(b=>b.onclick=()=>{editing=b.dataset.noteEdit;form.elements.body.value=r.data.find(x=>x.id===editing).body;form.elements.body.focus();});form.querySelector('[data-cancel]').onclick=()=>{editing='';form.reset();};
-            form.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/notes${editing?'/'+encodeURIComponent(editing):''}`,{method:editing?'PATCH':'POST',body:JSON.stringify({body:form.elements.body.value})});await tab('notes',1);}catch(err){reportError(err);}finally{b.disabled=false;}};
-          }else if(kind==='notes'){panel.querySelectorAll('[data-note-edit]').forEach(b=>b.remove());}
-          if(kind==='labels'&&state.capabilities.manageLabels){const form=document.createElement('form');form.className='mt-3';form.innerHTML='<label class="form-label">Label</label><select class="form-select" name="labelId" required><option value="">Select label</option></select><button class="btn btn-outline-primary mt-2" name="assign" value="true">Assign</button> <button class="btn btn-outline-secondary mt-2" name="assign" value="false">Remove</button>';panel.append(form);window.apiRequest("/api/labels",{showErrors:false}).then(result=>{for(const l of result.data){const opt=document.createElement("option");opt.value=l.id;opt.textContent=l.name;form.elements.labelId.append(opt);}}).catch(reportError);form.onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/labels/${encodeURIComponent(form.elements.labelId.value.trim())}`,{method:'PUT',body:JSON.stringify({assigned:btn.value==='true'})});await tab(kind,page);}catch(err){reportError(err);}finally{btn.disabled=false;}};}
-        }catch(err){if(t===tabVersion&&version===profileVersion)panel.textContent=err.status===403?'Permission denied':err.message;}
+          const r = await window.apiRequest(
+            `${API_URL}/${id}/${["notes", "activities"].includes(kind) ? kind : "history/" + kind}?page=${page}&perPage=10`,
+            { showErrors: false },
+          );
+          if (t !== tabVersion || version !== profileVersion) return;
+          if (kind === "statistics") {
+            panel.innerHTML = Object.entries(r.data)
+              .map(
+                ([k, v]) =>
+                  `<div class="contact-detail-row"><span>${esc(k)}</span><strong>${esc(v ?? "Not permitted")}</strong></div>`,
+              )
+              .join("");
+            return;
+          }
+          panel.innerHTML =
+            (r.data.length
+              ? r.data
+                  .map(
+                    (x) =>
+                      `<div class="border-bottom py-2">${kind === "activities" ? `<strong>${esc(x.kind)}</strong><div>${esc(x.detail)}</div><small>${esc(x.actorId)}</small>` : kind === "notes" ? `<div style="white-space:pre-wrap">${esc(x.body)}</div>${x.canEdit ? `<button class="btn btn-sm btn-light" data-note-edit="${esc(x.id)}">Edit note</button>` : ""}` : kind === "labels" ? esc(x.label.name) : kind === "calls" ? `${esc(x.direction)} · ${esc(x.status)} · ${esc(x.caller)} → ${esc(x.callee)} · ${esc(x.talkSeconds ?? 0)}s` : `${esc(x.channel)} · ${esc(x.status)} · ${esc(x.subject ?? "")} <a href="/admin/conversations?conversationId=${encodeURIComponent(x.id)}">Open</a>`}${x.createdAt ? `<div class="small text-muted">${esc(new Date(x.createdAt).toLocaleString())}</div>` : ""}</div>`,
+                  )
+                  .join("")
+              : '<p class="text-muted">No records</p>') +
+            `<div class="d-flex gap-2 mt-3"><button class="btn btn-light" data-prev ${page <= 1 ? "disabled" : ""}>Previous</button><span class="align-self-center">${page} / ${Math.max(1, Math.ceil(r.pagination.total / 10))}</span><button class="btn btn-light" data-next ${page * 10 >= r.pagination.total ? "disabled" : ""}>Next</button></div>`;
+          panel.querySelector("[data-prev]").onclick = () =>
+            tab(kind, page - 1);
+          panel.querySelector("[data-next]").onclick = () =>
+            tab(kind, page + 1);
+          if (kind === "notes" && state.capabilities.update) {
+            const form = document.createElement("form");
+            form.className = "mt-3";
+            form.innerHTML =
+              '<label class="form-label">Internal note</label><textarea class="form-control" name="body" required maxlength="5000" rows="3"></textarea><button class="btn btn-primary mt-2">Save note</button> <button type="button" class="btn btn-light mt-2" data-cancel>New note</button>';
+            panel.append(form);
+            let editing = "";
+            panel.querySelectorAll("[data-note-edit]").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  editing = b.dataset.noteEdit;
+                  form.elements.body.value = r.data.find(
+                    (x) => x.id === editing,
+                  ).body;
+                  form.elements.body.focus();
+                }),
+            );
+            form.querySelector("[data-cancel]").onclick = () => {
+              editing = "";
+              form.reset();
+            };
+            form.onsubmit = async (e) => {
+              e.preventDefault();
+              const b = e.submitter;
+              b.disabled = true;
+              try {
+                await window.apiRequest(
+                  `${API_URL}/${id}/notes${editing ? "/" + encodeURIComponent(editing) : ""}`,
+                  {
+                    method: editing ? "PATCH" : "POST",
+                    body: JSON.stringify({ body: form.elements.body.value }),
+                  },
+                );
+                await tab("notes", 1);
+              } catch (err) {
+                reportError(err);
+              } finally {
+                b.disabled = false;
+              }
+            };
+          } else if (kind === "notes") {
+            panel
+              .querySelectorAll("[data-note-edit]")
+              .forEach((b) => b.remove());
+          }
+          if (kind === "labels" && state.capabilities.manageLabels) {
+            const form = document.createElement("form");
+            form.className = "mt-3";
+            form.innerHTML =
+              '<label class="form-label">Label</label><select class="form-select" name="labelId" required><option value="">Select label</option></select><button class="btn btn-outline-primary mt-2" name="assign" value="true">Assign</button> <button class="btn btn-outline-secondary mt-2" name="assign" value="false">Remove</button>';
+            panel.append(form);
+            window
+              .apiRequest("/api/labels", { showErrors: false })
+              .then((result) => {
+                for (const l of result.data) {
+                  const opt = document.createElement("option");
+                  opt.value = l.id;
+                  opt.textContent = l.name;
+                  form.elements.labelId.append(opt);
+                }
+              })
+              .catch(reportError);
+            form.onsubmit = async (e) => {
+              e.preventDefault();
+              const btn = e.submitter;
+              btn.disabled = true;
+              try {
+                await window.apiRequest(
+                  `${API_URL}/${id}/labels/${encodeURIComponent(form.elements.labelId.value.trim())}`,
+                  {
+                    method: "PUT",
+                    body: JSON.stringify({ assigned: btn.value === "true" }),
+                  },
+                );
+                await tab(kind, page);
+              } catch (err) {
+                reportError(err);
+              } finally {
+                btn.disabled = false;
+              }
+            };
+          }
+        } catch (err) {
+          if (t === tabVersion && version === profileVersion)
+            panel.textContent =
+              err.status === 403 ? "Permission denied" : err.message;
+        }
       }
-      root.querySelectorAll('[data-crm-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.crmTab));tab('overview');
-    }catch(err){if(version===profileVersion)root.textContent=err.message;reportError(err);}
+      root.querySelectorAll("[data-crm-tab]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            root.querySelectorAll("[data-crm-tab]").forEach((x) => {
+              x.classList.toggle("active", x === b);
+              x.setAttribute("aria-pressed", String(x === b));
+            });
+            tab(b.dataset.crmTab);
+          }),
+      );
+      root.querySelector("[data-crm-tab=overview]").click();
+    } catch (err) {
+      if (version === profileVersion) root.textContent = err.message;
+      reportError(err);
+    }
+  }
+  // Approved templates are loaded from the existing WABA template management API.
+  function openContactWhatsApp(contact, phone, accounts) {
+    const esc = escapeHtml;
+    let templates = [],
+      fields = [],
+      selected = null,
+      cursor = null,
+      stack = [],
+      generation = 0,
+      busy = false,
+      sending = false,
+      supported = false;
+    const el = actionDialog(
+      "Send WhatsApp message",
+      `<div class="ct-wa-recipient"><strong>${esc(contact.name)}</strong><span>${esc(phone)}</span></div><div class="ct-wa-grid"><div><label class="form-label">WhatsApp account<select name="channelAccountId" class="form-select">${accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")}</select></label><label class="form-label d-block mt-3">Message type<select name="mode" class="form-select"><option value="TEMPLATE">Approved template</option><option value="TEXT">Text (24-hour window)</option></select></label><section data-template-area><label class="form-label d-block mt-3">Search template name<input name="search" class="form-control" placeholder="Exact template name"></label><button type="button" class="btn btn-outline-primary btn-sm" data-search>Search / refresh</button><label class="form-label d-block mt-3">Approved template<select name="template" class="form-select"></select></label><div class="d-flex gap-2 mb-3"><button type="button" class="btn btn-light btn-sm" data-prev>Previous</button><button type="button" class="btn btn-light btn-sm" data-next>Next</button></div><div data-fields></div></section><section data-text-area hidden><label class="form-label d-block">Message<textarea name="body" class="form-control" rows="5" maxlength="4096"></textarea></label></section><p class="small mt-3" role="status" data-status></p></div><div class="ct-wa-preview"><div class="ct-wa-preview-title">WhatsApp preview</div><div data-preview class="ct-wa-bubble"></div></div></div>`,
+      async (form, out, m) => {
+        if (sending || busy) return;
+        const payload = {
+          channelAccountId: form.elements.channelAccountId.value,
+          phone,
+          displayName: contact.name,
+          mode: form.elements.mode.value,
+        };
+        if (payload.mode === "TEMPLATE") {
+          if (!selected || !supported)
+            throw new Error("Select a supported approved template.");
+          payload.templateId = String(selected.id);
+          payload.templateName = selected.name;
+          payload.templateLanguage = selected.language;
+          const groups = new Map();
+          for (const f of fields) {
+            const value = f.input.value.trim();
+            if (!value) throw new Error("Fill all template parameters.");
+            if (f.media && !/^https:\/\//i.test(value))
+              throw new Error("Media requires a public HTTPS URL.");
+            const key = f.type + ":" + (f.index ?? "");
+            if (!groups.has(key))
+              groups.set(key, {
+                type: f.type,
+                ...(f.type === "button"
+                  ? { sub_type: "url", index: String(f.index) }
+                  : {}),
+                parameters: [],
+              });
+            groups
+              .get(key)
+              .parameters.push(
+                f.media
+                  ? { type: f.media, [f.media]: { link: value } }
+                  : {
+                      type: "text",
+                      text: value,
+                      ...(f.named ? { parameter_name: f.token } : {}),
+                    },
+              );
+          }
+          payload.templateComponents = [...groups.values()];
+        } else {
+          payload.body = form.elements.body.value.trim();
+          if (!payload.body) throw new Error("Message required.");
+        }
+        sending = true;
+        sync();
+        form
+          .querySelectorAll("input,select,textarea,button")
+          .forEach((x) => (x.disabled = true));
+        try {
+          const r = await window.apiRequest(
+            "/api/whatsapp/start-conversation",
+            { method: "POST", body: JSON.stringify(payload) },
+          );
+          m.hide();
+          window.BevatelToast.success("Message accepted");
+          location.href =
+            "/admin/conversations?conversationId=" +
+            encodeURIComponent(r.data.conversation.id);
+        } catch (e) {
+          out.textContent = e.message;
+          throw e;
+        } finally {
+          sending = false;
+          form
+            .querySelectorAll("input,select,textarea,button")
+            .forEach((x) => (x.disabled = false));
+          sync();
+        }
+      },
+    );
+    el.classList.add("ct-wa-modal");
+    el.querySelector(".modal-dialog").classList.add(
+      "modal-xl",
+      "modal-dialog-centered",
+      "modal-dialog-scrollable",
+    );
+    const form = el.querySelector("form"),
+      q = (s) => form.querySelector(s),
+      account = form.elements.channelAccountId,
+      mode = form.elements.mode,
+      select = form.elements.template,
+      status = q("[data-status]"),
+      submit = q("[type=submit]");
+    submit.textContent = "Send message";
+    function sync() {
+      const text = mode.value === "TEXT";
+      q("[data-template-area]").hidden = text;
+      q("[data-text-area]").hidden = !text;
+      form.elements.body.required = text;
+      select.required = !text;
+      fields.forEach((f) => {
+        f.input.required = !text;
+        f.input.disabled = text;
+      });
+      submit.disabled = sending || (!text && (busy || !selected || !supported));
+      q("[data-prev]").disabled = busy || !stack.length;
+      q("[data-next]").disabled = busy || !cursor;
+    }
+    function preview() {
+      const box = q("[data-preview]");
+      box.replaceChildren();
+      if (mode.value === "TEXT") {
+        box.textContent = form.elements.body.value || "Your message";
+        return;
+      }
+      if (!selected) {
+        box.textContent = "Select an approved template";
+        return;
+      }
+      for (const c of selected.components ?? []) {
+        const line = document.createElement("div");
+        line.className = "ct-wa-preview-" + String(c.type).toLowerCase();
+        line.textContent = (c.text ?? "").replace(
+          /\{\{\s*([^{}]+?)\s*\}\}/g,
+          (m, k) =>
+            fields.find(
+              (f) => f.type === c.type.toLowerCase() && f.token === k.trim(),
+            )?.input.value || m,
+        );
+        if (c.type === "HEADER" && c.format !== "TEXT")
+          line.textContent = "[" + c.format + " header]";
+        if (c.type === "BUTTONS")
+          for (const b of c.buttons ?? []) {
+            const button = document.createElement("div");
+            button.className = "ct-wa-preview-button";
+            button.textContent = b.text ?? b.type;
+            line.append(button);
+          }
+        box.append(line);
+      }
+    }
+    function choose() {
+      selected = templates.find((t) => String(t.id) === select.value) || null;
+      fields = [];
+      supported = !!selected;
+      q("[data-fields]").replaceChildren();
+      function add(type, token, opts = {}) {
+        const label = document.createElement("label");
+        label.className = "form-label d-block mb-3";
+        label.textContent = opts.media
+          ? `${opts.media} header URL`
+          : type === "button"
+            ? `Button ${opts.index + 1} URL suffix`
+            : `${type} · ${token}`;
+        const input = document.createElement("input");
+        input.className = "form-control";
+        input.maxLength = opts.media ? 2048 : 1024;
+        input.required = true;
+        input.type = opts.media ? "url" : "text";
+        label.append(input);
+        q("[data-fields]").append(label);
+        fields.push({ type, token, input, ...opts });
+        input.oninput = preview;
+      }
+      for (const c of selected?.components ?? []) {
+        const type = String(c.type).toLowerCase();
+        if (type === "header" && c.format !== "TEXT") {
+          const media = String(c.format).toLowerCase();
+          if (["image", "video", "document"].includes(media))
+            add(type, "media", { media });
+          else supported = false;
+          continue;
+        }
+        if (type === "buttons") {
+          for (const [index, b] of (c.buttons ?? []).entries()) {
+            if (b.type === "URL") {
+              const matches = [
+                ...(b.url ?? "").matchAll(/\{\{\s*(\d+)\s*\}\}/g),
+              ];
+              if (
+                matches.length === 1 &&
+                matches[0][1] === "1" &&
+                /\{\{\s*1\s*\}\}$/.test(b.url ?? "")
+              )
+                add("button", "1", { index });
+              else if (/\{\{/.test(b.url ?? "")) supported = false;
+            } else if (!["QUICK_REPLY", "PHONE_NUMBER"].includes(b.type))
+              supported = false;
+          }
+          continue;
+        }
+        if (!["header", "body", "footer"].includes(type)) {
+          supported = false;
+          continue;
+        }
+        const text = c.text ?? "",
+          named = selected.parameter_format === "NAMED";
+        const re = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
+        let tokens = [...new Set([...text.matchAll(re)].map((m) => m[1]))];
+        if (
+          /\{\{/.test(text.replace(re, "")) ||
+          (tokens.length && type === "footer")
+        )
+          supported = false;
+        if (!named) {
+          tokens.sort((a, b) => Number(a) - Number(b));
+          if (tokens.some((t, i) => t !== String(i + 1))) supported = false;
+        } else if (tokens.some((t) => !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(t)))
+          supported = false;
+        for (const token of tokens) add(type, token, { named });
+      }
+      status.textContent = selected
+        ? supported
+          ? "Fill the required variables before sending."
+          : "Unsupported template component. Sending is disabled."
+        : cursor
+          ? "No approved templates on this page. Try Next."
+          : "No approved template selected.";
+      sync();
+      preview();
+    }
+    async function load(after = null) {
+      const ticket = ++generation;
+      busy = true;
+      templates = [];
+      select.replaceChildren();
+      choose();
+      status.textContent = "Loading approved templates…";
+      try {
+        const params = new URLSearchParams();
+        if (after) params.set("after", after);
+        if (form.elements.search.value.trim())
+          params.set("name", form.elements.search.value.trim());
+        const r = await window.apiRequest(
+          "/api/meta/template-management/send-accounts/" +
+            encodeURIComponent(account.value) +
+            "?" +
+            params,
+          { showErrors: false },
+        );
+        if (ticket !== generation) return;
+        templates = (r.data ?? []).filter((t) => t.status === "APPROVED");
+        cursor = r.after ?? null;
+        select.add(new Option("Select template", ""));
+        for (const t of templates)
+          select.add(new Option(`${t.name} · ${t.language}`, String(t.id)));
+      } catch (e) {
+        if (ticket === generation) {
+          cursor = null;
+          status.textContent = e.message;
+          return;
+        }
+      } finally {
+        if (ticket === generation) {
+          busy = false;
+          sync();
+        }
+      }
+      if (ticket === generation) choose();
+    }
+    function reset() {
+      stack = [];
+      cursor = null;
+      load();
+    }
+    let currentCursor = null;
+    function first() {
+      currentCursor = null;
+      reset();
+    }
+    account.onchange = first;
+    q("[data-search]").onclick = first;
+    q("[data-next]").onclick = () => {
+      if (cursor) {
+        stack.push(currentCursor);
+        currentCursor = cursor;
+        load(currentCursor);
+      }
+    };
+    q("[data-prev]").onclick = () => {
+      if (stack.length) {
+        currentCursor = stack.pop();
+        load(currentCursor);
+      }
+    };
+    select.onchange = choose;
+    mode.onchange = () => {
+      sync();
+      preview();
+    };
+    form.elements.body.oninput = preview;
+    el.addEventListener("hidden.bs.modal", () => generation++, { once: true });
+    first();
   }
   function actionDialog(title, content, submit) {
-    const el=document.createElement('div');el.className='modal fade';el.tabIndex=-1;
-    el.innerHTML=`<div class="modal-dialog"><form class="modal-content"><div class="modal-header"><h5 class="modal-title">${title}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">${content}<pre class="small mt-3" style="white-space:pre-wrap" data-result></pre></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-primary" type="submit">Apply</button></div></form></div>`;
-    document.body.append(el);const m=bootstrap.Modal.getOrCreateInstance(el);el.addEventListener('hidden.bs.modal',()=>{m.dispose();el.remove();},{once:true});
-    el.querySelector('form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await submit(e.target,el.querySelector('[data-result]'),m); }catch(err){reportError(err);}finally{btn.disabled=false;}};m.show();return el;
+    const el = document.createElement("div");
+    el.className = "modal fade";
+    el.tabIndex = -1;
+    el.innerHTML = `<div class="modal-dialog"><form class="modal-content"><div class="modal-header"><h5 class="modal-title">${title}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">${content}<pre class="small mt-3" style="white-space:pre-wrap" data-result></pre></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-primary" type="submit">Apply</button></div></form></div>`;
+    document.body.append(el);
+    const m = bootstrap.Modal.getOrCreateInstance(el);
+    el.addEventListener(
+      "hidden.bs.modal",
+      () => {
+        m.dispose();
+        el.remove();
+      },
+      { once: true },
+    );
+    el.querySelector("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = e.submitter;
+      btn.disabled = true;
+      try {
+        await submit(e.target, el.querySelector("[data-result]"), m);
+      } catch (err) {
+        reportError(err);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    m.show();
+    return el;
   }
-  let segmentPage=1;
-  function selectSegment(id){state.segmentId=id;state.currentPage=1;state.totalKnown=false;loadContacts();loadSegments();}
-  async function loadSegments(){try{const r=await window.apiRequest(`${API_URL}/segments?page=${segmentPage}&perPage=10`);const root=$("tags-container");root.querySelectorAll('[data-segment-ui]').forEach(e=>e.remove());root.querySelector('[data-tag]').classList.toggle('active',!state.segmentId);for(const item of r.data){const row=document.createElement('div');row.dataset.segmentUi='1';row.className='d-flex gap-1';const b=document.createElement('button');b.className='contact-tag flex-grow-1'+(state.segmentId===item.id?' active':'');b.textContent=item.name;b.onclick=()=>selectSegment(item.id);row.append(b);if(state.capabilities.update){const edit=document.createElement('button');edit.className='btn btn-sm btn-light';edit.textContent='⋯';edit.title='Edit segment';edit.onclick=()=>segmentEditor(item);row.append(edit);}root.append(row);}const nav=document.createElement('div');nav.dataset.segmentUi='1';nav.className='d-flex gap-1';for(const [label,delta,disabled] of [['Previous',-1,segmentPage===1],['Next',1,segmentPage*10>=r.pagination.total]]){const b=document.createElement('button');b.className='btn btn-sm btn-light';b.textContent=label;b.disabled=disabled;b.onclick=()=>{segmentPage+=delta;loadSegments();};nav.append(b);}root.append(nav);}catch(e){reportError(e);}}
-  function segmentEditor(item){if(!state.capabilities.update)return;const dialog=actionDialog(item?'Edit segment':'Add segment',`<label class="form-label">Name</label><input name="name" class="form-control" required maxlength="100" value="${escapeHtml(item?.name||'')}"><label class="form-label mt-2">Match</label><select name="mode" class="form-select"><option>AND</option><option ${item?.rules.mode==='OR'?'selected':''}>OR</option></select><div data-rules></div><button type="button" class="btn btn-light mt-2" data-add-rule>Add condition</button>${item?'<label class="d-block mt-3"><input type="checkbox" name="remove"> Delete this segment</label>':''}`,async(form,_out,m)=>{if(item&&form.elements.remove.checked){await window.apiRequest(`${API_URL}/segments/${item.id}`,{method:'DELETE'});if(state.segmentId===item.id)selectSegment('');}else{const conditions=[...form.querySelectorAll('[data-rule]')].map(row=>({field:row.querySelector('select').value,value:row.querySelector('input').value}));await window.apiRequest(`${API_URL}/segments${item?'/'+item.id:''}`,{method:item?'PATCH':'POST',body:JSON.stringify({name:form.elements.name.value,rules:{mode:form.elements.mode.value,conditions}})});}m.hide();segmentPage=1;await loadSegments();await loadContacts();});const form=dialog.querySelector('form');if(!form)return;const root=form.querySelector('[data-rules]');if(!root)return;function add(c={field:'status',value:'ACTIVE'}){if(root.children.length>=10)return;const row=document.createElement('div');row.dataset.rule='1';row.className='d-flex gap-2 mt-2';row.innerHTML=`<select class="form-select" aria-label="Field">${['status','displayName','company','phone','email','channel'].map(f=>`<option ${f===c.field?'selected':''}>${f}</option>`).join('')}</select><input class="form-control" aria-label="Value" required maxlength="150" value="${escapeHtml(c.value)}"><button type="button" class="btn btn-light" aria-label="Remove condition">×</button>`;row.querySelector('button').onclick=()=>{if(root.children.length>1)row.remove();};root.append(row);}for(const c of item?.rules.conditions||[{field:'status',value:'ACTIVE'}])add(c);form.querySelector('[data-add-rule]').onclick=()=>add();}
-  function exportContacts(){actionDialog('Export contacts','<label class="form-label">Scope</label><select name="scope" class="form-select"><option value="filtered">All matching filters</option><option value="selected">Selected contacts</option></select>',async(form,_out,m)=>{
-    if(state.segmentId&&form.elements.scope.value!=='selected')throw new Error('Select contacts or return to All Contacts before exporting');
-    const selected=form.elements.scope.value==='selected';if(selected&&!state.selectedIds.size)throw new Error('Select contacts first');
-    const body=selected?{contactIds:[...state.selectedIds]}:{search:state.search||undefined,status:state.status||undefined};
-    const blob=await window.apiRequest(`${API_URL}/export-csv`,{method:'POST',body:JSON.stringify(body),responseType:'blob'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='contacts.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);m.hide();
-  });}
-  function parseCsv(text){const rows=[];let row=[],field='',quoted=false; text=text.replace(/^\uFEFF/,'');for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else if(quoted||!field)quoted=!quoted;else throw new Error('Invalid CSV quote');}else if(!quoted&&(c===','||c==='\n'||c==='\r')){row.push(field);field='';if(c!==','){if(c==='\r'&&text[i+1]==='\n')i++;if(row.some(x=>x.trim()))rows.push(row);row=[];}}else field+=c;}if(quoted)throw new Error('Unclosed CSV quote');row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;}
-  function importContacts(){let rows=null;actionDialog('Advanced import','<p>CSV or XLSX, maximum 2,000 rows. Select column mapping after reading the file.</p><input class="form-control" name="file" type="file" accept=".csv,.xlsx" required><div data-map></div>',async(form,out,m)=>{
-    if(!rows){const file=form.elements.file.files[0];if(!file||file.size>1000000)throw new Error('Maximum 1 MB');let header,data;if(/\.xlsx$/i.test(file.name)){const payload=new FormData();payload.append("file",file);const r=await window.apiRequest(`${API_URL}/imports/preview-xlsx`,{method:"POST",body:payload});({header,rows:data}=r.data);}else{[header,...data]=parseCsv(await file.text());}if(!header||!data.length||data.length>2000||data.some(r=>r.length!==header.length))throw new Error('Invalid CSV');rows=data;for(const key of ['displayName','phone','email','company']){const label=document.createElement('label');label.className='form-label d-block mt-2';label.textContent=key;const select=document.createElement('select');select.className='form-select';select.name=key;select.add(new Option('Ignore','-1'));header.forEach((h,i)=>select.add(new Option(h,String(i))));select.value=String(header.indexOf(key));label.append(select);form.querySelector('[data-map]').append(label);}form.elements.file.disabled=true;out.textContent='Choose mapping, then Apply again';return;}
-    const mapped=rows.map(r=>Object.fromEntries(['displayName','phone','email','company'].map(k=>[k,r[Number(form.elements[k].value)]?.trim()||null])));await window.apiRequest(`${API_URL}/imports`,{method:'POST',body:JSON.stringify({rows:mapped})});m.hide();window.BevatelToast.success('Import queued');
-  });}
-  function importHistory(){let page=1;const el=actionDialog('Import history','<div data-history></div><button type="button" class="btn btn-light" data-prev>Previous</button> <button type="button" class="btn btn-light" data-next>Next</button>',async()=>refresh());async function refresh(){const r=await window.apiRequest(`${API_URL}/imports?page=${page}&perPage=10`);const root=el.querySelector('[data-history]');root.replaceChildren();for(const job of r.data){const line=document.createElement('div');line.className='border-bottom py-2';line.textContent=`${job.status}: ${job.processed}/${job.total} • Created ${job.created}`;const b=document.createElement('button');b.type='button';b.className='btn btn-sm btn-light ms-2';b.textContent='Errors';b.onclick=async()=>{try{const blob=await window.apiRequest(`${API_URL}/imports/${job.id}/errors`,{responseType:'blob'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='import-errors.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){reportError(e);}};line.append(b);root.append(line);}el.querySelector('[data-prev]').disabled=page===1;el.querySelector('[data-next]').disabled=page*10>=r.pagination.total;}el.querySelector('[data-prev]').onclick=()=>{page--;refresh().catch(reportError);};el.querySelector('[data-next]').onclick=()=>{page++;refresh().catch(reportError);};refresh().catch(reportError);const timer=setInterval(()=>refresh().catch(reportError),5000);el.addEventListener('hidden.bs.modal',()=>clearInterval(timer),{once:true});}
-  function bulkStatus(){actionDialog('Update selected contacts','<p>Apply status to selected contacts.</p><select class="form-select" name="status"><option value="ARCHIVED">Archive</option><option value="ACTIVE">Restore</option></select>',async(form,_out,m)=>{const r=await window.apiRequest(`${API_URL}/bulk-status`,{method:'POST',body:JSON.stringify({contactIds:[...state.selectedIds],status:form.elements.status.value})});window.BevatelToast.success(`${r.data.updated} contacts updated`);m.hide();await loadContacts();});}
+  let segmentPage = 1;
+  function selectSegment(id) {
+    state.segmentId = id;
+    state.currentPage = 1;
+    state.totalKnown = false;
+    loadContacts();
+    loadSegments();
+  }
+  async function loadSegments() {
+    try {
+      const r = await window.apiRequest(
+        `${API_URL}/segments?page=${segmentPage}&perPage=10`,
+      );
+      const root = $("tags-container");
+      root.querySelectorAll("[data-segment-ui]").forEach((e) => e.remove());
+      root
+        .querySelector("[data-tag]")
+        .classList.toggle("active", !state.segmentId);
+      for (const item of r.data) {
+        const row = document.createElement("div");
+        row.dataset.segmentUi = "1";
+        row.className = "d-flex gap-1";
+        const b = document.createElement("button");
+        b.className =
+          "contact-tag flex-grow-1" +
+          (state.segmentId === item.id ? " active" : "");
+        b.textContent = item.name;
+        b.onclick = () => selectSegment(item.id);
+        row.append(b);
+        if (state.capabilities.update) {
+          const edit = document.createElement("button");
+          edit.className = "btn btn-sm btn-light";
+          edit.textContent = "⋯";
+          edit.title = "Edit segment";
+          edit.onclick = () => segmentEditor(item);
+          row.append(edit);
+        }
+        root.append(row);
+      }
+      const nav = document.createElement("div");
+      nav.dataset.segmentUi = "1";
+      nav.className = "d-flex gap-1";
+      for (const [label, delta, disabled] of [
+        ["Previous", -1, segmentPage === 1],
+        ["Next", 1, segmentPage * 10 >= r.pagination.total],
+      ]) {
+        const b = document.createElement("button");
+        b.className = "btn btn-sm btn-light";
+        b.textContent = label;
+        b.disabled = disabled;
+        b.onclick = () => {
+          segmentPage += delta;
+          loadSegments();
+        };
+        nav.append(b);
+      }
+      root.append(nav);
+    } catch (e) {
+      reportError(e);
+    }
+  }
+  function segmentEditor(item) {
+    if (!state.capabilities.update) return;
+    const dialog = actionDialog(
+      item ? "Edit segment" : "Add segment",
+      `<label class="form-label">Name</label><input name="name" class="form-control" required maxlength="100" value="${escapeHtml(item?.name || "")}"><label class="form-label mt-2">Match</label><select name="mode" class="form-select"><option>AND</option><option ${item?.rules.mode === "OR" ? "selected" : ""}>OR</option></select><div data-rules></div><button type="button" class="btn btn-light mt-2" data-add-rule>Add condition</button>${item ? '<label class="d-block mt-3"><input type="checkbox" name="remove"> Delete this segment</label>' : ""}`,
+      async (form, _out, m) => {
+        if (item && form.elements.remove.checked) {
+          await window.apiRequest(`${API_URL}/segments/${item.id}`, {
+            method: "DELETE",
+          });
+          if (state.segmentId === item.id) selectSegment("");
+        } else {
+          const conditions = [...form.querySelectorAll("[data-rule]")].map(
+            (row) => ({
+              field: row.querySelector("select").value,
+              value: row.querySelector("input").value,
+            }),
+          );
+          await window.apiRequest(
+            `${API_URL}/segments${item ? "/" + item.id : ""}`,
+            {
+              method: item ? "PATCH" : "POST",
+              body: JSON.stringify({
+                name: form.elements.name.value,
+                rules: { mode: form.elements.mode.value, conditions },
+              }),
+            },
+          );
+        }
+        m.hide();
+        segmentPage = 1;
+        await loadSegments();
+        await loadContacts();
+      },
+    );
+    const form = dialog.querySelector("form");
+    if (!form) return;
+    const root = form.querySelector("[data-rules]");
+    if (!root) return;
+    function add(c = { field: "status", value: "ACTIVE" }) {
+      if (root.children.length >= 10) return;
+      const row = document.createElement("div");
+      row.dataset.rule = "1";
+      row.className = "d-flex gap-2 mt-2";
+      row.innerHTML = `<select class="form-select" aria-label="Field">${["status", "displayName", "company", "phone", "email", "channel"].map((f) => `<option ${f === c.field ? "selected" : ""}>${f}</option>`).join("")}</select><input class="form-control" aria-label="Value" required maxlength="150" value="${escapeHtml(c.value)}"><button type="button" class="btn btn-light" aria-label="Remove condition">×</button>`;
+      row.querySelector("button").onclick = () => {
+        if (root.children.length > 1) row.remove();
+      };
+      root.append(row);
+    }
+    for (const c of item?.rules.conditions || [
+      { field: "status", value: "ACTIVE" },
+    ])
+      add(c);
+    form.querySelector("[data-add-rule]").onclick = () => add();
+  }
+  function exportContacts() {
+    actionDialog(
+      "Export contacts",
+      '<label class="form-label">Scope</label><select name="scope" class="form-select"><option value="filtered">All matching filters</option><option value="selected">Selected contacts</option></select>',
+      async (form, _out, m) => {
+        if (state.segmentId && form.elements.scope.value !== "selected")
+          throw new Error(
+            "Select contacts or return to All Contacts before exporting",
+          );
+        const selected = form.elements.scope.value === "selected";
+        if (selected && !state.selectedIds.size)
+          throw new Error("Select contacts first");
+        const body = selected
+          ? { contactIds: [...state.selectedIds] }
+          : {
+              search: state.search || undefined,
+              status: state.status || undefined,
+            };
+        const blob = await window.apiRequest(`${API_URL}/export-csv`, {
+          method: "POST",
+          body: JSON.stringify(body),
+          responseType: "blob",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "contacts.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        m.hide();
+      },
+    );
+  }
+  function parseCsv(text) {
+    const rows = [];
+    let row = [],
+      field = "",
+      quoted = false;
+    text = text.replace(/^\uFEFF/, "");
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '"') {
+        if (quoted && text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else if (quoted || !field) quoted = !quoted;
+        else throw new Error("Invalid CSV quote");
+      } else if (!quoted && (c === "," || c === "\n" || c === "\r")) {
+        row.push(field);
+        field = "";
+        if (c !== ",") {
+          if (c === "\r" && text[i + 1] === "\n") i++;
+          if (row.some((x) => x.trim())) rows.push(row);
+          row = [];
+        }
+      } else field += c;
+    }
+    if (quoted) throw new Error("Unclosed CSV quote");
+    row.push(field);
+    if (row.some((x) => x.trim())) rows.push(row);
+    return rows;
+  }
+  function importContacts() {
+    let rows = null;
+    actionDialog(
+      "Advanced import",
+      '<p>CSV or XLSX, maximum 2,000 rows. Select column mapping after reading the file.</p><input class="form-control" name="file" type="file" accept=".csv,.xlsx" required><div data-map></div>',
+      async (form, out, m) => {
+        if (!rows) {
+          const file = form.elements.file.files[0];
+          if (!file || file.size > 1000000) throw new Error("Maximum 1 MB");
+          let header, data;
+          if (/\.xlsx$/i.test(file.name)) {
+            const payload = new FormData();
+            payload.append("file", file);
+            const r = await window.apiRequest(
+              `${API_URL}/imports/preview-xlsx`,
+              { method: "POST", body: payload },
+            );
+            ({ header, rows: data } = r.data);
+          } else {
+            [header, ...data] = parseCsv(await file.text());
+          }
+          if (
+            !header ||
+            !data.length ||
+            data.length > 2000 ||
+            data.some((r) => r.length !== header.length)
+          )
+            throw new Error("Invalid CSV");
+          rows = data;
+          for (const key of ["displayName", "phone", "email", "company"]) {
+            const label = document.createElement("label");
+            label.className = "form-label d-block mt-2";
+            label.textContent = key;
+            const select = document.createElement("select");
+            select.className = "form-select";
+            select.name = key;
+            select.add(new Option("Ignore", "-1"));
+            header.forEach((h, i) => select.add(new Option(h, String(i))));
+            select.value = String(header.indexOf(key));
+            label.append(select);
+            form.querySelector("[data-map]").append(label);
+          }
+          form.elements.file.disabled = true;
+          out.textContent = "Choose mapping, then Apply again";
+          return;
+        }
+        const mapped = rows.map((r) =>
+          Object.fromEntries(
+            ["displayName", "phone", "email", "company"].map((k) => [
+              k,
+              r[Number(form.elements[k].value)]?.trim() || null,
+            ]),
+          ),
+        );
+        await window.apiRequest(`${API_URL}/imports`, {
+          method: "POST",
+          body: JSON.stringify({ rows: mapped }),
+        });
+        m.hide();
+        window.BevatelToast.success("Import queued");
+      },
+    );
+  }
+  function importHistory() {
+    let page = 1;
+    const el = actionDialog(
+      "Import history",
+      '<div data-history></div><button type="button" class="btn btn-light" data-prev>Previous</button> <button type="button" class="btn btn-light" data-next>Next</button>',
+      async () => refresh(),
+    );
+    async function refresh() {
+      const r = await window.apiRequest(
+        `${API_URL}/imports?page=${page}&perPage=10`,
+      );
+      const root = el.querySelector("[data-history]");
+      root.replaceChildren();
+      for (const job of r.data) {
+        const line = document.createElement("div");
+        line.className = "border-bottom py-2";
+        line.textContent = `${job.status}: ${job.processed}/${job.total} • Created ${job.created}`;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-sm btn-light ms-2";
+        b.textContent = "Errors";
+        b.onclick = async () => {
+          try {
+            const blob = await window.apiRequest(
+              `${API_URL}/imports/${job.id}/errors`,
+              { responseType: "blob" },
+            );
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "import-errors.csv";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (e) {
+            reportError(e);
+          }
+        };
+        line.append(b);
+        root.append(line);
+      }
+      el.querySelector("[data-prev]").disabled = page === 1;
+      el.querySelector("[data-next]").disabled =
+        page * 10 >= r.pagination.total;
+    }
+    el.querySelector("[data-prev]").onclick = () => {
+      page--;
+      refresh().catch(reportError);
+    };
+    el.querySelector("[data-next]").onclick = () => {
+      page++;
+      refresh().catch(reportError);
+    };
+    refresh().catch(reportError);
+    const timer = setInterval(() => refresh().catch(reportError), 5000);
+    el.addEventListener("hidden.bs.modal", () => clearInterval(timer), {
+      once: true,
+    });
+  }
+  function bulkStatus() {
+    actionDialog(
+      "Update selected contacts",
+      '<p>Apply status to selected contacts.</p><select class="form-select" name="status"><option value="ARCHIVED">Archive</option><option value="ACTIVE">Restore</option></select>',
+      async (form, _out, m) => {
+        const r = await window.apiRequest(`${API_URL}/bulk-status`, {
+          method: "POST",
+          body: JSON.stringify({
+            contactIds: [...state.selectedIds],
+            status: form.elements.status.value,
+          }),
+        });
+        window.BevatelToast.success(`${r.data.updated} contacts updated`);
+        m.hide();
+        await loadContacts();
+      },
+    );
+  }
 
   async function createContact(event) {
     event.preventDefault();
@@ -583,12 +1516,22 @@
     );
     $("new-contact-form").addEventListener("submit", createContact);
 
-    $("filter-button").addEventListener("click", () => modal("crm-filter-modal").show());
-    $("crm-filter-form").addEventListener("submit",e=>{e.preventDefault();state.status=$("crm-status-filter").value;state.sort=$("crm-sort-filter").value;state.currentPage=1;modal("crm-filter-modal").hide();loadContacts();});
+    $("filter-button").addEventListener("click", () =>
+      modal("crm-filter-modal").show(),
+    );
+    $("crm-filter-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.status = $("crm-status-filter").value;
+      state.sort = $("crm-sort-filter").value;
+      state.currentPage = 1;
+      modal("crm-filter-modal").hide();
+      loadContacts();
+    });
     $("import-button").addEventListener("click", importContacts);
     $("delete-selected-button").addEventListener("click", bulkStatus);
     $("add-segment-button").addEventListener("click", () => segmentEditor());
-    $("tags-container").querySelector("[data-tag]").onclick=()=>selectSegment("");
+    $("tags-container").querySelector("[data-tag]").onclick = () =>
+      selectSegment("");
     $("tags-toggle").addEventListener("click", () => {
       $("tags-container").classList.toggle("hidden");
       $("tags-arrow").classList.toggle("bi-chevron-up");
@@ -604,10 +1547,26 @@
     '<i class="bi bi-check2-square me-1"></i> Select page';
   $("export-button").title = "Export contacts";
   $("delete-selected-button").disabled = false;
-  $("delete-selected-button").title =
-    "Archive or restore selected contacts";
+  $("delete-selected-button").title = "Archive or restore selected contacts";
   initializeEvents();
   render();
-  window.apiRequest(`${API_URL}/capabilities`,{showErrors:false}).then(r=>{state.capabilities=r.data;$("add-segment-button").disabled=!r.data.update;loadSegments();$("new-contact-button").disabled=!r.data.create;$("import-button").disabled=!r.data.importCreate; if(r.data.importView){const b=document.createElement("button");b.className="btn btn-outline-secondary";b.textContent="Import history";b.onclick=importHistory;$("import-button").after(b);}render();}).catch(reportError);
+  window
+    .apiRequest(`${API_URL}/capabilities`, { showErrors: false })
+    .then((r) => {
+      state.capabilities = r.data;
+      $("add-segment-button").disabled = !r.data.update;
+      loadSegments();
+      $("new-contact-button").disabled = !r.data.create;
+      $("import-button").disabled = !r.data.importCreate;
+      if (r.data.importView) {
+        const b = document.createElement("button");
+        b.className = "btn btn-outline-secondary";
+        b.textContent = "Import history";
+        b.onclick = importHistory;
+        $("import-button").after(b);
+      }
+      render();
+    })
+    .catch(reportError);
   loadContacts();
 })();
