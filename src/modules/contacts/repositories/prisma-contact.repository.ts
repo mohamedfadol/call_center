@@ -9,16 +9,7 @@ import type {
 
 
 const contactListInclude = { identities: true} satisfies Prisma.ContactInclude;
-const contactDetailsInclude = {
-    identities: true,
-    conversations: {
-        orderBy: {
-            createdAt: 'desc' as const,
-        },
-        take: 20,
-    },
-} satisfies Prisma.ContactInclude;
-
+const contactDetailsInclude = contactListInclude;
 
 export class PrismaContactRepository implements ContactRepository {
 

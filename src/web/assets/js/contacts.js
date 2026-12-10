@@ -14,6 +14,7 @@
     currentPage: 1,
     pageSize: 25,
     search: "",
+    status: "", sort: "newest", capabilities: {},
     draftColumns: new Set(),
     columns: [
       { key: "name", label: "Name", enabled: true, required: true },
@@ -140,8 +141,9 @@
       const query = new URLSearchParams({
         page: String(state.currentPage),
         perPage: String(state.pageSize),
-        sort: "newest",
+        sort: state.sort,
       });
+      if (state.status) query.set("status", state.status);
       if (state.search.trim()) query.set("search", state.search.trim());
       const result = await requestContacts(query, controller.signal);
       if (controller.signal.aborted) return;
@@ -156,7 +158,7 @@
       }
       state.contacts = extractContacts(result).map(normalizeContact);
       state.selectedIds.clear();
-      if (!state.search.trim()) {
+      if (!state.search.trim() && !state.status) {
         state.total = state.matching;
         state.totalKnown = true;
       } else if (!state.totalKnown || showSuccess) {
@@ -336,29 +338,41 @@
     render();
     window.BevatelToast.success("Column preferences saved");
   }
-  function showContactDetails(id) {
-    const c = state.contacts.find((x) => x.id === id);
-    if (!c) return;
-    const rows = [
-      ["Name", c.name],
-      ["Email", c.email],
-      ["Phone", c.phone],
-      ["Company", c.company],
-      ["City", c.city],
-      ["Country", c.country],
-      ["Status", c.status],
-      ["Channels", c.socialProfiles.join(", ")],
-      ["Created", c.createdAt ? new Date(c.createdAt).toLocaleString() : ""],
-    ];
-    $("contact-details-content").innerHTML =
-      `<div class="d-flex align-items-center gap-3 mb-3"><div class="contact-avatar" style="width:56px;height:56px;flex-basis:56px;font-size:17px">${escapeHtml(initials(c.name))}</div><div><strong>${escapeHtml(c.name)}</strong><div class="text-muted small">Contact profile</div></div></div>` +
-      rows
-        .map(
-          ([label, value]) =>
-            `<div class="contact-detail-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "—")}</strong></div>`,
-        )
-        .join("");
+  let profileVersion = 0;
+  async function showContactDetails(id) {
+    const version = ++profileVersion;
+    const root = $("contact-details-content");
+    root.innerHTML = '<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-8"></span></div>';
     modal("contact-details-modal").show();
+    try {
+      const result = await window.apiRequest(`${API_URL}/${encodeURIComponent(id)}`);
+      if (version !== profileVersion) return;
+      const c = normalizeContact(result.data);
+      const esc = escapeHtml;
+      const fields = [["displayName","Name"],["email","Email"],["phone","Phone"],["company","Company"],["bio","Bio"]];
+      root.innerHTML = `<h5>${esc(c.name)}</h5><p class="text-muted">${esc(c.status)} · ${esc(c.socialProfiles.join(', '))}</p>
+      <div class="d-flex flex-wrap gap-2 mb-3">${['overview','statistics','conversations','calls','labels'].map(k=>`<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><div data-crm-panel></div>`;
+      const panel = root.querySelector('[data-crm-panel]');
+      let tabVersion = 0;
+      async function tab(kind,page=1) {
+        const t = ++tabVersion;
+        if(kind==='overview') {
+          panel.innerHTML = `<form data-crm-edit>${fields.map(([key,label])=>`<label class="form-label mt-2">${label}</label><input class="form-control" name="${key}" value="${esc(c[key]??'')}" ${key==='displayName'?'required maxlength="150"':''} ${key==='email'?'type="email"':''} ${state.capabilities.update?'':'readonly'}>`).join('')}${state.capabilities.update?'<button class="btn btn-primary mt-3" type="submit">Save changes</button>':''}</form>${state.capabilities.update?`<div class="border-top mt-3 pt-3"><label class="form-label">Contact status</label><select class="form-select" data-crm-status>${['ACTIVE','ARCHIVED','BLOCKED'].map(x=>`<option ${x===c.status?'selected':''}>${x}</option>`).join('')}</select><button class="btn btn-outline-secondary mt-2" data-crm-save-status>Apply status</button></div>`:''}`;
+          panel.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!state.capabilities.update)return;const btn=e.target.querySelector('button');btn.disabled=true;try{const data=Object.fromEntries(new FormData(e.target));for(const k of Object.keys(data))if(k!=='displayName'&&!data[k].trim())data[k]=null;await window.apiRequest(`${API_URL}/${id}`,{method:'PATCH',body:JSON.stringify(data)});window.BevatelToast.success('Contact updated');await loadContacts();await showContactDetails(id);}catch(err){reportError(err);}finally{btn.disabled=false;}};
+          const statusBtn=panel.querySelector('[data-crm-save-status]');if(statusBtn)statusBtn.onclick=async()=>{statusBtn.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/status`,{method:'POST',body:JSON.stringify({status:panel.querySelector('[data-crm-status]').value})});window.BevatelToast.success('Status updated');await loadContacts();await showContactDetails(id);}catch(err){reportError(err);}finally{statusBtn.disabled=false;}};
+          return;
+        }
+        panel.innerHTML='<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-6"></span></div>';
+        try {
+          const r=await window.apiRequest(`${API_URL}/${id}/history/${kind}?page=${page}&perPage=10`,{showErrors:false});if(t!==tabVersion||version!==profileVersion)return;
+          if(kind==='statistics'){panel.innerHTML=Object.entries(r.data).map(([k,v])=>`<div class="contact-detail-row"><span>${esc(k)}</span><strong>${esc(v??'Not permitted')}</strong></div>`).join('');return;}
+          panel.innerHTML=(r.data.length?r.data.map(x=>`<div class="border-bottom py-2">${kind==='labels'?esc(x.label.name):kind==='calls'?`${esc(x.direction)} · ${esc(x.status)} · ${esc(x.caller)} → ${esc(x.callee)} · ${esc(x.talkSeconds??0)}s`:`${esc(x.channel)} · ${esc(x.status)} · ${esc(x.subject??'')} <a href="/admin/conversations?conversationId=${encodeURIComponent(x.id)}">Open</a>`}${x.createdAt?`<div class="small text-muted">${esc(new Date(x.createdAt).toLocaleString())}</div>`:''}</div>`).join(''):'<p class="text-muted">No records</p>')+`<div class="d-flex gap-2 mt-3"><button class="btn btn-light" data-prev ${page<=1?'disabled':''}>Previous</button><span class="align-self-center">${page} / ${Math.max(1,Math.ceil(r.pagination.total/10))}</span><button class="btn btn-light" data-next ${page*10>=r.pagination.total?'disabled':''}>Next</button></div>`;
+          panel.querySelector('[data-prev]').onclick=()=>tab(kind,page-1);panel.querySelector('[data-next]').onclick=()=>tab(kind,page+1);
+          if(kind==='labels'&&state.capabilities.manageLabels){const form=document.createElement('form');form.className='mt-3';form.innerHTML='<label class="form-label">Label</label><select class="form-select" name="labelId" required><option value="">Select label</option></select><button class="btn btn-outline-primary mt-2" name="assign" value="true">Assign</button> <button class="btn btn-outline-secondary mt-2" name="assign" value="false">Remove</button>';panel.append(form);window.apiRequest("/api/labels",{showErrors:false}).then(result=>{for(const l of result.data){const opt=document.createElement("option");opt.value=l.id;opt.textContent=l.name;form.elements.labelId.append(opt);}}).catch(reportError);form.onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/labels/${encodeURIComponent(form.elements.labelId.value.trim())}`,{method:'PUT',body:JSON.stringify({assigned:btn.value==='true'})});await tab(kind,page);}catch(err){reportError(err);}finally{btn.disabled=false;}};}
+        }catch(err){if(t===tabVersion&&version===profileVersion)panel.textContent=err.status===403?'Permission denied':err.message;}
+      }
+      root.querySelectorAll('[data-crm-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.crmTab));tab('overview');
+    }catch(err){if(version===profileVersion)root.textContent=err.message;reportError(err);}
   }
   function exportContacts() {
     if (state.loading) return;
@@ -512,9 +526,8 @@
     );
     $("new-contact-form").addEventListener("submit", createContact);
 
-    $("filter-button").addEventListener("click", () =>
-      $("contact-search").focus(),
-    );
+    $("filter-button").addEventListener("click", () => modal("crm-filter-modal").show());
+    $("crm-filter-form").addEventListener("submit",e=>{e.preventDefault();state.status=$("crm-status-filter").value;state.sort=$("crm-sort-filter").value;state.currentPage=1;modal("crm-filter-modal").hide();loadContacts();});
     $("import-button").addEventListener("click", () =>
       window.BevatelToast.warning(
         "Import requires a backend CSV import endpoint.",
@@ -542,5 +555,6 @@
     "Delete is not supported by the Contacts API";
   initializeEvents();
   render();
+  window.apiRequest(`${API_URL}/capabilities`,{showErrors:false}).then(r=>{state.capabilities=r.data;$("new-contact-button").disabled=!r.data.create;}).catch(reportError);
   loadContacts();
 })();
