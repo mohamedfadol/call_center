@@ -14,9 +14,7 @@
     currentPage: 1,
     pageSize: 25,
     search: "",
-    status: "",
-    sort: "newest",
-    capabilities: {},
+    segmentId: "", status: "", sort: "newest", capabilities: {},
     draftColumns: new Set(),
     columns: [
       { key: "name", label: "Name", enabled: true, required: true },
@@ -108,14 +106,14 @@
       window.BevatelToast.error(error?.message || "Request failed");
     }
   }
-  async function requestContacts(query, signal) {
+  async function requestContacts(query, signal, segmentId = state.segmentId) {
     if (Date.now() < retryUntil) {
       const error = new Error("Too many requests. Please try again shortly.");
       error.status = 429;
       throw error;
     }
     try {
-      return await window.apiRequest(`${API_URL}?${query}`, {
+      return await window.apiRequest(`${API_URL}${segmentId ? `/segments/${encodeURIComponent(segmentId)}/contacts` : ""}?${query}`, {
         signal,
         cache: "no-store",
         showErrors: false,
@@ -160,13 +158,13 @@
       }
       state.contacts = extractContacts(result).map(normalizeContact);
       state.selectedIds.clear();
-      if (!state.search.trim() && !state.status) {
+      if (!state.search.trim() && !state.status && !state.segmentId) {
         state.total = state.matching;
         state.totalKnown = true;
       } else if (!state.totalKnown || showSuccess) {
         const count = await requestContacts(
           "page=1&perPage=1",
-          controller.signal,
+          controller.signal, "",
         );
         if (controller.signal.aborted) return;
         state.total = count.data.pagination.total;
@@ -279,10 +277,7 @@
     $("previous-page").disabled = state.currentPage <= 1;
     $("next-page").disabled = state.currentPage >= getTotalPages();
     $("selected-count").textContent = `${state.selectedIds.size} selected`;
-    $("delete-selected-button").classList.toggle(
-      "hidden",
-      !state.selectedIds.size || !state.capabilities.update,
-    );
+    $("delete-selected-button").classList.toggle("hidden", !state.selectedIds.size || !state.capabilities.update);
     $("stat-total").textContent = state.total.toLocaleString();
     $("stat-matching").textContent = total.toLocaleString();
     $("stat-selected").textContent = state.selectedIds.size.toLocaleString();
@@ -347,301 +342,66 @@
   async function showContactDetails(id) {
     const version = ++profileVersion;
     const root = $("contact-details-content");
-    root.innerHTML =
-      '<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-8"></span></div>';
+    root.innerHTML = '<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-8"></span></div>';
     modal("contact-details-modal").show();
     try {
-      const result = await window.apiRequest(
-        `${API_URL}/${encodeURIComponent(id)}`,
-      );
+      const result = await window.apiRequest(`${API_URL}/${encodeURIComponent(id)}`);
       if (version !== profileVersion) return;
       const c = normalizeContact(result.data);
       const esc = escapeHtml;
-      const fields = [
-        ["displayName", "Name"],
-        ["email", "Email"],
-        ["phone", "Phone"],
-        ["company", "Company"],
-        ["bio", "Bio"],
-      ];
-      root.innerHTML = `<h5>${esc(c.name)}</h5><p class="text-muted">${esc(c.status)} · ${esc(c.socialProfiles.join(", "))}</p>
-      <div class="d-flex flex-wrap gap-2 mb-3">${["overview", "statistics", "conversations", "calls", "labels"].map((k) => `<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div><div data-crm-panel></div>`;
-      const panel = root.querySelector("[data-crm-panel]");
+      const fields = [["displayName","Name"],["email","Email"],["phone","Phone"],["company","Company"],["bio","Bio"]];
+      root.innerHTML = `<h5>${esc(c.name)}</h5><p class="text-muted">${esc(c.status)} · ${esc(c.socialProfiles.join(', '))}</p>
+      <div class="d-flex flex-wrap gap-2 mb-3">${['overview','statistics','conversations','calls','labels','notes'].map(k=>`<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><div data-crm-panel></div>`;
+      const panel = root.querySelector('[data-crm-panel]');
       let tabVersion = 0;
-      async function tab(kind, page = 1) {
+      async function tab(kind,page=1) {
         const t = ++tabVersion;
-        if (kind === "overview") {
-          panel.innerHTML = `<form data-crm-edit>${fields.map(([key, label]) => `<label class="form-label mt-2">${label}</label><input class="form-control" name="${key}" value="${esc(c[key] ?? "")}" ${key === "displayName" ? 'required maxlength="150"' : ""} ${key === "email" ? 'type="email"' : ""} ${state.capabilities.update ? "" : "readonly"}>`).join("")}${state.capabilities.update ? '<button class="btn btn-primary mt-3" type="submit">Save changes</button>' : ""}</form>${state.capabilities.update ? `<div class="border-top mt-3 pt-3"><label class="form-label">Contact status</label><select class="form-select" data-crm-status>${["ACTIVE", "ARCHIVED", "BLOCKED"].map((x) => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select><button class="btn btn-outline-secondary mt-2" data-crm-save-status>Apply status</button></div>` : ""}`;
-          panel.querySelector("form").onsubmit = async (e) => {
-            e.preventDefault();
-            if (!state.capabilities.update) return;
-            const btn = e.target.querySelector("button");
-            btn.disabled = true;
-            try {
-              const data = Object.fromEntries(new FormData(e.target));
-              for (const k of Object.keys(data))
-                if (k !== "displayName" && !data[k].trim()) data[k] = null;
-              await window.apiRequest(`${API_URL}/${id}`, {
-                method: "PATCH",
-                body: JSON.stringify(data),
-              });
-              window.BevatelToast.success("Contact updated");
-              await loadContacts();
-              await showContactDetails(id);
-            } catch (err) {
-              reportError(err);
-            } finally {
-              btn.disabled = false;
-            }
-          };
-          const statusBtn = panel.querySelector("[data-crm-save-status]");
-          if (statusBtn)
-            statusBtn.onclick = async () => {
-              statusBtn.disabled = true;
-              try {
-                await window.apiRequest(`${API_URL}/${id}/status`, {
-                  method: "POST",
-                  body: JSON.stringify({
-                    status: panel.querySelector("[data-crm-status]").value,
-                  }),
-                });
-                window.BevatelToast.success("Status updated");
-                await loadContacts();
-                await showContactDetails(id);
-              } catch (err) {
-                reportError(err);
-              } finally {
-                statusBtn.disabled = false;
-              }
-            };
+        if(kind==='overview') {
+          panel.innerHTML = `<form data-crm-edit>${fields.map(([key,label])=>`<label class="form-label mt-2">${label}</label><input class="form-control" name="${key}" value="${esc(c[key]??'')}" ${key==='displayName'?'required maxlength="150"':''} ${key==='email'?'type="email"':''} ${state.capabilities.update?'':'readonly'}>`).join('')}${state.capabilities.update?'<button class="btn btn-primary mt-3" type="submit">Save changes</button>':''}</form>${state.capabilities.update?`<div class="border-top mt-3 pt-3"><label class="form-label">Contact status</label><select class="form-select" data-crm-status>${['ACTIVE','ARCHIVED','BLOCKED'].map(x=>`<option ${x===c.status?'selected':''}>${x}</option>`).join('')}</select><button class="btn btn-outline-secondary mt-2" data-crm-save-status>Apply status</button></div>`:''}`;
+          panel.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!state.capabilities.update)return;const btn=e.target.querySelector('button');btn.disabled=true;try{const data=Object.fromEntries(new FormData(e.target));for(const k of Object.keys(data))if(k!=='displayName'&&!data[k].trim())data[k]=null;await window.apiRequest(`${API_URL}/${id}`,{method:'PATCH',body:JSON.stringify(data)});window.BevatelToast.success('Contact updated');await loadContacts();await showContactDetails(id);}catch(err){reportError(err);}finally{btn.disabled=false;}};
+          const statusBtn=panel.querySelector('[data-crm-save-status]');if(statusBtn)statusBtn.onclick=async()=>{statusBtn.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/status`,{method:'POST',body:JSON.stringify({status:panel.querySelector('[data-crm-status]').value})});window.BevatelToast.success('Status updated');await loadContacts();await showContactDetails(id);}catch(err){reportError(err);}finally{statusBtn.disabled=false;}};
           return;
         }
-        panel.innerHTML =
-          '<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-6"></span></div>';
+        panel.innerHTML='<div class="placeholder-glow"><span class="placeholder col-12"></span><span class="placeholder col-6"></span></div>';
         try {
-          const r = await window.apiRequest(
-            `${API_URL}/${id}/history/${kind}?page=${page}&perPage=10`,
-            { showErrors: false },
-          );
-          if (t !== tabVersion || version !== profileVersion) return;
-          if (kind === "statistics") {
-            panel.innerHTML = Object.entries(r.data)
-              .map(
-                ([k, v]) =>
-                  `<div class="contact-detail-row"><span>${esc(k)}</span><strong>${esc(v ?? "Not permitted")}</strong></div>`,
-              )
-              .join("");
-            return;
-          }
-          panel.innerHTML =
-            (r.data.length
-              ? r.data
-                  .map(
-                    (x) =>
-                      `<div class="border-bottom py-2">${kind === "labels" ? esc(x.label.name) : kind === "calls" ? `${esc(x.direction)} · ${esc(x.status)} · ${esc(x.caller)} → ${esc(x.callee)} · ${esc(x.talkSeconds ?? 0)}s` : `${esc(x.channel)} · ${esc(x.status)} · ${esc(x.subject ?? "")} <a href="/admin/conversations?conversationId=${encodeURIComponent(x.id)}">Open</a>`}${x.createdAt ? `<div class="small text-muted">${esc(new Date(x.createdAt).toLocaleString())}</div>` : ""}</div>`,
-                  )
-                  .join("")
-              : '<p class="text-muted">No records</p>') +
-            `<div class="d-flex gap-2 mt-3"><button class="btn btn-light" data-prev ${page <= 1 ? "disabled" : ""}>Previous</button><span class="align-self-center">${page} / ${Math.max(1, Math.ceil(r.pagination.total / 10))}</span><button class="btn btn-light" data-next ${page * 10 >= r.pagination.total ? "disabled" : ""}>Next</button></div>`;
-          panel.querySelector("[data-prev]").onclick = () =>
-            tab(kind, page - 1);
-          panel.querySelector("[data-next]").onclick = () =>
-            tab(kind, page + 1);
-          if (kind === "labels" && state.capabilities.manageLabels) {
-            const form = document.createElement("form");
-            form.className = "mt-3";
-            form.innerHTML =
-              '<label class="form-label">Label</label><select class="form-select" name="labelId" required><option value="">Select label</option></select><button class="btn btn-outline-primary mt-2" name="assign" value="true">Assign</button> <button class="btn btn-outline-secondary mt-2" name="assign" value="false">Remove</button>';
-            panel.append(form);
-            window
-              .apiRequest("/api/labels", { showErrors: false })
-              .then((result) => {
-                for (const l of result.data) {
-                  const opt = document.createElement("option");
-                  opt.value = l.id;
-                  opt.textContent = l.name;
-                  form.elements.labelId.append(opt);
-                }
-              })
-              .catch(reportError);
-            form.onsubmit = async (e) => {
-              e.preventDefault();
-              const btn = e.submitter;
-              btn.disabled = true;
-              try {
-                await window.apiRequest(
-                  `${API_URL}/${id}/labels/${encodeURIComponent(form.elements.labelId.value.trim())}`,
-                  {
-                    method: "PUT",
-                    body: JSON.stringify({ assigned: btn.value === "true" }),
-                  },
-                );
-                await tab(kind, page);
-              } catch (err) {
-                reportError(err);
-              } finally {
-                btn.disabled = false;
-              }
-            };
-          }
-        } catch (err) {
-          if (t === tabVersion && version === profileVersion)
-            panel.textContent =
-              err.status === 403 ? "Permission denied" : err.message;
-        }
+          const r=await window.apiRequest(`${API_URL}/${id}/${kind==='notes'?'notes':'history/'+kind}?page=${page}&perPage=10`,{showErrors:false});if(t!==tabVersion||version!==profileVersion)return;
+          if(kind==='statistics'){panel.innerHTML=Object.entries(r.data).map(([k,v])=>`<div class="contact-detail-row"><span>${esc(k)}</span><strong>${esc(v??'Not permitted')}</strong></div>`).join('');return;}
+          panel.innerHTML=(r.data.length?r.data.map(x=>`<div class="border-bottom py-2">${kind==='notes'?`<div style="white-space:pre-wrap">${esc(x.body)}</div>${x.canEdit?`<button class="btn btn-sm btn-light" data-note-edit="${esc(x.id)}">Edit note</button>`:''}`:kind==='labels'?esc(x.label.name):kind==='calls'?`${esc(x.direction)} · ${esc(x.status)} · ${esc(x.caller)} → ${esc(x.callee)} · ${esc(x.talkSeconds??0)}s`:`${esc(x.channel)} · ${esc(x.status)} · ${esc(x.subject??'')} <a href="/admin/conversations?conversationId=${encodeURIComponent(x.id)}">Open</a>`}${x.createdAt?`<div class="small text-muted">${esc(new Date(x.createdAt).toLocaleString())}</div>`:''}</div>`).join(''):'<p class="text-muted">No records</p>')+`<div class="d-flex gap-2 mt-3"><button class="btn btn-light" data-prev ${page<=1?'disabled':''}>Previous</button><span class="align-self-center">${page} / ${Math.max(1,Math.ceil(r.pagination.total/10))}</span><button class="btn btn-light" data-next ${page*10>=r.pagination.total?'disabled':''}>Next</button></div>`;
+          panel.querySelector('[data-prev]').onclick=()=>tab(kind,page-1);panel.querySelector('[data-next]').onclick=()=>tab(kind,page+1);
+          if(kind==='notes'&&state.capabilities.update){
+            const form=document.createElement('form');form.className='mt-3';form.innerHTML='<label class="form-label">Internal note</label><textarea class="form-control" name="body" required maxlength="5000" rows="3"></textarea><button class="btn btn-primary mt-2">Save note</button> <button type="button" class="btn btn-light mt-2" data-cancel>New note</button>';panel.append(form);let editing='';
+            panel.querySelectorAll('[data-note-edit]').forEach(b=>b.onclick=()=>{editing=b.dataset.noteEdit;form.elements.body.value=r.data.find(x=>x.id===editing).body;form.elements.body.focus();});form.querySelector('[data-cancel]').onclick=()=>{editing='';form.reset();};
+            form.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/notes${editing?'/'+encodeURIComponent(editing):''}`,{method:editing?'PATCH':'POST',body:JSON.stringify({body:form.elements.body.value})});await tab('notes',1);}catch(err){reportError(err);}finally{b.disabled=false;}};
+          }else if(kind==='notes'){panel.querySelectorAll('[data-note-edit]').forEach(b=>b.remove());}
+          if(kind==='labels'&&state.capabilities.manageLabels){const form=document.createElement('form');form.className='mt-3';form.innerHTML='<label class="form-label">Label</label><select class="form-select" name="labelId" required><option value="">Select label</option></select><button class="btn btn-outline-primary mt-2" name="assign" value="true">Assign</button> <button class="btn btn-outline-secondary mt-2" name="assign" value="false">Remove</button>';panel.append(form);window.apiRequest("/api/labels",{showErrors:false}).then(result=>{for(const l of result.data){const opt=document.createElement("option");opt.value=l.id;opt.textContent=l.name;form.elements.labelId.append(opt);}}).catch(reportError);form.onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/labels/${encodeURIComponent(form.elements.labelId.value.trim())}`,{method:'PUT',body:JSON.stringify({assigned:btn.value==='true'})});await tab(kind,page);}catch(err){reportError(err);}finally{btn.disabled=false;}};}
+        }catch(err){if(t===tabVersion&&version===profileVersion)panel.textContent=err.status===403?'Permission denied':err.message;}
       }
-      root
-        .querySelectorAll("[data-crm-tab]")
-        .forEach((b) => (b.onclick = () => tab(b.dataset.crmTab)));
-      tab("overview");
-    } catch (err) {
-      if (version === profileVersion) root.textContent = err.message;
-      reportError(err);
-    }
+      root.querySelectorAll('[data-crm-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.crmTab));tab('overview');
+    }catch(err){if(version===profileVersion)root.textContent=err.message;reportError(err);}
   }
   function actionDialog(title, content, submit) {
-    const el = document.createElement("div");
-    el.className = "modal fade";
-    el.tabIndex = -1;
-    el.innerHTML = `<div class="modal-dialog"><form class="modal-content"><div class="modal-header"><h5 class="modal-title">${title}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">${content}<pre class="small mt-3" style="white-space:pre-wrap" data-result></pre></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-primary" type="submit">Apply</button></div></form></div>`;
-    document.body.append(el);
-    const m = bootstrap.Modal.getOrCreateInstance(el);
-    el.addEventListener(
-      "hidden.bs.modal",
-      () => {
-        m.dispose();
-        el.remove();
-      },
-      { once: true },
-    );
-    el.querySelector("form").onsubmit = async (e) => {
-      e.preventDefault();
-      const btn = e.submitter;
-      btn.disabled = true;
-      try {
-        await submit(e.target, el.querySelector("[data-result]"), m);
-      } catch (err) {
-        reportError(err);
-      } finally {
-        btn.disabled = false;
-      }
-    };
-    m.show();
+    const el=document.createElement('div');el.className='modal fade';el.tabIndex=-1;
+    el.innerHTML=`<div class="modal-dialog"><form class="modal-content"><div class="modal-header"><h5 class="modal-title">${title}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">${content}<pre class="small mt-3" style="white-space:pre-wrap" data-result></pre></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-primary" type="submit">Apply</button></div></form></div>`;
+    document.body.append(el);const m=bootstrap.Modal.getOrCreateInstance(el);el.addEventListener('hidden.bs.modal',()=>{m.dispose();el.remove();},{once:true});
+    el.querySelector('form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await submit(e.target,el.querySelector('[data-result]'),m); }catch(err){reportError(err);}finally{btn.disabled=false;}};m.show();return el;
   }
-  function exportContacts() {
-    actionDialog(
-      "Export contacts",
-      '<label class="form-label">Scope</label><select name="scope" class="form-select"><option value="filtered">All matching filters</option><option value="selected">Selected contacts</option></select>',
-      async (form, _out, m) => {
-        const selected = form.elements.scope.value === "selected";
-        if (selected && !state.selectedIds.size)
-          throw new Error("Select contacts first");
-        const body = selected
-          ? { contactIds: [...state.selectedIds] }
-          : {
-              search: state.search || undefined,
-              status: state.status || undefined,
-            };
-        const blob = await window.apiRequest(`${API_URL}/export-csv`, {
-          method: "POST",
-          body: JSON.stringify(body),
-          responseType: "blob",
-        });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "contacts.csv";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        m.hide();
-      },
-    );
-  }
-  function parseCsv(text) {
-    const rows = [];
-    let row = [],
-      field = "",
-      quoted = false;
-    text = text.replace(/^\uFEFF/, "");
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (c === '"') {
-        if (quoted && text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else if (quoted || !field) quoted = !quoted;
-        else throw new Error("Invalid CSV quote");
-      } else if (!quoted && (c === "," || c === "\n" || c === "\r")) {
-        row.push(field);
-        field = "";
-        if (c !== ",") {
-          if (c === "\r" && text[i + 1] === "\n") i++;
-          if (row.some((x) => x.trim())) rows.push(row);
-          row = [];
-        }
-      } else field += c;
-    }
-    if (quoted) throw new Error("Unclosed CSV quote");
-    row.push(field);
-    if (row.some((x) => x.trim())) rows.push(row);
-    return rows;
-  }
-  function importContacts() {
-    actionDialog(
-      "Import CSV",
-      '<p>UTF-8 CSV, up to 100 rows. Required header: displayName. Optional: phone, email, company. Each row needs an international phone or email. Duplicates are skipped.</p><input class="form-control" name="file" type="file" accept=".csv" required>',
-      async (form, out) => {
-        const file = form.elements.file.files[0];
-        if (!file || file.size > 500000)
-          throw new Error("CSV must be below 500 KB");
-        const [header, ...rows] = parseCsv(await file.text());
-        if (
-          !header ||
-          !header.includes("displayName") ||
-          new Set(header).size !== header.length ||
-          rows.some((r) => r.length !== header.length)
-        )
-          throw new Error("Invalid CSV headers or columns");
-        if (!rows.length || rows.length > 100)
-          throw new Error("Use 1 to 100 rows");
-        const data = rows.map((r) => {
-          const get = (k) => r[header.indexOf(k)]?.trim() || null;
-          return {
-            displayName: get("displayName"),
-            phone: get("phone")?.replace(/^'(?=\+)/, "") || null,
-            email: get("email"),
-            company: get("company"),
-          };
-        });
-        const result = await window.apiRequest(`${API_URL}/import-csv`, {
-          method: "POST",
-          body: JSON.stringify({ rows: data }),
-        });
-        out.textContent = result.data
-          .map((r) => `Row ${r.row}: ${r.status} ${r.message || ""}`)
-          .join("\n");
-        await loadContacts();
-      },
-    );
-  }
-  function bulkStatus() {
-    actionDialog(
-      "Update selected contacts",
-      '<p>Apply status to selected contacts.</p><select class="form-select" name="status"><option value="ARCHIVED">Archive</option><option value="ACTIVE">Restore</option></select>',
-      async (form, _out, m) => {
-        const r = await window.apiRequest(`${API_URL}/bulk-status`, {
-          method: "POST",
-          body: JSON.stringify({
-            contactIds: [...state.selectedIds],
-            status: form.elements.status.value,
-          }),
-        });
-        window.BevatelToast.success(`${r.data.updated} contacts updated`);
-        m.hide();
-        await loadContacts();
-      },
-    );
-  }
+  let segmentPage=1;
+  function selectSegment(id){state.segmentId=id;state.currentPage=1;state.totalKnown=false;loadContacts();loadSegments();}
+  async function loadSegments(){try{const r=await window.apiRequest(`${API_URL}/segments?page=${segmentPage}&perPage=10`);const root=$("tags-container");root.querySelectorAll('[data-segment-ui]').forEach(e=>e.remove());root.querySelector('[data-tag]').classList.toggle('active',!state.segmentId);for(const item of r.data){const row=document.createElement('div');row.dataset.segmentUi='1';row.className='d-flex gap-1';const b=document.createElement('button');b.className='contact-tag flex-grow-1'+(state.segmentId===item.id?' active':'');b.textContent=item.name;b.onclick=()=>selectSegment(item.id);row.append(b);if(state.capabilities.update){const edit=document.createElement('button');edit.className='btn btn-sm btn-light';edit.textContent='⋯';edit.title='Edit segment';edit.onclick=()=>segmentEditor(item);row.append(edit);}root.append(row);}const nav=document.createElement('div');nav.dataset.segmentUi='1';nav.className='d-flex gap-1';for(const [label,delta,disabled] of [['Previous',-1,segmentPage===1],['Next',1,segmentPage*10>=r.pagination.total]]){const b=document.createElement('button');b.className='btn btn-sm btn-light';b.textContent=label;b.disabled=disabled;b.onclick=()=>{segmentPage+=delta;loadSegments();};nav.append(b);}root.append(nav);}catch(e){reportError(e);}}
+  function segmentEditor(item){if(!state.capabilities.update)return;const dialog=actionDialog(item?'Edit segment':'Add segment',`<label class="form-label">Name</label><input name="name" class="form-control" required maxlength="100" value="${escapeHtml(item?.name||'')}"><label class="form-label mt-2">Match</label><select name="mode" class="form-select"><option>AND</option><option ${item?.rules.mode==='OR'?'selected':''}>OR</option></select><div data-rules></div><button type="button" class="btn btn-light mt-2" data-add-rule>Add condition</button>${item?'<label class="d-block mt-3"><input type="checkbox" name="remove"> Delete this segment</label>':''}`,async(form,_out,m)=>{if(item&&form.elements.remove.checked){await window.apiRequest(`${API_URL}/segments/${item.id}`,{method:'DELETE'});if(state.segmentId===item.id)selectSegment('');}else{const conditions=[...form.querySelectorAll('[data-rule]')].map(row=>({field:row.querySelector('select').value,value:row.querySelector('input').value}));await window.apiRequest(`${API_URL}/segments${item?'/'+item.id:''}`,{method:item?'PATCH':'POST',body:JSON.stringify({name:form.elements.name.value,rules:{mode:form.elements.mode.value,conditions}})});}m.hide();segmentPage=1;await loadSegments();await loadContacts();});const form=dialog.querySelector('form');if(!form)return;const root=form.querySelector('[data-rules]');if(!root)return;function add(c={field:'status',value:'ACTIVE'}){if(root.children.length>=10)return;const row=document.createElement('div');row.dataset.rule='1';row.className='d-flex gap-2 mt-2';row.innerHTML=`<select class="form-select" aria-label="Field">${['status','displayName','company','phone','email','channel'].map(f=>`<option ${f===c.field?'selected':''}>${f}</option>`).join('')}</select><input class="form-control" aria-label="Value" required maxlength="150" value="${escapeHtml(c.value)}"><button type="button" class="btn btn-light" aria-label="Remove condition">×</button>`;row.querySelector('button').onclick=()=>{if(root.children.length>1)row.remove();};root.append(row);}for(const c of item?.rules.conditions||[{field:'status',value:'ACTIVE'}])add(c);form.querySelector('[data-add-rule]').onclick=()=>add();}
+  function exportContacts(){actionDialog('Export contacts','<label class="form-label">Scope</label><select name="scope" class="form-select"><option value="filtered">All matching filters</option><option value="selected">Selected contacts</option></select>',async(form,_out,m)=>{
+    if(state.segmentId&&form.elements.scope.value!=='selected')throw new Error('Select contacts or return to All Contacts before exporting');
+    const selected=form.elements.scope.value==='selected';if(selected&&!state.selectedIds.size)throw new Error('Select contacts first');
+    const body=selected?{contactIds:[...state.selectedIds]}:{search:state.search||undefined,status:state.status||undefined};
+    const blob=await window.apiRequest(`${API_URL}/export-csv`,{method:'POST',body:JSON.stringify(body),responseType:'blob'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='contacts.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);m.hide();
+  });}
+  function parseCsv(text){const rows=[];let row=[],field='',quoted=false; text=text.replace(/^\uFEFF/,'');for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else if(quoted||!field)quoted=!quoted;else throw new Error('Invalid CSV quote');}else if(!quoted&&(c===','||c==='\n'||c==='\r')){row.push(field);field='';if(c!==','){if(c==='\r'&&text[i+1]==='\n')i++;if(row.some(x=>x.trim()))rows.push(row);row=[];}}else field+=c;}if(quoted)throw new Error('Unclosed CSV quote');row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;}
+  function importContacts(){actionDialog('Import CSV','<p>UTF-8 CSV, up to 100 rows. Required header: displayName. Optional: phone, email, company. Each row needs an international phone or email. Duplicates are skipped.</p><input class="form-control" name="file" type="file" accept=".csv" required>',async(form,out)=>{
+    const file=form.elements.file.files[0];if(!file||file.size>500000)throw new Error('CSV must be below 500 KB');const [header,...rows]=parseCsv(await file.text());if(!header||!header.includes('displayName')||new Set(header).size!==header.length||rows.some(r=>r.length!==header.length))throw new Error('Invalid CSV headers or columns');if(!rows.length||rows.length>100)throw new Error('Use 1 to 100 rows');
+    const data=rows.map(r=>{const get=k=>r[header.indexOf(k)]?.trim()||null;return {displayName:get('displayName'),phone:get('phone')?.replace(/^'(?=\+)/,'')||null,email:get('email'),company:get('company')};});
+    const result=await window.apiRequest(`${API_URL}/import-csv`,{method:'POST',body:JSON.stringify({rows:data})});out.textContent=result.data.map(r=>`Row ${r.row}: ${r.status} ${r.message||''}`).join('\n');await loadContacts();
+  });}
+  function bulkStatus(){actionDialog('Update selected contacts','<p>Apply status to selected contacts.</p><select class="form-select" name="status"><option value="ARCHIVED">Archive</option><option value="ACTIVE">Restore</option></select>',async(form,_out,m)=>{const r=await window.apiRequest(`${API_URL}/bulk-status`,{method:'POST',body:JSON.stringify({contactIds:[...state.selectedIds],status:form.elements.status.value})});window.BevatelToast.success(`${r.data.updated} contacts updated`);m.hide();await loadContacts();});}
 
   async function createContact(event) {
     event.preventDefault();
@@ -763,22 +523,12 @@
     );
     $("new-contact-form").addEventListener("submit", createContact);
 
-    $("filter-button").addEventListener("click", () =>
-      modal("crm-filter-modal").show(),
-    );
-    $("crm-filter-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      state.status = $("crm-status-filter").value;
-      state.sort = $("crm-sort-filter").value;
-      state.currentPage = 1;
-      modal("crm-filter-modal").hide();
-      loadContacts();
-    });
+    $("filter-button").addEventListener("click", () => modal("crm-filter-modal").show());
+    $("crm-filter-form").addEventListener("submit",e=>{e.preventDefault();state.status=$("crm-status-filter").value;state.sort=$("crm-sort-filter").value;state.currentPage=1;modal("crm-filter-modal").hide();loadContacts();});
     $("import-button").addEventListener("click", importContacts);
     $("delete-selected-button").addEventListener("click", bulkStatus);
-    $("add-segment-button").addEventListener("click", () =>
-      window.BevatelToast.warning("Segments require a backend endpoint."),
-    );
+    $("add-segment-button").addEventListener("click", () => segmentEditor());
+    $("tags-container").querySelector("[data-tag]").onclick=()=>selectSegment("");
     $("tags-toggle").addEventListener("click", () => {
       $("tags-container").classList.toggle("hidden");
       $("tags-arrow").classList.toggle("bi-chevron-up");
@@ -794,17 +544,10 @@
     '<i class="bi bi-check2-square me-1"></i> Select page';
   $("export-button").title = "Export contacts";
   $("delete-selected-button").disabled = false;
-  $("delete-selected-button").title = "Archive or restore selected contacts";
+  $("delete-selected-button").title =
+    "Archive or restore selected contacts";
   initializeEvents();
   render();
-  window
-    .apiRequest(`${API_URL}/capabilities`, { showErrors: false })
-    .then((r) => {
-      state.capabilities = r.data;
-      $("new-contact-button").disabled = !r.data.create;
-      $("import-button").disabled = !r.data.create;
-      render();
-    })
-    .catch(reportError);
+  window.apiRequest(`${API_URL}/capabilities`,{showErrors:false}).then(r=>{state.capabilities=r.data;$("add-segment-button").disabled=!r.data.update;loadSegments();$("new-contact-button").disabled=!r.data.create;$("import-button").disabled=!r.data.create;render();}).catch(reportError);
   loadContacts();
 })();
