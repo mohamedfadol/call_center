@@ -1,3 +1,4 @@
+import { assertRecipientNotBlocked } from '../../../modules/contacts/services/contact-blocking';
 import 'dotenv/config';
 
 import type {
@@ -32,6 +33,7 @@ export class MessengerMessagingWindowError extends Error {
 class MessengerProvider implements MetaProvider
 {
     async sendText(input: SendTextInput): Promise<SendMessageResult> {
+    await assertRecipientNotBlocked(input.account.organizationId,input.account.channel,input.recipientId);
       const graphVersion = process.env.META_GRAPH_VERSION ?? 'v26.0';
       const pageId = input.account.pageId;
       if (!pageId) {
@@ -97,6 +99,7 @@ class MessengerProvider implements MetaProvider
 
     async sendMedia(input: SendMediaInput,): Promise<SendMessageResult> 
     {
+    await assertRecipientNotBlocked(input.account.organizationId,input.account.channel,input.recipientId);
       const graphVersion = process.env.META_GRAPH_VERSION ?? 'v26.0';
       const pageId = input.account.pageId?.trim();
       const accessToken = input.account.accessToken?.trim();

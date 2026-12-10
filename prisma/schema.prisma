@@ -258,6 +258,7 @@ model Contact {
   campaignRecipients CampaignRecipient[]
   contactLabels      ContactLabel[]
 
+  followUps ContactFollowUp[]
   crmNotes ContactCrmNote[]
   crmActivities ContactCrmActivity[]
   marketingConsent ContactMarketingConsent @default(UNKNOWN)
@@ -1839,4 +1840,34 @@ model ContactCrmActivity {
  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
  @@index([contactId, createdAt])
  @@map("contactcrmactivity")
+}
+
+model ContactFollowUp {
+ id String @id @default(uuid()) @db.VarChar(36)
+ organizationId String @db.VarChar(36)
+ contactId String @db.VarChar(36)
+ userId String @db.VarChar(36)
+ note String @db.Text
+ dueAt DateTime
+ notifiedAt DateTime?
+ completedAt DateTime?
+ createdAt DateTime @default(now())
+ contact Contact @relation(fields:[contactId],references:[id],onDelete:Cascade)
+ @@index([organizationId,contactId,createdAt])
+ @@index([notifiedAt,completedAt,dueAt])
+ @@map("contactfollowup")
+}
+model ContactImportJob {
+ id String @id @default(uuid()) @db.VarChar(36)
+ organizationId String @db.VarChar(36)
+ userId String @db.VarChar(36)
+ status String @default("QUEUED") @db.VarChar(20)
+ total Int
+ processed Int @default(0)
+ created Int @default(0)
+ rows Json
+ errors Json
+ createdAt DateTime @default(now())
+ @@index([organizationId,createdAt])
+ @@map("contactimportjob")
 }

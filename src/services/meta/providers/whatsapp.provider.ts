@@ -1,3 +1,4 @@
+import { assertRecipientNotBlocked } from '../../../modules/contacts/services/contact-blocking';
 import 'dotenv/config';
 import fs from 'node:fs/promises';
 
@@ -64,6 +65,7 @@ function validateWhatsAppMedia(
 class WhatsAppProvider implements MetaProvider
 {
   async sendText(input: SendTextInput, ): Promise<SendMessageResult> {
+    await assertRecipientNotBlocked(input.account.organizationId,input.account.channel,input.recipientId);
     const graphVersion = process.env.META_GRAPH_VERSION ?? 'v26.0';
     const phoneNumberId = input.account.phoneNumberId;
     if (!phoneNumberId) {
@@ -119,6 +121,7 @@ class WhatsAppProvider implements MetaProvider
   }
 
   async sendMedia(input: SendMediaInput): Promise<SendMessageResult> {
+    await assertRecipientNotBlocked(input.account.organizationId,input.account.channel,input.recipientId);
 
     const mimeType = validateWhatsAppMedia(
         input.mediaType,

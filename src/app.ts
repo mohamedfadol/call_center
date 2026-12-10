@@ -64,6 +64,8 @@ import notificationRouter from './services/notifications/notification.routes';
 
 import {campaignRouter,} from './modules/campaigns';
 import './modules/campaigns/workers/campaign.worker';
+import { startContactAutomation } from './modules/contacts/services/contact-automation';
+startContactAutomation();
 import { registerSupportModules } from './modules/register';
 import {authMiddleware, AuthenticatedRequest} from './middleware/auth.middleware';
 

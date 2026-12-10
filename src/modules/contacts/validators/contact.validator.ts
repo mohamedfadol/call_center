@@ -26,7 +26,7 @@ export const createContactSchema = z.object({
   company: optionalNullableString(150),
   bio: z.string().trim().optional().nullable(),
   attributes: z.record(z.string(), z.unknown()).optional().nullable(),
-  status: z.nativeEnum(ContactStatus).optional(),
+  status: z.enum(["ACTIVE", "ARCHIVED"]).optional(),
 });
 export const createContactIdentitySchema = z.object({
   channel: z.nativeEnum(ChannelType),

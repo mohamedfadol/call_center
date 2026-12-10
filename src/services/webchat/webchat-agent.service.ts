@@ -35,6 +35,7 @@ export async function sendAgentWebChatMessage(
     throw new Error('WebChat conversation not found',);
   }
 
+  if (conversation.contact.status === 'BLOCKED') throw new Error('Contact is blocked');
   const message =
     await prisma
       .$transaction(

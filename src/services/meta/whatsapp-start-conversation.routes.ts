@@ -1,3 +1,4 @@
+import { assertRecipientNotBlocked } from '../../modules/contacts/services/contact-blocking';
 import 'dotenv/config';
 
 import {
@@ -20,6 +21,8 @@ import {
 
 import { getWhatsAppMessagingWindow } from './whatsapp-messaging-window.service';
 
+
+import { loadAuthorization, requirePermission } from '../../modules/rbac/permission.middleware';
 
 const router = Router();
 
@@ -179,6 +182,7 @@ async function getMessagingWindow(
  * Send a WhatsApp message using Meta Graph API.
  */
 async function sendWhatsAppMessage(input: {
+  organizationId: string,
   phoneNumberId: string;
   accessToken: string;
   to: string;
@@ -188,6 +192,7 @@ async function sendWhatsAppMessage(input: {
   templateLanguage: string;
   templateComponents?: unknown[];
 }): Promise<MetaSendResponse> {
+  await assertRecipientNotBlocked(input.organizationId,'WHATSAPP',input.to);
   const graphVersion =
     process.env.META_GRAPH_VERSION ?? 'v26.0';
 
@@ -251,6 +256,8 @@ async function sendWhatsAppMessage(input: {
 router.post(
   '/start-conversation',
   authMiddleware,
+  loadAuthorization,
+  requirePermission('conversations.reply'),
   async (
     request: AuthRequest,
     response: Response,
@@ -567,6 +574,7 @@ router.post(
       try {
         metaResponseData =
           await sendWhatsAppMessage({
+            organizationId,
             phoneNumberId:
               channelAccount.phoneNumberId,
             accessToken:

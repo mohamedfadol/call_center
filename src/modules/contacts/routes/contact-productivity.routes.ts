@@ -29,6 +29,7 @@ contactProductivityRouter.post(
       where: {
         organizationId: res.locals.authorization.organizationId,
         id: { in: contactIds },
+        status: { not: "BLOCKED" },
       },
       data: { status: next },
     });
@@ -37,7 +38,7 @@ contactProductivityRouter.post(
 );
 contactProductivityRouter.post(
   "/import-csv",
-  requirePermission("contacts.create"),
+  requirePermission("contacts.import.create"),
   async (req, res) => {
     const { rows } = z
       .object({ rows: z.array(z.unknown()).min(1).max(100) })

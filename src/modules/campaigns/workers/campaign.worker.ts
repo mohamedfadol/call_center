@@ -1,3 +1,4 @@
+import { assertRecipientNotBlocked } from '../../contacts/services/contact-blocking';
 import 'dotenv/config';
 import { rules, predicate } from '../../contacts/routes/contact-segments.routes';
 import { Worker } from 'bullmq';
@@ -176,6 +177,7 @@ async function sendRecipient(recipientId: string) {
     : undefined;
 
   try {
+    await assertRecipientNotBlocked(recipient.campaign.organizationId,'WHATSAPP',recipient.recipientExternalId);
     const response = await fetch(url, {
       method: 'POST',
       headers: {
