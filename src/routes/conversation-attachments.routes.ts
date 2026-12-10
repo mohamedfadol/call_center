@@ -1,3 +1,4 @@
+import { assertContactNotBlocked } from '../modules/contacts/services/contact-blocking';
 
 import { Router, Request, Response, NextFunction } from 'express';
 import fs from 'node:fs/promises';
@@ -282,6 +283,7 @@ router.post('/conversations/:conversationId/attachments',
                 }
             }
 
+            await assertContactNotBlocked(organizationId,conversation.contactId);
             const provider = getMetaProvider(channel);
             if (!provider.sendMedia) {
                 return res.status(501).json({

@@ -1,3 +1,4 @@
+import { assertContactNotBlocked } from '../../../modules/contacts/services/contact-blocking';
 import { validateWhatsAppAccountIds } from '../whatsapp-account-validation';
 import 'dotenv/config';
 
@@ -237,6 +238,7 @@ app.post(
                 });
             }
 
+            await assertContactNotBlocked(organizationId,conversation.contactId);
             const provider = getMetaProvider(channel);
             const result = await provider.sendText({
                 account: {

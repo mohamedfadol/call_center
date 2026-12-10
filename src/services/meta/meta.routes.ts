@@ -1,3 +1,4 @@
+import { assertContactNotBlocked } from '../../modules/contacts/services/contact-blocking';
 import templateManagementRouter from './whatsapp-template-management.routes';
 import { validateWhatsAppAccountIds } from './whatsapp-account-validation';
 import { Router } from 'express';
@@ -764,6 +765,7 @@ router.post('/conversations/:conversationId/messages',
         replyExternalId = replyMessage.externalMessageId ??undefined;
       }
  
+            await assertContactNotBlocked(organizationId,conversation.contactId);
       const queuedMessage =
         await prisma.message
           .create({

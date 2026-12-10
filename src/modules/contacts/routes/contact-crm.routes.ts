@@ -99,7 +99,6 @@ contactCrmRouter.patch(
 );
 contactCrmRouter.post(
   "/:id/status",
-  requirePermission("contacts.update"),
   async (req, res) => {
     const organizationId = res.locals.authorization.organizationId as string;
     const id = z.string().uuid().parse(req.params.id);
@@ -108,9 +107,12 @@ contactCrmRouter.post(
       .parse(req.body);
     const result = await prisma.$transaction(async (tx) => {
       const canBlock=hasPermission(res.locals.authorization,"contacts.block.manage");
+      const canUpdate=hasPermission(res.locals.authorization,"contacts.update");
+      if(!canBlock&&!canUpdate)return {count:0};
+      if(!canUpdate&&status!=="BLOCKED"&&status!=="ACTIVE")return {count:0};
       if(status==="BLOCKED"&&!canBlock)return {count:0};
       const r = await tx.contact.updateMany({
-        where: { id, organizationId, ...(!canBlock?{status:{not:"BLOCKED" as const}}:{}) },
+        where: { id, organizationId, ...(!canBlock?{status:{not:"BLOCKED" as const}}:!canUpdate&&status==="ACTIVE"?{status:"BLOCKED" as const}:{}) },
         data: { status },
       });
       if (r.count)

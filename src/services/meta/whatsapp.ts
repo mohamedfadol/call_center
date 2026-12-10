@@ -1,6 +1,8 @@
+import { assertWhatsAppAccountRecipient } from '../../modules/contacts/services/contact-blocking';
 import 'dotenv/config';
 
 type SendWhatsAppTextInput = {
+  organizationId: string;
   phoneNumberId: string;
   accessToken: string;
   to: string;
@@ -27,6 +29,7 @@ type MetaSendMessageResponse = {
 
 export async function sendWhatsAppText(input: SendWhatsAppTextInput,): Promise<MetaSendMessageResponse> 
 {
+  await assertWhatsAppAccountRecipient(input.organizationId,input.phoneNumberId,input.to);
   const graphVersion = process.env.META_GRAPH_VERSION ?? 'v23.0';
   const url =`https://graph.facebook.com/${graphVersion}` +`/${input.phoneNumberId}/messages`;
   const response =
