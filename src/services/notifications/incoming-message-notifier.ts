@@ -65,9 +65,13 @@ export async function notifyIncomingMessage(
   const recipients: typeof candidates = [];
   for (const user of candidates) {
     const auth = await getAuthorization(user.id, organizationId);
-    if (auth && (hasPermission(auth, "conversations.view.organization") ||
-        (hasPermission(auth, "conversations.view.own") && agentId === user.id) ||
-        (hasPermission(auth, "conversations.view.team") && memberIds.has(user.id)))
+    if (
+      auth &&
+      (hasPermission(auth, "conversations.view.organization") ||
+        (hasPermission(auth, "conversations.view.own") &&
+          agentId === user.id) ||
+        (hasPermission(auth, "conversations.view.team") &&
+          memberIds.has(user.id)))
     ) {
       recipients.push(user);
     }
@@ -90,7 +94,9 @@ export async function notifyIncomingMessage(
     ),
   );
 
-  const created = results.filter((result) => result.status === "fulfilled").length;
+  const created = results.filter(
+    (result) => result.status === "fulfilled",
+  ).length;
   const failed = results.length - created;
   for (const result of results) {
     if (result.status === "rejected") {

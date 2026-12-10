@@ -1,4 +1,4 @@
-import type {GrandstreamCallEvent} from './grandstream.events.types';
+import type { GrandstreamCallEvent } from "./grandstream.events.types";
 export interface RingGroupEvidence {
   linkedId: string;
   groupExtension: string;
@@ -11,16 +11,18 @@ const EXTENSION_RE = /^\d{2,10}$/;
 const TTL_MS = 90_000;
 
 function normalize(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
+  return typeof value === "string" ? value.trim() : "";
 }
 
 function channelExtension(channel?: string): string {
-  return /^PJSIP\/([^-]+)-/.exec(channel ?? '')?.[1] ?? '';
+  return /^PJSIP\/([^-]+)-/.exec(channel ?? "")?.[1] ?? "";
 }
 
 export class GrandstreamRingGroupResolver {
-  private readonly calls = new Map<string,RingGroupEvidence>();
-  constructor(private readonly knownGroupExtensions: () => Promise<ReadonlySet<string>>,) {}
+  private readonly calls = new Map<string, RingGroupEvidence>();
+  constructor(
+    private readonly knownGroupExtensions: () => Promise<ReadonlySet<string>>,
+  ) {}
   private cleanup(): void {
     const now = Date.now();
 
@@ -33,19 +35,19 @@ export class GrandstreamRingGroupResolver {
 
   async observe(event: GrandstreamCallEvent): Promise<void> {
     this.cleanup();
-    const linkedId = normalize(event.linkedid ?? event.uniqueid,);
+    const linkedId = normalize(event.linkedid ?? event.uniqueid);
     if (!linkedId) return;
-    const knownGroups = await this.knownGroupExtensions(); 
+    const knownGroups = await this.knownGroupExtensions();
     const candidates = [
       normalize(event.dial_service),
       normalize(event.connectednum),
     ].filter((value) => EXTENSION_RE.test(value));
 
     const matchedGroups = [
-      ...new Set(candidates.filter((value) => knownGroups.has(value),),),
+      ...new Set(candidates.filter((value) => knownGroups.has(value))),
     ];
 
-    const existing = this.calls.get(linkedId); 
+    const existing = this.calls.get(linkedId);
     if (matchedGroups.length > 1) {
       this.calls.delete(linkedId);
       return;
@@ -58,10 +60,15 @@ export class GrandstreamRingGroupResolver {
       return;
     }
 
-    const callerNumber = normalize(event.callernum) || existing?.callerNumber || '';
-    const agents = new Set(existing?.agentExtensions ?? [],);
+    const callerNumber =
+      normalize(event.callernum) || existing?.callerNumber || "";
+    const agents = new Set(existing?.agentExtensions ?? []);
     const extension = channelExtension(event.channel);
-    if (extension && extension !== groupExtension && extension !== callerNumber) {
+    if (
+      extension &&
+      extension !== groupExtension &&
+      extension !== callerNumber
+    ) {
       agents.add(extension);
     }
 
@@ -74,9 +81,16 @@ export class GrandstreamRingGroupResolver {
     });
   }
 
-  find(input: {callerNumber: string;agentExtension: string;}): RingGroupEvidence | null {
+  find(input: {
+    callerNumber: string;
+    agentExtension: string;
+  }): RingGroupEvidence | null {
     this.cleanup();
-    const matches = [...this.calls.values()].filter((call) => call.callerNumber === input.callerNumber && call.agentExtensions.includes(input.agentExtension,),);
+    const matches = [...this.calls.values()].filter(
+      (call) =>
+        call.callerNumber === input.callerNumber &&
+        call.agentExtensions.includes(input.agentExtension),
+    );
     return matches.length === 1 ? matches[0] : null;
   }
 }

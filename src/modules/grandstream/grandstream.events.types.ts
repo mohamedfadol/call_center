@@ -1,5 +1,10 @@
-
-export type CallStatus = | 'REQUESTED' | 'INITIATED' | 'RINGING' | 'ANSWERED' | 'ENDED' | 'FAILED';
+export type CallStatus =
+  | "REQUESTED"
+  | "INITIATED"
+  | "RINGING"
+  | "ANSWERED"
+  | "ENDED"
+  | "FAILED";
 
 export interface GrandstreamCall {
   id: string;
@@ -34,8 +39,8 @@ export interface GrandstreamCallEvent {
   name2?: string;
 
   state?: string;
-  action?: 'add' | 'update' | 'delete';
-  chantype?: 'bridge' | 'unbridge';
+  action?: "add" | "update" | "delete";
+  chantype?: "bridge" | "unbridge";
 
   service?: string;
   alloc_time?: string;
@@ -58,6 +63,6 @@ export interface GrandstreamNotification {
 }
 
 export interface GrandstreamWebSocketEnvelope {
-  type: 'request' | 'response' | 'event' | 'notification';
-  message: | GrandstreamNotification | GrandstreamNotification[];
+  type: "request" | "response" | "event" | "notification";
+  message: GrandstreamNotification | GrandstreamNotification[];
 }

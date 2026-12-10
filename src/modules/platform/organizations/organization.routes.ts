@@ -79,13 +79,11 @@ const createFields = fields.extend({ admin: adminFields });
 router.post("/", permission("create"), async (req: PlatformRequest, res) => {
   const parsed = createFields.safeParse(req.body);
   if (!parsed.success) {
-    res
-      .status(422)
-      .json({
-        success: false,
-        code: "INVALID_INPUT",
-        message: "Check organization and administrator fields.",
-      });
+    res.status(422).json({
+      success: false,
+      code: "INVALID_INPUT",
+      message: "Check organization and administrator fields.",
+    });
     return;
   }
   const { name, slug, admin } = parsed.data;

@@ -1,9 +1,7 @@
 import { ChannelCatalogRepository } from "../repositories/channel-catalog.repository";
 
 export class ChannelCatalogService {
-  constructor(
-    private readonly repository: ChannelCatalogRepository
-  ) {}
+  constructor(private readonly repository: ChannelCatalogRepository) {}
 
   async getCatalog() {
     const channels = await this.repository.findEnabled();

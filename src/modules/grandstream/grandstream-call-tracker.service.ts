@@ -1,11 +1,11 @@
-import prisma from '../../../shared/prisma';
-import type { GrandstreamBridgedChannel } from './grandstream.client';
-import type { GrandstreamCallEvent } from './grandstream.events.types';
-import { classifyCallDirection } from './grandstream-call-direction';
-import { getGrandstreamInternalExtensions } from './grandstream-extension-config';
-import {GrandstreamRingGroupResolver,} from './grandstream-ring-group-resolver';
+import prisma from "../../../shared/prisma";
+import type { GrandstreamBridgedChannel } from "./grandstream.client";
+import type { GrandstreamCallEvent } from "./grandstream.events.types";
+import { classifyCallDirection } from "./grandstream-call-direction";
+import { getGrandstreamInternalExtensions } from "./grandstream-extension-config";
+import { GrandstreamRingGroupResolver } from "./grandstream-ring-group-resolver";
 
-type FinalStatus = 'ENDED' | 'NO_ANSWER';
+type FinalStatus = "ENDED" | "NO_ANSWER";
 
 interface TrackedCall {
   callId: string;
@@ -39,17 +39,20 @@ export class GrandstreamCallTrackerService {
   private readonly finishGraceMs = 3000;
 
   readonly ringGroupResolver = new GrandstreamRingGroupResolver(async () => {
-      const groups = await prisma.pbxRingGroup.findMany({
-        where: {enabled: true,},
-        select: {extension: true,},
-      });
-      return new Set(groups.map((group) => group.extension));
+    const groups = await prisma.pbxRingGroup.findMany({
+      where: { enabled: true },
+      select: { extension: true },
     });
+    return new Set(groups.map((group) => group.extension));
+  });
 
-  async restoreBridgedCall(bridge: GrandstreamBridgedChannel): Promise<boolean> {
+  async restoreBridgedCall(
+    bridge: GrandstreamBridgedChannel,
+  ): Promise<boolean> {
     const { channel1, channel2, uniqueid1, uniqueid2 } = bridge;
     if (!channel1 || !channel2 || !uniqueid1 || !uniqueid2) return false;
-    if (!this.isRealChannel(channel1) || !this.isRealChannel(channel2)) return false;
+    if (!this.isRealChannel(channel1) || !this.isRealChannel(channel2))
+      return false;
 
     const caller = bridge.callerid1 ?? this.extensionFromChannel(channel1);
     const callee = bridge.callerid2 ?? this.extensionFromChannel(channel2);
@@ -61,52 +64,72 @@ export class GrandstreamCallTrackerService {
 
     let existing = await prisma.pbxCall.findFirst({
       where: {
-        provider: 'GRANDSTREAM',
+        provider: "GRANDSTREAM",
         providerCallId: { in: [uniqueid1, uniqueid2] },
-        status: { in: ['REQUESTED', 'INITIATED', 'RINGING', 'ANSWERED'] },
+        status: { in: ["REQUESTED", "INITIATED", "RINGING", "ANSWERED"] },
       },
     });
 
     if (!existing) {
       const candidates = await prisma.pbxCall.findMany({
         where: {
-          provider: 'GRANDSTREAM', origin: 'API', caller, callee,
+          provider: "GRANDSTREAM",
+          origin: "API",
+          caller,
+          callee,
           providerCallId: null,
-          status: { in: ['REQUESTED', 'INITIATED', 'RINGING'] },
+          status: { in: ["REQUESTED", "INITIATED", "RINGING"] },
           requestedAt: { gte: new Date(Date.now() - 120000) },
         },
-        orderBy: { requestedAt: 'desc' }, take: 2,
+        orderBy: { requestedAt: "desc" },
+        take: 2,
       });
       if (candidates.length === 1) {
         const claim = await prisma.pbxCall.updateMany({
           where: {
-            id: candidates[0].id, providerCallId: null,
-            status: { in: ['REQUESTED', 'INITIATED', 'RINGING'] },
+            id: candidates[0].id,
+            providerCallId: null,
+            status: { in: ["REQUESTED", "INITIATED", "RINGING"] },
           },
           data: { providerCallId: uniqueid1 },
         });
         if (claim.count === 1) {
-          existing = await prisma.pbxCall.findUnique({ where: { id: candidates[0].id } });
+          existing = await prisma.pbxCall.findUnique({
+            where: { id: candidates[0].id },
+          });
         }
       }
     }
 
     if (!existing) {
-      console.warn('[Grandstream Recovery] Active bridge has no safely matched call', {
-        uniqueid1, uniqueid2, caller, callee,
-      });
+      console.warn(
+        "[Grandstream Recovery] Active bridge has no safely matched call",
+        {
+          uniqueid1,
+          uniqueid2,
+          caller,
+          callee,
+        },
+      );
       return false;
     }
     if (existing.caller !== caller || existing.callee !== callee) {
-      console.warn('[Grandstream Recovery] Bridge parties mismatch', { callId: existing.id });
+      console.warn("[Grandstream Recovery] Bridge parties mismatch", {
+        callId: existing.id,
+      });
       return false;
     }
-    if ((mapped1 && mapped1 !== existing.id) || (mapped2 && mapped2 !== existing.id)) {
+    if (
+      (mapped1 && mapped1 !== existing.id) ||
+      (mapped2 && mapped2 !== existing.id)
+    ) {
       return false;
     }
 
     const call = this.trackCall({
-      callId: existing.id, caller: existing.caller, callee: existing.callee,
+      callId: existing.id,
+      caller: existing.caller,
+      callee: existing.callee,
       linkedId: existing.providerCallId ?? uniqueid1,
     });
     this.attachChannel(call, channel1, call.linkedId);
@@ -114,26 +137,27 @@ export class GrandstreamCallTrackerService {
     call.bridgeChannels.add(channel1);
     call.bridgeChannels.add(channel2);
     call.answered = true;
- 
-    if (existing.status !== 'ANSWERED') {
+
+    if (existing.status !== "ANSWERED") {
       await prisma.pbxCall.updateMany({
         where: {
           id: existing.id,
-          status: { in: ['REQUESTED', 'INITIATED', 'RINGING'] },
+          status: { in: ["REQUESTED", "INITIATED", "RINGING"] },
         },
-        data: { status: 'ANSWERED' },
+        data: { status: "ANSWERED" },
       });
     }
-    console.log('[Grandstream Recovery] Restored bridged call', {
-      callId: existing.id, uniqueid1, uniqueid2,
+    console.log("[Grandstream Recovery] Restored bridged call", {
+      callId: existing.id,
+      uniqueid1,
+      uniqueid2,
       answeredAtKnown: Boolean(existing.answeredAt),
     });
     return true;
   }
 
-  async handleEvent(event: GrandstreamCallEvent): Promise<void> 
-  {
-    console.log('[Grandstream Event]', {
+  async handleEvent(event: GrandstreamCallEvent): Promise<void> {
+    console.log("[Grandstream Event]", {
       action: event.action,
       chantype: event.chantype,
       channel: event.channel,
@@ -149,13 +173,10 @@ export class GrandstreamCallTrackerService {
     try {
       await this.ringGroupResolver.observe(event);
     } catch (error) {
-      console.error(
-        '[Grandstream Ring Group] Observation failed:',
-        error,
-      );
+      console.error("[Grandstream Ring Group] Observation failed:", error);
     }
 
-    if (event.chantype === 'bridge') {
+    if (event.chantype === "bridge") {
       await this.handleBridge(event);
       return;
     }
@@ -164,7 +185,7 @@ export class GrandstreamCallTrackerService {
   }
 
   private isRealChannel(channel?: string): boolean {
-    return Boolean(channel && channel.startsWith('PJSIP/'));
+    return Boolean(channel && channel.startsWith("PJSIP/"));
   }
 
   private extensionFromChannel(channel?: string): string | null {
@@ -178,14 +199,13 @@ export class GrandstreamCallTrackerService {
     return Boolean(value && /^\d{2,10}$/.test(value));
   }
 
-  private async handleChannel(event: GrandstreamCallEvent): Promise<void> 
-  {
+  private async handleChannel(event: GrandstreamCallEvent): Promise<void> {
     const channel = event.channel;
     if (!this.isRealChannel(channel) || !channel) {
       return;
     }
 
-    if (event.action === 'delete') {
+    if (event.action === "delete") {
       await this.handleChannelDelete(channel);
       return;
     }
@@ -204,17 +224,14 @@ export class GrandstreamCallTrackerService {
       }
 
       if (pending.callee) {
-        await this.handleUnmatchedRoot(
-          event,
-          pending.caller,
-          linkedId,
-        );
+        await this.handleUnmatchedRoot(event, pending.caller, linkedId);
       }
 
       return;
     }
 
-    let callId = this.channelToCall.get(channel) ?? this.linkedIdToCall.get(linkedId);
+    let callId =
+      this.channelToCall.get(channel) ?? this.linkedIdToCall.get(linkedId);
     if (callId) {
       const tracked = this.calls.get(callId);
       if (tracked && !tracked.ended) {
@@ -226,12 +243,12 @@ export class GrandstreamCallTrackerService {
     }
 
     const caller = this.extensionFromChannel(channel) ?? event.callernum;
-    if (!this.isExtension(caller)) return; 
+    if (!this.isExtension(caller)) return;
     if (event.uniqueid !== linkedId) {
       return;
     }
- 
-    const apiCall = await this.findMatchingApiCall(caller,linkedId);
+
+    const apiCall = await this.findMatchingApiCall(caller, linkedId);
     if (apiCall) {
       const tracked = this.trackCall({
         callId: apiCall.id,
@@ -243,27 +260,26 @@ export class GrandstreamCallTrackerService {
       this.attachChannel(tracked, channel, linkedId);
       await this.handleTrackedState(tracked, event);
       return;
-    } 
+    }
     await this.handleUnmatchedRoot(event, caller, linkedId);
   }
 
-  private async findMatchingApiCall(caller: string,providerId: string) 
-  {
+  private async findMatchingApiCall(caller: string, providerId: string) {
     const candidates = await prisma.pbxCall.findMany({
       where: {
-        provider: 'GRANDSTREAM',
-        origin: 'API',
+        provider: "GRANDSTREAM",
+        origin: "API",
         caller,
         providerCallId: null,
         status: {
-          in: ['REQUESTED', 'INITIATED', 'RINGING'],
+          in: ["REQUESTED", "INITIATED", "RINGING"],
         },
         requestedAt: {
           gte: new Date(Date.now() - 120000),
         },
       },
       orderBy: {
-        requestedAt: 'desc',
+        requestedAt: "desc",
       },
       take: 2,
     });
@@ -278,7 +294,7 @@ export class GrandstreamCallTrackerService {
         id: call.id,
         providerCallId: null,
         status: {
-          in: ['REQUESTED', 'INITIATED', 'RINGING'],
+          in: ["REQUESTED", "INITIATED", "RINGING"],
         },
       },
       data: {
@@ -287,14 +303,13 @@ export class GrandstreamCallTrackerService {
     });
 
     if (claimed.count !== 1) return null;
-    console.log('[Grandstream Tracker] Matched API call:', {
+    console.log("[Grandstream Tracker] Matched API call:", {
       callId: call.id,
       providerCallId: providerId,
     });
 
     return call;
   }
-
 
   private async handleUnmatchedRoot(
     event: GrandstreamCallEvent,
@@ -346,7 +361,10 @@ export class GrandstreamCallTrackerService {
 
     const organizationId = process.env.GRANDSTREAM_ORGANIZATION_ID?.trim();
     if (!organizationId) {
-      console.error('[Grandstream Tracker] Missing GRANDSTREAM_ORGANIZATION_ID',{ linkedId },);
+      console.error(
+        "[Grandstream Tracker] Missing GRANDSTREAM_ORGANIZATION_ID",
+        { linkedId },
+      );
       return;
     }
 
@@ -360,39 +378,38 @@ export class GrandstreamCallTrackerService {
     });
 
     if (!organization) {
-      console.error('[Grandstream Tracker] Organization not found',{ organizationId },);
+      console.error("[Grandstream Tracker] Organization not found", {
+        organizationId,
+      });
       return;
     }
 
     const where = {
       provider_providerCallId: {
-        provider: 'GRANDSTREAM',
+        provider: "GRANDSTREAM",
         providerCallId: linkedId,
       },
     };
 
-    const existing = await prisma.pbxCall.findUnique({where,});
+    const existing = await prisma.pbxCall.findUnique({ where });
     if (existing && existing.organizationId !== organizationId) {
-      console.error(
-        '[Grandstream Tracker] Organization mismatch',
-        {
-          linkedId,
-          callId: existing.id,
-        },
-      );
+      console.error("[Grandstream Tracker] Organization mismatch", {
+        linkedId,
+        callId: existing.id,
+      });
       return;
     }
 
     const call = await prisma.pbxCall.upsert({
       where,
       create: {
-        provider: 'GRANDSTREAM',
-        origin: 'PBX',
+        provider: "GRANDSTREAM",
+        origin: "PBX",
         caller: pending.caller,
         callee: pending.callee,
         direction,
         providerCallId: linkedId,
-        status: 'INITIATED',
+        status: "INITIATED",
         initiatedAt: new Date(),
 
         organization: {
@@ -405,13 +422,10 @@ export class GrandstreamCallTrackerService {
     });
 
     if (call.organizationId !== organizationId) {
-      console.error(
-        '[Grandstream Tracker] Unexpected organization mismatch',
-        {
-          linkedId,
-          callId: call.id,
-        },
-      );
+      console.error("[Grandstream Tracker] Unexpected organization mismatch", {
+        linkedId,
+        callId: call.id,
+      });
       return;
     }
 
@@ -423,16 +437,12 @@ export class GrandstreamCallTrackerService {
     });
 
     for (const pendingChannel of pending.channels) {
-      this.attachChannel(
-        tracked,
-        pendingChannel,
-        linkedId,
-      );
+      this.attachChannel(tracked, pendingChannel, linkedId);
     }
 
     this.cleanupPending(linkedId);
 
-    console.log('[Grandstream Tracker] PBX call tracked', {
+    console.log("[Grandstream Tracker] PBX call tracked", {
       callId: call.id,
       organizationId: call.organizationId,
       caller: call.caller,
@@ -443,7 +453,6 @@ export class GrandstreamCallTrackerService {
 
     await this.handleTrackedState(tracked, event);
   }
-
 
   private trackCall(input: {
     callId: string;
@@ -468,8 +477,11 @@ export class GrandstreamCallTrackerService {
     return tracked;
   }
 
-  private attachChannel(call: TrackedCall,channel: string,linkedId: string): void 
-  {
+  private attachChannel(
+    call: TrackedCall,
+    channel: string,
+    linkedId: string,
+  ): void {
     call.channels.add(channel);
     call.activeChannels.add(channel);
     this.channelToCall.set(channel, call.callId);
@@ -477,20 +489,23 @@ export class GrandstreamCallTrackerService {
     this.cancelFinish(call);
   }
 
-  private async handleTrackedState(call: TrackedCall,event: GrandstreamCallEvent): Promise<void> 
-  {
+  private async handleTrackedState(
+    call: TrackedCall,
+    event: GrandstreamCallEvent,
+  ): Promise<void> {
     if (call.ended) return;
     const channelExtension = this.extensionFromChannel(event.channel);
-    if (event.state === 'Ringing' || event.state === 'Ring') {
-      if (channelExtension === call.caller || channelExtension === call.callee) {
-        await this.updateStatus(call.callId, 'RINGING');
+    if (event.state === "Ringing" || event.state === "Ring") {
+      if (
+        channelExtension === call.caller ||
+        channelExtension === call.callee
+      ) {
+        await this.updateStatus(call.callId, "RINGING");
       }
     }
- 
   }
 
-  private async handleChannelDelete(channel: string): Promise<void> 
-  {
+  private async handleChannelDelete(channel: string): Promise<void> {
     const callId = this.channelToCall.get(channel);
     if (callId) {
       const call = this.calls.get(callId);
@@ -511,9 +526,7 @@ export class GrandstreamCallTrackerService {
     }
   }
 
-  private async handleBridge(
-    event: GrandstreamCallEvent,
-  ): Promise<void> {
+  private async handleBridge(event: GrandstreamCallEvent): Promise<void> {
     const channel1 = event.channel1 ?? event.channel;
     const channel2 = event.channel2;
 
@@ -523,7 +536,10 @@ export class GrandstreamCallTrackerService {
     const id2 = this.channelToCall.get(channel2);
 
     if (id1 && id2 && id1 !== id2) {
-      console.warn('[Grandstream Tracker] Conflicting bridge mapping',{ id1, id2 },);
+      console.warn("[Grandstream Tracker] Conflicting bridge mapping", {
+        id1,
+        id2,
+      });
       return;
     }
 
@@ -531,35 +547,29 @@ export class GrandstreamCallTrackerService {
     if (!callId) return;
     const call = this.calls.get(callId);
     if (!call || call.ended) return;
-    if (event.action === 'add') {
-      const correctParties = (event.callerid1 === call.caller && event.callerid2 === call.callee) || (event.callerid1 === call.callee && event.callerid2 === call.caller);
+    if (event.action === "add") {
+      const correctParties =
+        (event.callerid1 === call.caller && event.callerid2 === call.callee) ||
+        (event.callerid1 === call.callee && event.callerid2 === call.caller);
       if (!correctParties) return;
-      this.attachChannel(
-        call,
-        channel1,
-        call.linkedId,
-      );
+      this.attachChannel(call, channel1, call.linkedId);
 
-      this.attachChannel(
-        call,
-        channel2,
-        call.linkedId,
-      );
+      this.attachChannel(call, channel2, call.linkedId);
 
       call.bridgeChannels.add(channel1);
       call.bridgeChannels.add(channel2);
-      await this.updateStatus(call.callId, 'ANSWERED');
+      await this.updateStatus(call.callId, "ANSWERED");
       call.answered = true;
       return;
     }
 
     if (
-      event.action === 'delete' && 
+      event.action === "delete" &&
       call.answered &&
       call.bridgeChannels.has(channel1) &&
       call.bridgeChannels.has(channel2)
     ) {
-      await this.finishCall(call, 'ENDED');
+      await this.finishCall(call, "ENDED");
     }
   }
 
@@ -574,15 +584,11 @@ export class GrandstreamCallTrackerService {
         return;
       }
 
-      void this.finishCall(
-        call,
-        call.answered ? 'ENDED' : 'NO_ANSWER',
-      ).catch((error) => {
-        console.error(
-          '[Grandstream Tracker] Finish failed:',
-          error,
-        );
-      });
+      void this.finishCall(call, call.answered ? "ENDED" : "NO_ANSWER").catch(
+        (error) => {
+          console.error("[Grandstream Tracker] Finish failed:", error);
+        },
+      );
     }, this.finishGraceMs);
   }
 
@@ -593,9 +599,7 @@ export class GrandstreamCallTrackerService {
     }
   }
 
-  private schedulePendingCleanup(
-    linkedId: string,
-  ): void {
+  private schedulePendingCleanup(linkedId: string): void {
     const pending = this.pending.get(linkedId);
     if (!pending || pending.finishTimer) return;
     pending.finishTimer = setTimeout(() => {
@@ -603,14 +607,11 @@ export class GrandstreamCallTrackerService {
       if (!latest) return;
       latest.finishTimer = null;
       if (latest.activeChannels.size === 0) {
-        console.warn(
-          '[Grandstream Tracker] Unresolved PBX call:',
-          {
-            linkedId,
-            caller: latest.caller,
-            reason: 'Destination extension unknown',
-          },
-        );
+        console.warn("[Grandstream Tracker] Unresolved PBX call:", {
+          linkedId,
+          caller: latest.caller,
+          reason: "Destination extension unknown",
+        });
 
         this.cleanupPending(linkedId);
       }
@@ -633,7 +634,7 @@ export class GrandstreamCallTrackerService {
     this.pending.delete(linkedId);
   }
 
-  private calculateSeconds(start: Date | null,end: Date): number | null {
+  private calculateSeconds(start: Date | null, end: Date): number | null {
     if (!start) return null;
     return Math.max(0, Math.round((end.getTime() - start.getTime()) / 1000));
   }
@@ -657,23 +658,20 @@ export class GrandstreamCallTrackerService {
     });
 
     if (!existing) {
-      console.warn(
-        '[Grandstream Tracker] Call not found:',
-        call.callId,
-      );
+      console.warn("[Grandstream Tracker] Call not found:", call.callId);
       return;
     }
 
-    const finalStatuses = ['ENDED','NO_ANSWER','FAILED','CANCELLED'];
+    const finalStatuses = ["ENDED", "NO_ANSWER", "FAILED", "CANCELLED"];
     if (finalStatuses.includes(existing.status)) {
       call.ended = true;
       this.cleanup(call);
       return;
     }
 
-    if (status === 'ENDED' && existing.status !== 'ANSWERED') {
+    if (status === "ENDED" && existing.status !== "ANSWERED") {
       console.warn(
-        '[Grandstream Tracker] Cannot end unanswered call:',
+        "[Grandstream Tracker] Cannot end unanswered call:",
         call.callId,
       );
       return;
@@ -685,12 +683,12 @@ export class GrandstreamCallTrackerService {
       endedAt,
     );
 
-    const talkSeconds = this.calculateSeconds(
-      existing.answeredAt,
-      endedAt,
-    );
+    const talkSeconds = this.calculateSeconds(existing.answeredAt, endedAt);
 
-    const allowedStatuses = status === 'ENDED' ? (['ANSWERED'] as const) : (['REQUESTED', 'INITIATED', 'RINGING'] as const);
+    const allowedStatuses =
+      status === "ENDED"
+        ? (["ANSWERED"] as const)
+        : (["REQUESTED", "INITIATED", "RINGING"] as const);
     const result = await prisma.pbxCall.updateMany({
       where: {
         id: call.callId,
@@ -707,19 +705,16 @@ export class GrandstreamCallTrackerService {
     });
 
     if (result.count === 0) {
-      console.warn(
-        '[Grandstream Tracker] Call finalization skipped:',
-        {
-          callId: call.callId,
-          status,
-        },
-      );
+      console.warn("[Grandstream Tracker] Call finalization skipped:", {
+        callId: call.callId,
+        status,
+      });
       return;
     }
 
     call.ended = true;
     this.cleanup(call);
-    console.log('[Grandstream Tracker] Call completed:', {
+    console.log("[Grandstream Tracker] Call completed:", {
       callId: call.callId,
       status,
       durationSeconds,
@@ -727,13 +722,15 @@ export class GrandstreamCallTrackerService {
     });
   }
 
-  private async updateStatus(callId: string,status: 'RINGING' | 'ANSWERED' | FinalStatus,): Promise<void> 
-  {
+  private async updateStatus(
+    callId: string,
+    status: "RINGING" | "ANSWERED" | FinalStatus,
+  ): Promise<void> {
     const allowed = {
-      RINGING: ['REQUESTED', 'INITIATED'],
-      ANSWERED: ['REQUESTED', 'INITIATED', 'RINGING'],
-      ENDED: ['ANSWERED'],
-      NO_ANSWER: ['REQUESTED', 'INITIATED', 'RINGING'],
+      RINGING: ["REQUESTED", "INITIATED"],
+      ANSWERED: ["REQUESTED", "INITIATED", "RINGING"],
+      ENDED: ["ANSWERED"],
+      NO_ANSWER: ["REQUESTED", "INITIATED", "RINGING"],
     } as const;
 
     const now = new Date();
@@ -746,14 +743,16 @@ export class GrandstreamCallTrackerService {
       },
       data: {
         status,
-        ...(status === 'RINGING' ? { ringingAt: now } : {}),
-        ...(status === 'ANSWERED' ? { answeredAt: now } : {}),
-        ...(status === 'ENDED' || status === 'NO_ANSWER' ? { endedAt: now } : {}),
+        ...(status === "RINGING" ? { ringingAt: now } : {}),
+        ...(status === "ANSWERED" ? { answeredAt: now } : {}),
+        ...(status === "ENDED" || status === "NO_ANSWER"
+          ? { endedAt: now }
+          : {}),
       },
     });
 
     if (updated.count === 1) {
-      console.log('[Grandstream Tracker] Status changed:',{ callId, status },);
+      console.log("[Grandstream Tracker] Status changed:", { callId, status });
     }
   }
 

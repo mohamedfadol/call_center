@@ -500,13 +500,11 @@ router.use(
     next: import("express").NextFunction,
   ) => {
     if (err instanceof z.ZodError) {
-      res
-        .status(422)
-        .json({
-          success: false,
-          code: "INVALID_INPUT",
-          message: err.issues.map((i) => i.message).join("; "),
-        });
+      res.status(422).json({
+        success: false,
+        code: "INVALID_INPUT",
+        message: err.issues.map((i) => i.message).join("; "),
+      });
       return;
     }
     if (

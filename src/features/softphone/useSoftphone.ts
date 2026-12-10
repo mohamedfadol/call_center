@@ -1,16 +1,8 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { SoftphoneService } from "./softphone.service";
 
-import type {
-  SipCredentials,
-  SoftphoneState,
-} from "./softphone.types";
+import type { SipCredentials, SoftphoneState } from "./softphone.types";
 
 const initialState: SoftphoneState = {
   status: "DISCONNECTED",
@@ -20,16 +12,13 @@ const initialState: SoftphoneState = {
 };
 
 export function useSoftphone() {
-  const serviceRef = useRef<SoftphoneService | null>(
-    null,
-  );
+  const serviceRef = useRef<SoftphoneService | null>(null);
 
   if (!serviceRef.current) {
     serviceRef.current = new SoftphoneService();
   }
 
-  const [state, setState] =
-    useState<SoftphoneState>(initialState);
+  const [state, setState] = useState<SoftphoneState>(initialState);
 
   useEffect(() => {
     const service = serviceRef.current!;
@@ -38,14 +27,8 @@ export function useSoftphone() {
   }, []);
 
   const connect = useCallback(
-    async (
-      credentials: SipCredentials,
-      audio: HTMLAudioElement,
-    ) => {
-      await serviceRef.current!.connect(
-        credentials,
-        audio,
-      );
+    async (credentials: SipCredentials, audio: HTMLAudioElement) => {
+      await serviceRef.current!.connect(credentials, audio);
     },
     [],
   );

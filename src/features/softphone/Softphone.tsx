@@ -1,25 +1,17 @@
-import {
-  useRef,
-  useState,
-} from "react";
+import { useRef, useState } from "react";
 
 import { useSoftphone } from "./useSoftphone";
 
-import type {
-  SipCredentials,
-} from "./softphone.types";
- 
-import "../../web/assets/css/softphone.css";
+import type { SipCredentials } from "./softphone.types";
 
-const WS_URL =
-  "wss://10.21.120.103:8089/ws";
+import "../src/web/assets/css/softphone.css";
 
-const SIP_DOMAIN =
-  "10.21.120.103";
+const WS_URL = "wss://10.21.120.103:8089/ws";
+
+const SIP_DOMAIN = "10.21.120.103";
 
 export default function Softphone() {
-  const audioRef =
-    useRef<HTMLAudioElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const {
     state,
@@ -32,53 +24,34 @@ export default function Softphone() {
     disconnect,
   } = useSoftphone();
 
-  const [extension, setExtension] =
-    useState("1000");
+  const [extension, setExtension] = useState("1000");
 
-  const [password, setPassword] =
-    useState("");
+  const [password, setPassword] = useState("");
 
-  const [destination, setDestination] =
-    useState("1001");
+  const [destination, setDestination] = useState("1001");
 
-  const [busy, setBusy] =
-    useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const registered =
-    state.status === "REGISTERED";
+  const registered = state.status === "REGISTERED";
 
-  const inCall =
-    state.status === "IN_CALL";
+  const inCall = state.status === "IN_CALL";
 
-  const incoming =
-    state.status === "INCOMING";
+  const incoming = state.status === "INCOMING";
 
-  const calling =
-    state.status === "OUTGOING";
+  const calling = state.status === "OUTGOING";
 
-  const connected =
-    registered ||
-    inCall ||
-    incoming ||
-    calling;
+  const connected = registered || inCall || incoming || calling;
 
-  async function run(
-    operation: () => Promise<void>,
-  ) {
+  async function run(operation: () => Promise<void>) {
     setBusy(true);
 
     try {
       await operation();
     } catch (error) {
-      console.error(
-        "[Softphone]",
-        error,
-      );
+      console.error("[Softphone]", error);
 
       window.alert(
-        error instanceof Error
-          ? error.message
-          : "Softphone operation failed",
+        error instanceof Error ? error.message : "Softphone operation failed",
       );
     } finally {
       setBusy(false);
@@ -92,34 +65,25 @@ export default function Softphone() {
 
     const credentials: SipCredentials = {
       websocketUrl: WS_URL,
-      sipUri:
-        `sip:${extension}@${SIP_DOMAIN}`,
+      sipUri: `sip:${extension}@${SIP_DOMAIN}`,
 
       authorizationUsername: extension,
       authorizationPassword: password,
       displayName: `Tiara Group ${extension}`,
     };
 
-    void run(() =>
-      connect(
-        credentials,
-        audioRef.current!,
-      ),
-    );
+    void run(() => connect(credentials, audioRef.current!));
   }
 
   function handleCall() {
     const number = destination.trim();
 
     if (!/^[0-9*#+]+$/.test(number)) {
-      window.alert(
-        "Enter a valid extension or dial number.",
-      );
+      window.alert("Enter a valid extension or dial number.");
       return;
     }
 
-    const uri =
-      `sip:${number}@${SIP_DOMAIN}`;
+    const uri = `sip:${number}@${SIP_DOMAIN}`;
 
     void run(() => call(uri));
   }
@@ -129,20 +93,12 @@ export default function Softphone() {
       <div className="softphone-header">
         <h2>Softphone</h2>
 
-        <span
-          className={`softphone-status ${
-            connected ? "online" : ""
-          }`}
-        >
+        <span className={`softphone-status ${connected ? "online" : ""}`}>
           {state.status}
         </span>
       </div>
 
-      <audio
-        ref={audioRef}
-        autoPlay
-        playsInline
-      />
+      <audio ref={audioRef} autoPlay playsInline />
 
       {!connected && (
         <div className="softphone-settings">
@@ -150,11 +106,7 @@ export default function Softphone() {
             Extension
             <input
               value={extension}
-              onChange={(event) =>
-                setExtension(
-                  event.target.value,
-                )
-              }
+              onChange={(event) => setExtension(event.target.value)}
               autoComplete="off"
             />
           </label>
@@ -164,21 +116,13 @@ export default function Softphone() {
             <input
               type="password"
               value={password}
-              onChange={(event) =>
-                setPassword(
-                  event.target.value,
-                )
-              }
+              onChange={(event) => setPassword(event.target.value)}
               autoComplete="new-password"
             />
           </label>
 
           <button
-            disabled={
-              busy ||
-              !extension ||
-              !password
-            }
+            disabled={busy || !extension || !password}
             onClick={handleConnect}
           >
             Connect & Register
@@ -188,25 +132,19 @@ export default function Softphone() {
 
       {connected && (
         <div className="softphone-dialer">
-          <div className="softphone-extension">
-            Logged in as {extension}
-          </div>
+          <div className="softphone-extension">Logged in as {extension}</div>
 
           {incoming ? (
             <div className="softphone-incoming">
               <h3>Incoming Call</h3>
 
-              <p>
-                {state.remoteNumber}
-              </p>
+              <p>{state.remoteNumber}</p>
 
               <div className="softphone-actions">
                 <button
                   className="answer"
                   disabled={busy}
-                  onClick={() =>
-                    void run(answer)
-                  }
+                  onClick={() => void run(answer)}
                 >
                   Answer
                 </button>
@@ -214,9 +152,7 @@ export default function Softphone() {
                 <button
                   className="hangup"
                   disabled={busy}
-                  onClick={() =>
-                    void run(reject)
-                  }
+                  onClick={() => void run(reject)}
                 >
                   Reject
                 </button>
@@ -227,30 +163,31 @@ export default function Softphone() {
               <input
                 className="softphone-number"
                 value={destination}
-                onChange={(event) =>
-                  setDestination(
-                    event.target.value,
-                  )
-                }
+                onChange={(event) => setDestination(event.target.value)}
                 disabled={!registered}
                 placeholder="Enter number"
               />
 
               <div className="softphone-keypad">
                 {[
-                  "1", "2", "3",
-                  "4", "5", "6",
-                  "7", "8", "9",
-                  "*", "0", "#",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "*",
+                  "0",
+                  "#",
                 ].map((digit) => (
                   <button
                     key={digit}
                     disabled={!registered}
                     onClick={() =>
-                      setDestination(
-                        (previous) =>
-                          previous + digit,
-                      )
+                      setDestination((previous) => previous + digit)
                     }
                   >
                     {digit}
@@ -259,11 +196,7 @@ export default function Softphone() {
               </div>
 
               {registered && (
-                <button
-                  className="call"
-                  disabled={busy}
-                  onClick={handleCall}
-                >
+                <button className="call" disabled={busy} onClick={handleCall}>
                   Call
                 </button>
               )}
@@ -272,30 +205,19 @@ export default function Softphone() {
 
           {(inCall || calling) && (
             <div className="softphone-active">
-              <p>
-                {state.remoteNumber}
-              </p>
+              <p>{state.remoteNumber}</p>
 
               <div className="softphone-actions">
                 {inCall && (
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      void run(toggleMute)
-                    }
-                  >
-                    {state.muted
-                      ? "Unmute"
-                      : "Mute"}
+                  <button disabled={busy} onClick={() => void run(toggleMute)}>
+                    {state.muted ? "Unmute" : "Mute"}
                   </button>
                 )}
 
                 <button
                   className="hangup"
                   disabled={busy}
-                  onClick={() =>
-                    void run(hangup)
-                  }
+                  onClick={() => void run(hangup)}
                 >
                   Hang Up
                 </button>
@@ -307,9 +229,7 @@ export default function Softphone() {
             <button
               className="disconnect"
               disabled={busy}
-              onClick={() =>
-                void run(disconnect)
-              }
+              onClick={() => void run(disconnect)}
             >
               Disconnect
             </button>
@@ -317,11 +237,7 @@ export default function Softphone() {
         </div>
       )}
 
-      {state.error && (
-        <div className="softphone-error">
-          {state.error}
-        </div>
-      )}
+      {state.error && <div className="softphone-error">{state.error}</div>}
     </div>
   );
 }

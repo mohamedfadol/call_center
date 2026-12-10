@@ -1,6 +1,5 @@
-
-export type Availability = 'AVAILABLE' | 'BUSY' | 'AWAY';
-export type EffectivePresence = | Availability | 'OFFLINE' | 'ON_CALL';
+export type Availability = "AVAILABLE" | "BUSY" | "AWAY";
+export type EffectivePresence = Availability | "OFFLINE" | "ON_CALL";
 
 export interface AgentIdentity {
   organizationId: string;
@@ -16,5 +15,5 @@ export interface AgentPresenceSnapshot extends AgentIdentity {
 }
 
 export function isAvailability(value: unknown): value is Availability {
-  return value === 'AVAILABLE' || value === 'BUSY' || value === 'AWAY';
+  return value === "AVAILABLE" || value === "BUSY" || value === "AWAY";
 }

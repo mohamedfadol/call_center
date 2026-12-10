@@ -1,9 +1,6 @@
-import { SimpleUser } from 'sip.js/lib/platform/web';
+import { SimpleUser } from "sip.js/lib/platform/web";
 
-import type {
-  SipCredentials,
-  SoftphoneState,
-} from "./softphone.types";
+import type { SipCredentials, SoftphoneState } from "./softphone.types";
 
 type Listener = (state: SoftphoneState) => void;
 
@@ -33,9 +30,7 @@ export class SoftphoneService {
     };
   }
 
-  private update(
-    patch: Partial<SoftphoneState>,
-  ): void {
+  private update(patch: Partial<SoftphoneState>): void {
     this.state = {
       ...this.state,
       ...patch,
@@ -45,9 +40,7 @@ export class SoftphoneService {
   }
 
   private errorMessage(error: unknown): string {
-    return error instanceof Error
-      ? error.message
-      : String(error);
+    return error instanceof Error ? error.message : String(error);
   }
 
   async connect(
@@ -55,9 +48,7 @@ export class SoftphoneService {
     remoteAudio: HTMLAudioElement,
   ): Promise<void> {
     if (this.user) {
-      throw new Error(
-        "Softphone is already connected.",
-      );
+      throw new Error("Softphone is already connected.");
     }
 
     this.remoteAudio = remoteAudio;
@@ -82,15 +73,12 @@ export class SoftphoneService {
       },
 
       userAgentOptions: {
-        authorizationUsername:
-          credentials.authorizationUsername,
+        authorizationUsername: credentials.authorizationUsername,
 
-        authorizationPassword:
-          credentials.authorizationPassword,
+        authorizationPassword: credentials.authorizationPassword,
 
         displayName:
-          credentials.displayName ??
-          credentials.authorizationUsername,
+          credentials.displayName ?? credentials.authorizationUsername,
 
         sessionDescriptionHandlerFactoryOptions: {
           peerConnectionConfiguration: {
@@ -120,23 +108,16 @@ export class SoftphoneService {
             error: null,
           });
 
-          void this.remoteAudio?.play().catch(
-            (error) => {
-              console.warn(
-                "[Softphone] Audio playback blocked:",
-                error,
-              );
-            },
-          );
+          void this.remoteAudio?.play().catch((error) => {
+            console.warn("[Softphone] Audio playback blocked:", error);
+          });
         },
 
         onCallHangup: () => {
           this.hasCall = false;
 
           this.update({
-            status: this.registered
-              ? "REGISTERED"
-              : "DISCONNECTED",
+            status: this.registered ? "REGISTERED" : "DISCONNECTED",
 
             remoteNumber: "",
             muted: false,
@@ -167,10 +148,7 @@ export class SoftphoneService {
     };
 
     try {
-      const user = new SimpleUser(
-        credentials.websocketUrl,
-        options,
-      );
+      const user = new SimpleUser(credentials.websocketUrl, options);
 
       this.user = user;
 
@@ -214,23 +192,17 @@ export class SoftphoneService {
 
   async call(destination: string): Promise<void> {
     if (!this.user || !this.registered) {
-      throw new Error(
-        "Register the softphone first.",
-      );
+      throw new Error("Register the softphone first.");
     }
 
     if (this.hasCall) {
-      throw new Error(
-        "A call is already in progress.",
-      );
+      throw new Error("A call is already in progress.");
     }
 
     const uri = destination.trim();
 
     if (!uri.startsWith("sip:")) {
-      throw new Error(
-        "Destination must be a SIP URI.",
-      );
+      throw new Error("Destination must be a SIP URI.");
     }
 
     this.hasCall = true;

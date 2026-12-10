@@ -1,33 +1,68 @@
-import {Router,} from 'express';
-import {authMiddleware,} from '../../../middleware/auth.middleware';
-import {ContactController,} from '../controllers/contact.controller';
-import type {ContactIdentityController,} from '../controllers/contact-identity.controller';
+import { Router } from "express";
+import { authMiddleware } from "../../../middleware/auth.middleware";
+import { ContactController } from "../controllers/contact.controller";
+import type { ContactIdentityController } from "../controllers/contact-identity.controller";
 
-import { loadAuthorization, requirePermission } from '../../rbac/permission.middleware';
-import { redis } from '../../../../shared/redis';
-import { contactCrmRouter } from './contact-crm.routes';
+import {
+  loadAuthorization,
+  requirePermission,
+} from "../../rbac/permission.middleware";
+import { redis } from "../../../../shared/redis";
+import { contactCrmRouter } from "./contact-crm.routes";
+import { contactProductivityRouter } from "./contact-productivity.routes";
 
 export function createContactRouter(
-    contactController: ContactController,
-    identityController: ContactIdentityController,
+  contactController: ContactController,
+  identityController: ContactIdentityController,
 ): Router {
+  const router = Router();
+  router.get("/health", (_request, response) => {
+    response.status(200).json({
+      success: true,
+      service: "contacts",
+    });
+  });
 
-    const router = Router(); 
-    router.get('/health',
-        (_request,response,) => {
-            response.status(200).json({
-                success: true,
-                service: 'contacts',
-            });
-        },
-    );
- 
-    router.use(authMiddleware, loadAuthorization);
-    router.use(async (_req,res,next)=>{try {const a=res.locals.authorization;const n=Number(await redis.eval("local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n",1,`bevatel:contacts:${a.organizationId}:${a.userId}`));if(n>120){res.set('Retry-After','60').status(429).json({success:false,message:'Too many requests'});return;}next();}catch(e){next(e);}});
-    router.use(contactCrmRouter); 
-    router.get('/',requirePermission('contacts.view'),contactController.index);
-    router.post('/',requirePermission('contacts.create'),contactController.create);
-    router.post('/:id/identities',requirePermission('contacts.update'),identityController.create);
-    router.get('/:id',requirePermission('contacts.view'),contactController.show);
-    return router;
+  router.use(authMiddleware, loadAuthorization);
+  router.use(async (_req, res, next) => {
+    try {
+      const a = res.locals.authorization;
+      const n = Number(
+        await redis.eval(
+          "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n",
+          1,
+          `bevatel:contacts:${a.organizationId}:${a.userId}`,
+        ),
+      );
+      if (n > 120) {
+        res
+          .set("Retry-After", "60")
+          .status(429)
+          .json({ success: false, message: "Too many requests" });
+        return;
+      }
+      next();
+    } catch (e) {
+      next(e);
+    }
+  });
+  router.use(contactProductivityRouter);
+  router.use(contactCrmRouter);
+  router.get("/", requirePermission("contacts.view"), contactController.index);
+  router.post(
+    "/",
+    requirePermission("contacts.create"),
+    contactController.create,
+  );
+  router.post(
+    "/:id/identities",
+    requirePermission("contacts.update"),
+    identityController.create,
+  );
+  router.get(
+    "/:id",
+    requirePermission("contacts.view"),
+    contactController.show,
+  );
+  return router;
 }

@@ -1,7 +1,7 @@
-import prisma from '../../../shared/prisma';
-import { connectionConfig } from './grandstream-client.factory';
-import { GrandstreamWebSocket } from './grandstream.websocket';
-import type { GrandstreamCallEvent } from './grandstream.events.types';
+import prisma from "../../../shared/prisma";
+import { connectionConfig } from "./grandstream-client.factory";
+import { GrandstreamWebSocket } from "./grandstream.websocket";
+import type { GrandstreamCallEvent } from "./grandstream.events.types";
 
 export interface PbxEventContext {
   pbxServerId: string;
@@ -9,7 +9,10 @@ export interface PbxEventContext {
 }
 
 type Entry = { fingerprint: string; socket: GrandstreamWebSocket };
-type EventHandler = (context: PbxEventContext, event: GrandstreamCallEvent) => Promise<void>;
+type EventHandler = (
+  context: PbxEventContext,
+  event: GrandstreamCallEvent,
+) => Promise<void>;
 
 export class GrandstreamConnectionManager {
   private readonly connections = new Map<string, Entry>();
@@ -18,9 +21,13 @@ export class GrandstreamConnectionManager {
   private generation = 0;
   private inFlight: Promise<void> | undefined;
 
-  constructor(private readonly onEvent: EventHandler, private readonly refreshMs = 30_000, private readonly onSubscribed?: (context: PbxEventContext) => void) {
+  constructor(
+    private readonly onEvent: EventHandler,
+    private readonly refreshMs = 30_000,
+    private readonly onSubscribed?: (context: PbxEventContext) => void,
+  ) {
     if (!Number.isSafeInteger(refreshMs) || refreshMs < 5000) {
-      throw new Error('Invalid PBX refresh interval');
+      throw new Error("Invalid PBX refresh interval");
     }
   }
 
@@ -44,7 +51,9 @@ export class GrandstreamConnectionManager {
   private async tick(generation: number): Promise<void> {
     if (!this.running || generation !== this.generation) return;
     const task = this.reconcile(generation).catch(() => {
-      console.error('[PBX Manager] Database reconciliation failed; existing connections retained');
+      console.error(
+        "[PBX Manager] Database reconciliation failed; existing connections retained",
+      );
     });
     this.inFlight = task;
     await task;
@@ -57,15 +66,23 @@ export class GrandstreamConnectionManager {
   private async reconcile(generation: number): Promise<void> {
     const servers = await prisma.pbxServer.findMany({
       where: { enabled: true },
-      select: { id: true, code: true, host: true, port: true, username: true, passwordEncrypted: true, updatedAt: true },
+      select: {
+        id: true,
+        code: true,
+        host: true,
+        port: true,
+        username: true,
+        passwordEncrypted: true,
+        updatedAt: true,
+      },
     });
     if (!this.running || generation !== this.generation) return;
-    const enabled = new Set(servers.map(server => server.id));
+    const enabled = new Set(servers.map((server) => server.id));
     for (const [id, entry] of this.connections) {
       if (!enabled.has(id)) {
         entry.socket.stop();
         this.connections.delete(id);
-        console.info('[PBX Manager] Removed', id);
+        console.info("[PBX Manager] Removed", id);
       }
     }
     for (const server of servers) {
@@ -74,18 +91,27 @@ export class GrandstreamConnectionManager {
       if (previous?.fingerprint === fingerprint) continue;
       previous?.socket.stop();
       this.connections.delete(server.id);
-      try { 
+      try {
         const config = connectionConfig(server);
-        const context: PbxEventContext = { pbxServerId: server.id, serverCode: server.code };
+        const context: PbxEventContext = {
+          pbxServerId: server.id,
+          serverCode: server.code,
+        };
         const socket = new GrandstreamWebSocket(
-          async event => {
-            if (this.running && this.connections.get(server.id)?.socket === socket) {
+          async (event) => {
+            if (
+              this.running &&
+              this.connections.get(server.id)?.socket === socket
+            ) {
               await this.onEvent(context, event);
             }
           },
           async () => {
-            if (this.running && this.connections.get(server.id)?.socket === socket) {
-              console.info('[PBX Manager] Subscribed', context);
+            if (
+              this.running &&
+              this.connections.get(server.id)?.socket === socket
+            ) {
+              console.info("[PBX Manager] Subscribed", context);
               this.onSubscribed?.(context);
             }
           },
@@ -96,7 +122,7 @@ export class GrandstreamConnectionManager {
       } catch {
         this.connections.get(server.id)?.socket.stop();
         this.connections.delete(server.id);
-        console.error('[PBX Manager] Server configuration rejected', server.id);
+        console.error("[PBX Manager] Server configuration rejected", server.id);
       }
     }
   }

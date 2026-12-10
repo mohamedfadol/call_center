@@ -2,11 +2,9 @@ import type { Request, Response } from "express";
 import { ChannelCatalogService } from "../services/channel-catalog.service";
 
 export class ChannelCatalogController {
-  constructor(
-    private readonly service: ChannelCatalogService
-  ) {}
+  constructor(private readonly service: ChannelCatalogService) {}
 
-  getCatalog = async (_req: Request,res: Response): Promise<void> => {
+  getCatalog = async (_req: Request, res: Response): Promise<void> => {
     try {
       const channels = await this.service.getCatalog();
 
@@ -28,7 +26,7 @@ export class ChannelCatalogController {
     }
   };
 
-  getProvider = async (req: Request,res: Response): Promise<void> => {
+  getProvider = async (req: Request, res: Response): Promise<void> => {
     try {
       const key = String(req.params.key || "").trim();
 

@@ -1,17 +1,16 @@
-
-import { randomUUID } from 'node:crypto';
-import { presenceRedis } from '../agent-presence.runtime';
-import { AgentPresenceRepository } from '../repositories/agent-presence.repository';
+import { randomUUID } from "node:crypto";
+import { presenceRedis } from "../agent-presence.runtime";
+import { AgentPresenceRepository } from "../repositories/agent-presence.repository";
 import {
   isAvailability,
   type AgentIdentity,
   type Availability,
   type AgentPresenceSnapshot,
-} from '../agent-presence.types';
+} from "../agent-presence.types";
 
 const LEASE_SECONDS = 90;
 export class AgentPresenceService {
-  constructor(private readonly repository = new AgentPresenceRepository(),) {}
+  constructor(private readonly repository = new AgentPresenceRepository()) {}
 
   private prefix(identity: AgentIdentity): string {
     return `bevatel:presence:v1:${identity.organizationId}:${identity.userId}`;
@@ -29,12 +28,12 @@ export class AgentPresenceService {
     await presenceRedis.set(
       this.leaseKey(identity, socketId),
       randomUUID(),
-      'EX',
+      "EX",
       LEASE_SECONDS,
     );
   }
 
-  async heartbeat(identity: AgentIdentity, socketId: string): Promise<void> { 
+  async heartbeat(identity: AgentIdentity, socketId: string): Promise<void> {
     await presenceRedis.expire(
       this.leaseKey(identity, socketId),
       LEASE_SECONDS,
@@ -46,25 +45,27 @@ export class AgentPresenceService {
   }
 
   private async isConnected(identity: AgentIdentity): Promise<boolean> {
-    let cursor = '0';
+    let cursor = "0";
     const pattern = `${this.prefix(identity)}:*`;
     do {
       const [nextCursor, keys] = await presenceRedis.scan(
         cursor,
-        'MATCH',
+        "MATCH",
         pattern,
-        'COUNT',
+        "COUNT",
         100,
       );
 
       cursor = nextCursor;
       if (keys.length > 0) {
-        const results = await presenceRedis.pipeline(keys.map((key) => ['exists', key])).exec();
+        const results = await presenceRedis
+          .pipeline(keys.map((key) => ["exists", key]))
+          .exec();
         if (results?.some(([error, value]) => !error && value === 1)) {
           return true;
         }
       }
-    } while (cursor !== '0');
+    } while (cursor !== "0");
 
     return false;
   }
@@ -75,29 +76,31 @@ export class AgentPresenceService {
     reason?: string,
   ): Promise<AgentPresenceSnapshot> {
     if (!isAvailability(value)) {
-      throw new Error('INVALID_AVAILABILITY');
+      throw new Error("INVALID_AVAILABILITY");
     }
 
     if (reason && reason.length > 500) {
-      throw new Error('INVALID_REASON');
+      throw new Error("INVALID_REASON");
     }
 
     await this.repository.setPreference(identity, value, reason);
     return this.getSnapshot(identity);
   }
 
-  async getSnapshot(
-    identity: AgentIdentity,
-  ): Promise<AgentPresenceSnapshot> {
+  async getSnapshot(identity: AgentIdentity): Promise<AgentPresenceSnapshot> {
     const [preference, connected, onCallValue] = await Promise.all([
       this.repository.getPreference(identity),
       this.isConnected(identity),
       presenceRedis.exists(this.callKey(identity)),
     ]);
 
-    const availability: Availability = preference?.availability ?? 'AVAILABLE';
+    const availability: Availability = preference?.availability ?? "AVAILABLE";
     const onCall = onCallValue === 1;
-    const effectiveStatus = !connected ? 'OFFLINE' : onCall ? 'ON_CALL' : availability;
+    const effectiveStatus = !connected
+      ? "OFFLINE"
+      : onCall
+        ? "ON_CALL"
+        : availability;
     return {
       ...identity,
       availability,
@@ -108,11 +111,9 @@ export class AgentPresenceService {
     };
   }
 
-  async isEligibleForAssignment(
-    identity: AgentIdentity,
-  ): Promise<boolean> {
+  async isEligibleForAssignment(identity: AgentIdentity): Promise<boolean> {
     const snapshot = await this.getSnapshot(identity);
 
-    return snapshot.effectiveStatus === 'AVAILABLE';
+    return snapshot.effectiveStatus === "AVAILABLE";
   }
 }

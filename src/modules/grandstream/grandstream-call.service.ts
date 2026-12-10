@@ -1,8 +1,7 @@
-
-import prisma from '../../../shared/prisma';
-import { GrandstreamClient } from './grandstream.client';
-import { classifyCallDirection } from './grandstream-call-direction';
-import { getGrandstreamInternalExtensions } from './grandstream-extension-config';
+import prisma from "../../../shared/prisma";
+import { GrandstreamClient } from "./grandstream.client";
+import { classifyCallDirection } from "./grandstream-call-direction";
+import { getGrandstreamInternalExtensions } from "./grandstream-extension-config";
 type DatabaseClient = typeof prisma;
 
 export interface InitiateCallInput {
@@ -29,28 +28,26 @@ export class GrandstreamCallService {
         caller: input.caller,
         callee: input.callee,
         initiatedById: input.initiatedById ?? null,
-        origin: 'API',
+        origin: "API",
         direction,
-        status: 'REQUESTED',
+        status: "REQUESTED",
       },
     });
 
     try {
-      await this.client.dialExtension(
-        input.caller,
-        input.callee,
-      );
+      await this.client.dialExtension(input.caller, input.callee);
     } catch (error) {
-      const reason = error instanceof Error ? error.message : 'Unknown Grandstream error';
+      const reason =
+        error instanceof Error ? error.message : "Unknown Grandstream error";
       await this.prisma.pbxCall.updateMany({
         where: {
           id: call.id,
           status: {
-            in: ['REQUESTED', 'INITIATED'],
+            in: ["REQUESTED", "INITIATED"],
           },
         },
         data: {
-          status: 'FAILED',
+          status: "FAILED",
           failureReason: reason,
         },
       });
@@ -59,10 +56,10 @@ export class GrandstreamCallService {
     await this.prisma.pbxCall.updateMany({
       where: {
         id: call.id,
-        status: 'REQUESTED',
+        status: "REQUESTED",
       },
       data: {
-        status: 'INITIATED',
+        status: "INITIATED",
         initiatedAt: new Date(),
       },
     });
@@ -77,7 +74,7 @@ export class GrandstreamCallService {
     return this.prisma.pbxCall.findMany({
       take: Math.min(Math.max(limit, 1), 100),
       orderBy: {
-        createdAt: 'desc',
+        createdAt: "desc",
       },
     });
   }

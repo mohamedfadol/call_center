@@ -1,4 +1,4 @@
-import prisma from '../../../shared/prisma';
+import prisma from "../../../shared/prisma";
 
 export interface IncomingCallEnrichmentInput {
   organizationId: string;
@@ -7,8 +7,8 @@ export interface IncomingCallEnrichmentInput {
 }
 
 function normalizePhone(value: string): string {
-  const cleaned = value.replace(/[^\d+]/g, '');
-  if (cleaned.startsWith('00')) {
+  const cleaned = value.replace(/[^\d+]/g, "");
+  if (cleaned.startsWith("00")) {
     return `+${cleaned.slice(2)}`;
   }
   return cleaned;
@@ -16,19 +16,19 @@ function normalizePhone(value: string): string {
 
 function phoneVariants(value: string): string[] {
   const normalized = normalizePhone(value);
-  const digits = normalized.replace(/\D/g, '');
-  const variants = new Set<string>([value.trim(),normalized,digits]);
-  if (digits.startsWith('966') && digits.length === 12) {
+  const digits = normalized.replace(/\D/g, "");
+  const variants = new Set<string>([value.trim(), normalized, digits]);
+  if (digits.startsWith("966") && digits.length === 12) {
     variants.add(`+${digits}`);
     variants.add(`0${digits.slice(3)}`);
   }
 
-  if (digits.startsWith('05') && digits.length === 10) {
+  if (digits.startsWith("05") && digits.length === 10) {
     variants.add(`+966${digits.slice(1)}`);
     variants.add(`966${digits.slice(1)}`);
   }
 
-  if (digits.startsWith('5') && digits.length === 9) {
+  if (digits.startsWith("5") && digits.length === 9) {
     variants.add(`05${digits}`);
     variants.add(`+966${digits}`);
   }
@@ -54,11 +54,8 @@ export async function enrichIncomingCall(input: IncomingCallEnrichmentInput) {
     prisma.contactIdentity.findFirst({
       where: {
         organizationId: input.organizationId,
-        channel: 'PHONE',
-        OR: [
-          { phone: { in: numbers } },
-          { externalId: { in: numbers } },
-        ],
+        channel: "PHONE",
+        OR: [{ phone: { in: numbers } }, { externalId: { in: numbers } }],
       },
       select: {
         contact: {

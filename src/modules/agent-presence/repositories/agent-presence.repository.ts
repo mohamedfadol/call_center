@@ -1,8 +1,5 @@
-import prisma from '../../../../shared/prisma';
-import type {
-  AgentIdentity,
-  Availability,
-} from '../agent-presence.types';
+import prisma from "../../../../shared/prisma";
+import type { AgentIdentity, Availability } from "../agent-presence.types";
 
 export class AgentPresenceRepository {
   async getPreference(identity: AgentIdentity) {

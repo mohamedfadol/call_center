@@ -1,11 +1,13 @@
+import { Worker, type ConnectionOptions } from "bullmq";
+import type { PrismaClient } from "../../../generated/prisma/client";
+import { createGrandstreamConfigWorker } from "./grandstream-config.queue";
+import { OUTBOUND_QUEUE_NAME } from "./grandstream-routing.queue";
+import type { OutboundJobPayload } from "./grandstream-outbound.service";
 
-import { Worker, type ConnectionOptions } from 'bullmq';
-import type { PrismaClient } from '../../../generated/prisma/client';
-import { createGrandstreamConfigWorker } from './grandstream-config.queue';
-import { OUTBOUND_QUEUE_NAME } from './grandstream-routing.queue';
-import type { OutboundJobPayload } from './grandstream-outbound.service';
-
-export function createRoutingWorkers(db: PrismaClient,connection: ConnectionOptions) {
+export function createRoutingWorkers(
+  db: PrismaClient,
+  connection: ConnectionOptions,
+) {
   const inbound = createGrandstreamConfigWorker(db, connection);
   const outbound = new Worker<OutboundJobPayload>(
     OUTBOUND_QUEUE_NAME,
@@ -15,7 +17,7 @@ export function createRoutingWorkers(db: PrismaClient,connection: ConnectionOpti
         include: { route: true },
       });
 
-      if (!record || record.status !== 'PENDING') {
+      if (!record || record.status !== "PENDING") {
         return;
       }
 
@@ -23,8 +25,8 @@ export function createRoutingWorkers(db: PrismaClient,connection: ConnectionOpti
         await db.pbxOutboundConfigJob.update({
           where: { id: record.id },
           data: {
-            status: 'MANUAL_REQUIRED',
-            errorMessage: 'Superseded by newer route version',
+            status: "MANUAL_REQUIRED",
+            errorMessage: "Superseded by newer route version",
           },
         });
         return;
@@ -33,10 +35,10 @@ export function createRoutingWorkers(db: PrismaClient,connection: ConnectionOpti
       const claimed = await db.pbxOutboundConfigJob.updateMany({
         where: {
           id: record.id,
-          status: 'PENDING',
+          status: "PENDING",
         },
         data: {
-          status: 'PROCESSING',
+          status: "PROCESSING",
           attempts: { increment: 1 },
         },
       });
@@ -49,13 +51,14 @@ export function createRoutingWorkers(db: PrismaClient,connection: ConnectionOpti
         db.pbxOutboundConfigJob.update({
           where: { id: record.id },
           data: {
-            status: 'MANUAL_REQUIRED',
-            errorMessage: 'Configure outbound route in Grandstream GUI; verify actual PBX configuration',
+            status: "MANUAL_REQUIRED",
+            errorMessage:
+              "Configure outbound route in Grandstream GUI; verify actual PBX configuration",
           },
         }),
         db.pbxOutboundRoute.update({
           where: { id: record.routeId },
-          data: { syncStatus: 'MANUAL_REQUIRED' },
+          data: { syncStatus: "MANUAL_REQUIRED" },
         }),
       ]);
     },
@@ -65,7 +68,11 @@ export function createRoutingWorkers(db: PrismaClient,connection: ConnectionOpti
     },
   );
 
-  inbound.on('failed', (job, error) => {console.error('[PBX Inbound Worker] Failed', job?.id, error);});
-  outbound.on('failed', (job, error) => {console.error('[PBX Outbound Worker] Failed', job?.id, error);});
+  inbound.on("failed", (job, error) => {
+    console.error("[PBX Inbound Worker] Failed", job?.id, error);
+  });
+  outbound.on("failed", (job, error) => {
+    console.error("[PBX Outbound Worker] Failed", job?.id, error);
+  });
   return { inbound, outbound };
 }
