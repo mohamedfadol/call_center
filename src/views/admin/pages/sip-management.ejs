@@ -18,12 +18,13 @@
             <section class="sip-card">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     <div class="me-auto">
-                        <h4 class="mb-1">SIP connections</h4><small class="text-secondary">Organization configuration,
-                            not live registration status</small>
-                    </div><button id="sip-refresh" class="btn btn-outline-secondary">Refresh</button><button
-                        id="sip-add" class="btn btn-primary" disabled>+ New connection</button>
-                </div><input id="sip-search" class="form-control mb-3" aria-label="Search connections"
-                    placeholder="Search name, provider, domain or assigned agent">
+                        <h4 class="mb-1">SIP connections</h4>
+                        <small class="text-secondary">Organization configuration, not live registration status</small>
+                    </div>
+                    <button id="sip-refresh" class="btn btn-outline-secondary">Refresh</button>
+                    <button id="sip-add" class="btn btn-primary" disabled>+ New connection</button>
+                </div>
+                <input id="sip-search" class="form-control mb-3" aria-label="Search connections" placeholder="Search name, provider, domain or assigned agent">
                 <div class="table-responsive">
                     <table class="table align-middle">
                         <thead>
@@ -45,8 +46,10 @@
                             <option>10</option>
                             <option>20</option>
                             <option>50</option>
-                        </select><button id="sip-prev" class="btn btn-sm btn-outline-secondary">Previous</button><button
-                            id="sip-next" class="btn btn-sm btn-outline-secondary">Next</button></div>
+                        </select>
+                        <button id="sip-prev" class="btn btn-sm btn-outline-secondary">Previous</button>
+                        <button id="sip-next" class="btn btn-sm btn-outline-secondary">Next</button>
+                    </div>
                 </div>
             </section>
         </div>
@@ -56,7 +59,6 @@
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-
                     <div>
                         <h5 id="sip-title" class="modal-title"></h5>
                         <small class="text-secondary" id="sip-subtitle"></small>

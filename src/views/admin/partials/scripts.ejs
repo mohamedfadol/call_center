@@ -4,9 +4,7 @@
     <div id="toast-container" class="toast-container"></div>
 <% } %>
 
-<% if ((typeof socket !== 'undefined' && socket) || (typeof notifications !== 'undefined' && notifications)) { %>
-    <script src="/socket.io/socket.io.js"></script>
-<% } %>
+<script src="/socket.io/socket.io.js"></script>
 
 <% if (typeof quill !== 'undefined' && quill) { %>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
@@ -46,3 +44,5 @@
 <% if (typeof notifications !== 'undefined' && notifications) { %>
     <script defer src="/admin/assets/js/notifications.js?v=<%= version %>"></script>
 <% } %>
+
+<script src="/admin/assets/js/message-notification-sound.js?v=1"></script>
