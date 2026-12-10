@@ -1,3 +1,4 @@
+import { assignmentMonitorRouter } from "./assignment-monitor.routes";
 import { assignmentEngineSettingsRouter } from "./assignment-engine-settings.routes";
 import { assignmentEngineRouter } from "./contact-assignment-engine.routes";
 import { assignmentRulesRouter } from "./contact-assignment-rules.routes";
@@ -60,6 +61,7 @@ export function createContactRouter(
       next(e);
     }
   });
+  router.use(assignmentMonitorRouter);
   router.use(assignmentRulesRouter);
   router.use(assignmentEngineSettingsRouter);
   router.use(assignmentEngineRouter);
