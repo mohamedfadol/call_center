@@ -144,6 +144,7 @@ enum PbxConfigStatus {
 }
 
 model Organization {
+  contactAssignmentRules ContactAssignmentRule[]
   crmSettings CrmSettings?
   subscriptions OrganizationSubscription[]
   deviceTokens DeviceToken[]
@@ -1923,4 +1924,20 @@ model CrmSettings {
   updatedAt DateTime @updatedAt
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   @@map("crmsettings")
+}
+
+model ContactAssignmentRule {
+ id String @id @default(uuid()) @db.VarChar(36)
+ organizationId String @db.VarChar(36)
+ name String @db.VarChar(150)
+ priority Int
+ active Boolean @default(false)
+ archived Boolean @default(false)
+ configuration Json
+ revision Int @default(1)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+ @@index([organizationId, archived, active, priority])
+ @@map("contactassignmentrule")
 }

@@ -50,13 +50,11 @@ contactActionsRouter.use(
     next: import("express").NextFunction,
   ) => {
     if (err instanceof z.ZodError) {
-      res
-        .status(422)
-        .json({
-          success: false,
-          message: "Validation failed",
-          errors: err.flatten(),
-        });
+      res.status(422).json({
+        success: false,
+        message: "Validation failed",
+        errors: err.flatten(),
+      });
       return;
     }
     next(err);

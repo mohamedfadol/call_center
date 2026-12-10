@@ -1,4 +1,12 @@
 export const PERMISSIONS = [
+  "contacts.assignment.rules.view",
+  "contacts.assignment.rules.create",
+  "contacts.assignment.rules.update",
+  "contacts.assignment.rules.delete",
+  "contacts.assignment.rules.activate",
+  "contacts.assignment.rules.simulate",
+  "contacts.assignment.rules.history",
+
   "contacts.settings.view",
   "contacts.settings.manage",
   "dashboard.view",

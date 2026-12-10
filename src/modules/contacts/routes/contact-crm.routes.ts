@@ -32,6 +32,13 @@ contactCrmRouter.get(
       success: true,
       data: {
         update: hasPermission(a, "contacts.update"),
+        assignmentRulesView: hasPermission(a,"contacts.assignment.rules.view"),
+        assignmentRulesCreate: hasPermission(a,"contacts.assignment.rules.create"),
+        assignmentRulesUpdate: hasPermission(a,"contacts.assignment.rules.update"),
+        assignmentRulesDelete: hasPermission(a,"contacts.assignment.rules.delete"),
+        assignmentRulesActivate: hasPermission(a,"contacts.assignment.rules.activate"),
+        assignmentRulesSimulate: hasPermission(a,"contacts.assignment.rules.simulate"),
+        assignmentRulesHistory: hasPermission(a,"contacts.assignment.rules.history"),
         crmSettingsView: hasPermission(a,"contacts.settings.view"),
         crmSettingsManage: hasPermission(a,"contacts.settings.manage"),
         ownershipView: hasPermission(a,"contacts.ownership.view"),

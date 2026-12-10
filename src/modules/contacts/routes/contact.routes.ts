@@ -1,3 +1,4 @@
+import { assignmentRulesRouter } from "./contact-assignment-rules.routes";
 import { crmSettingsRouter } from "./crm-settings.routes";
 import { contactOwnershipRouter } from "./contact-ownership.routes";
 import { contactCustomFieldsRouter } from "./contact-custom-fields.routes";
@@ -57,6 +58,7 @@ export function createContactRouter(
       next(e);
     }
   });
+  router.use(assignmentRulesRouter);
   router.use(crmSettingsRouter);
   router.use(contactOwnershipRouter);
   router.use(contactCustomFieldsRouter);

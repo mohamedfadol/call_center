@@ -30,7 +30,7 @@ contactMergeRouter.post("/merge", ...guards, async (req, res, next) => {
         });
         const source = contacts.find((c) => c.id === sourceId),
           target = contacts.find((c) => c.id === targetId);
-        if (!source || !target) return "NOT_FOUND"; 
+        if (!source || !target) return "NOT_FOUND";
         if (
           await tx.campaignRecipient.count({
             where: { contactId: { in: [sourceId, targetId] } },
