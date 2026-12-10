@@ -1,3 +1,5 @@
+import { crmSettingsRouter } from "./crm-settings.routes";
+import { contactOwnershipRouter } from "./contact-ownership.routes";
 import { contactCustomFieldsRouter } from "./contact-custom-fields.routes";
 import { Router } from "express";
 import { authMiddleware } from "../../../middleware/auth.middleware";
@@ -55,6 +57,8 @@ export function createContactRouter(
       next(e);
     }
   });
+  router.use(crmSettingsRouter);
+  router.use(contactOwnershipRouter);
   router.use(contactCustomFieldsRouter);
   router.use(contactAutomationRouter);
   router.use(contactMergeRouter);

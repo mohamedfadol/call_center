@@ -1,4 +1,6 @@
 export const PERMISSIONS = [
+  "contacts.settings.view",
+  "contacts.settings.manage",
   "dashboard.view",
   "users.view",
   "users.create",
@@ -21,6 +23,11 @@ export const PERMISSIONS = [
   "messenger.send",
   "instagram.send",
   "contacts.view",
+  "contacts.ownership.view",
+  "contacts.ownership.assign",
+  "contacts.ownership.transfer",
+  "contacts.ownership.history",
+
   "contacts.create",
   "contacts.update",
   "contacts.customfields.view",

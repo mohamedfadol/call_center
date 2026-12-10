@@ -144,6 +144,7 @@ enum PbxConfigStatus {
 }
 
 model Organization {
+  crmSettings CrmSettings?
   subscriptions OrganizationSubscription[]
   deviceTokens DeviceToken[]
   id           String        @id @default(uuid()) @db.VarChar(36)
@@ -259,6 +260,7 @@ model Contact {
   campaignRecipients CampaignRecipient[]
   contactLabels      ContactLabel[]
 
+  ownership ContactOwnership?
   customFieldValues ContactCustomFieldValue[]
   followUps ContactFollowUp[]
   crmNotes ContactCrmNote[]
@@ -1899,4 +1901,26 @@ model ContactCustomFieldValue {
  @@id([contactId, fieldId])
  @@index([fieldId])
  @@map("contactcustomfieldvalue")
+}
+
+model ContactOwnership {
+ contactId String @id @db.VarChar(36)
+ organizationId String @db.VarChar(36)
+ ownerId String? @db.VarChar(36)
+ teamId String? @db.VarChar(36)
+ updatedAt DateTime @updatedAt
+ contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+ @@index([organizationId, ownerId])
+ @@index([organizationId, teamId])
+ @@map("contactownership")
+}
+
+model CrmSettings {
+  organizationId String @id @db.VarChar(36)
+  requireTeamForOwner Boolean
+  ownershipHistoryPageSize Int
+  revision Int @default(1)
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@map("crmsettings")
 }

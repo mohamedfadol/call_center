@@ -351,7 +351,7 @@
       const esc = escapeHtml;
       const fields = [["displayName","Name"],["email","Email"],["phone","Phone"],["company","Company"],["bio","Bio"]];
       root.innerHTML = `<div class="ct-profile-hero"><div class="ct-profile-avatar">${esc(c.name.slice(0,2).toUpperCase())}</div><div><h3>${esc(c.name)}</h3><div>${esc(c.phone || c.email || 'No contact details')}</div><small>${esc(c.status)} · ${esc(c.socialProfiles.join(', '))}</small></div></div>
-      <div class="d-flex flex-wrap gap-2 mb-3">${['overview','statistics','conversations','calls','labels','notes','engagement','activities',...(state.capabilities.reminders?['reminders']:[]),...(state.capabilities.customFieldsView?['custom fields']:[])].map(k=>`<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><div data-crm-panel></div>`;
+      <div class="d-flex flex-wrap gap-2 mb-3">${['overview','statistics','conversations','calls','labels','notes','engagement','activities',...(state.capabilities.reminders?['reminders']:[]),...(state.capabilities.customFieldsView?['custom fields']:[]),...(state.capabilities.ownershipView?['ownership']:[])].map(k=>`<button class="btn btn-outline-secondary btn-sm" data-crm-tab="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><div data-crm-panel></div>`;
       const actions = document.createElement('div');
       actions.className='d-flex gap-2 flex-wrap mb-3';
       root.querySelector('.ct-profile-hero').after(actions);
@@ -397,6 +397,25 @@
       let tabVersion = 0;
       async function tab(kind,page=1) {
         const t = ++tabVersion;
+        if(kind==='ownership') {
+          panel.textContent='Loading…';
+          try {
+            const {data}=await window.apiRequest(`${API_URL}/${id}/ownership`);
+            if(t!==tabVersion||version!==profileVersion)return;
+            panel.innerHTML='<div class="row g-3"><label class="col-md-6">Owner<select data-owner class="form-select"></select></label><label class="col-md-6">Team<select data-team class="form-select"></select></label></div>';
+            const owner=panel.querySelector('[data-owner]'),team=panel.querySelector('[data-team]');
+            owner.add(new Option('Unassigned',''));team.add(new Option('No team',''));
+            for(const u of data.users)owner.add(new Option(u.name,u.id));
+            for(const g of data.teams)team.add(new Option(g.name,g.id));
+            if(data.current?.ownerId&&!data.users.some(u=>u.id===data.current.ownerId))owner.add(new Option('Inactive owner',data.current.ownerId));
+            if(data.current?.teamId&&!data.teams.some(g=>g.id===data.current.teamId))team.add(new Option('Inactive team',data.current.teamId));
+            owner.value=data.current?.ownerId||'';team.value=data.current?.teamId||'';
+            const writable=state.capabilities.ownershipAssign&&(!data.current?.ownerId&&!data.current?.teamId||state.capabilities.ownershipTransfer);
+            owner.disabled=team.disabled=!writable;
+            if(writable){const b=document.createElement('button');b.className='btn btn-primary mt-3';b.textContent='Save assignment';panel.append(b);b.onclick=async()=>{b.disabled=true;try{await window.apiRequest(`${API_URL}/${id}/ownership`,{method:'PUT',body:JSON.stringify({ownerId:owner.value||null,teamId:team.value||null,expectedUpdatedAt:data.current?.updatedAt||null})});window.BevatelToast.success('Assignment saved');await tab('ownership');}catch(e){reportError(e);}finally{b.disabled=false;}};}
+          }catch(e){reportError(e);}
+          return;
+        }
         if(kind==='custom fields') {
           panel.textContent='Loading…';
           try {
@@ -488,6 +507,18 @@
     el.innerHTML=`<div class="modal-dialog"><form class="modal-content"><div class="modal-header"><h5 class="modal-title">${title}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">${content}<pre class="small mt-3" style="white-space:pre-wrap" data-result></pre></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-primary" type="submit">Apply</button></div></form></div>`;
     document.body.append(el);const m=bootstrap.Modal.getOrCreateInstance(el);el.addEventListener('hidden.bs.modal',()=>{m.dispose();el.remove();},{once:true});
     el.querySelector('form').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await submit(e.target,el.querySelector('[data-result]'),m); }catch(err){reportError(err);}finally{btn.disabled=false;}};m.show();return el;
+  }
+  async function manageCrmSettings(){
+    try {
+      const {data}=await window.apiRequest(`${API_URL}/crm-settings`);
+      const el=actionDialog('CRM settings','<p class="text-muted">Ownership policy for this organization</p><label class="form-label d-block">Require a team when assigning an owner<select name="requireTeam" class="form-select" required><option value="">Select policy</option><option value="true">Required</option><option value="false">Optional</option></select></label><label class="form-label d-block">Ownership history page size<input name="pageSize" type="number" min="1" max="100" required class="form-control"></label>',async(form,out,m)=>{
+        await window.apiRequest(`${API_URL}/crm-settings`,{method:'PUT',body:JSON.stringify({requireTeamForOwner:form.elements.requireTeam.value==='true',ownershipHistoryPageSize:Number(form.elements.pageSize.value),expectedRevision:data?.revision??null})});
+        window.BevatelToast.success('CRM settings saved');m.hide();
+      });
+      const form=el.querySelector('form');
+      if(data){form.elements.requireTeam.value=String(data.requireTeamForOwner);form.elements.pageSize.value=data.ownershipHistoryPageSize;}
+      if(!state.capabilities.crmSettingsManage){form.elements.requireTeam.disabled=true;form.elements.pageSize.disabled=true;form.querySelector('[type=submit]').remove();}
+    }catch(e){reportError(e);}
   }
   function manageCustomFields(){
     const el=actionDialog('Custom field settings','<div data-definitions class="mb-4"></div><h6>Create field</h6><div class="row g-3"><label class="col-md-6">Field key<input name="fieldKey" class="form-control" pattern="[a-z][a-z0-9_]{0,63}" required></label><label class="col-md-6">Label<input name="label" class="form-control" maxlength="100" required></label><label class="col-md-6">Type<select name="kind" class="form-select"><option>TEXT</option><option>NUMBER</option><option>BOOLEAN</option><option>DATE</option><option>SELECT</option><option>MULTISELECT</option></select></label><label class="col-md-6">Position<input name="position" type="number" min="0" max="10000" value="0" class="form-control" required></label><label class="col-12">Options (one per line, select types only)<textarea name="options" class="form-control"></textarea></label><label class="col-12"><input name="required" type="checkbox"> Required when saving custom fields</label></div>',async(form)=>{const f=form.elements;await window.apiRequest(`${API_URL}/custom-fields`,{method:'POST',body:JSON.stringify({fieldKey:f.fieldKey.value,label:f.label.value,kind:f.kind.value,position:Number(f.position.value),required:f.required.checked,options:f.options.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)})});form.reset();await refresh();});
@@ -658,6 +689,6 @@
     "Archive or restore selected contacts";
   initializeEvents();
   render();
-  window.apiRequest(`${API_URL}/capabilities`,{showErrors:false}).then(r=>{state.capabilities=r.data;if(r.data.customFieldsManage){const b=document.createElement("button");b.type="button";b.className="btn btn-outline-secondary";b.textContent="Custom fields";b.onclick=manageCustomFields;$("import-button").after(b);}$("add-segment-button").disabled=!r.data.update;loadSegments();$("new-contact-button").disabled=!r.data.create;$("import-button").disabled=!r.data.importCreate; if(r.data.importView){const b=document.createElement("button");b.className="btn btn-outline-secondary";b.textContent="Import history";b.onclick=importHistory;$("import-button").after(b);}render();}).catch(reportError);
+  window.apiRequest(`${API_URL}/capabilities`,{showErrors:false}).then(r=>{state.capabilities=r.data;if(r.data.crmSettingsView){const b=document.createElement("button");b.type="button";b.className="btn btn-outline-secondary";b.textContent="CRM settings";b.onclick=manageCrmSettings;$("import-button").after(b);}if(r.data.customFieldsManage){const b=document.createElement("button");b.type="button";b.className="btn btn-outline-secondary";b.textContent="Custom fields";b.onclick=manageCustomFields;$("import-button").after(b);}$("add-segment-button").disabled=!r.data.update;loadSegments();$("new-contact-button").disabled=!r.data.create;$("import-button").disabled=!r.data.importCreate; if(r.data.importView){const b=document.createElement("button");b.className="btn btn-outline-secondary";b.textContent="Import history";b.onclick=importHistory;$("import-button").after(b);}render();}).catch(reportError);
   loadContacts();
 })();

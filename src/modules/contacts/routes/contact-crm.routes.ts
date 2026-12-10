@@ -32,6 +32,11 @@ contactCrmRouter.get(
       success: true,
       data: {
         update: hasPermission(a, "contacts.update"),
+        crmSettingsView: hasPermission(a,"contacts.settings.view"),
+        crmSettingsManage: hasPermission(a,"contacts.settings.manage"),
+        ownershipView: hasPermission(a,"contacts.ownership.view"),
+        ownershipAssign: hasPermission(a,"contacts.ownership.assign"),
+        ownershipTransfer: hasPermission(a,"contacts.ownership.transfer"),
         customFieldsView: hasPermission(a,"contacts.customfields.view"),
         customFieldsManage: hasPermission(a,"contacts.customfields.manage"),
         customFieldsWrite: hasPermission(a,"contacts.customfields.write"),
