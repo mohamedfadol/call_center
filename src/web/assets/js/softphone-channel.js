@@ -52,6 +52,23 @@
       if (!held || stopped || !valid()) return;
       if (e.data?.type === "REQUEST_STATE") publish();
       if (e.data?.type === "SHOW_PHONE") window.BevatelShowPhone?.();
+      if (e.data?.type === "PREPARE_NUMBER") {
+        const { requestId, number } = e.data;
+        if (typeof requestId !== "string" || !/^\+?[0-9]{8,15}$/.test(number || "")) return;
+        try {
+          if (state.call) throw new Error("Softphone is busy with another call.");
+          if (state.status !== "REGISTERED") throw new Error("Register your softphone first.");
+          const input = document.getElementById("bv-phone-frame")?.contentDocument?.getElementById("sip-number");
+          if (!input || input.disabled) throw new Error("Softphone dialer is not ready. Try again.");
+          window.BevatelShowPhone?.();
+          input.value = number;
+          input.dispatchEvent(new input.ownerDocument.defaultView.Event("input", { bubbles: true }));
+          input.focus();
+          send({ type: "PREPARE_RESULT", requestId, ok: true });
+        } catch (error) {
+          send({ type: "PREPARE_RESULT", requestId, ok: false, error: error.message });
+        }
+      }
     });
     window.BevatelPhoneOwner = {
       authorized: () => held && !stopped && valid(),
@@ -162,7 +179,31 @@
     send({ type: "SHOW_PHONE" });
     send({ type: "REQUEST_STATE" });
   }
-  window.BevatelIndependentPhone = { open };
+  const pending = new Map();
+  channel?.addEventListener("message", (e) => {
+    const d = e.data;
+    if (!valid() || d?.type !== "PREPARE_RESULT") return;
+    const request = pending.get(d.requestId);
+    if (!request) return;
+    pending.delete(d.requestId);
+    clearTimeout(request.timer);
+    if (d.ok === true) request.resolve();
+    else request.reject(new Error(d.error || "Softphone could not prepare the number."));
+  });
+  function prepareNumber(number) {
+    return new Promise((resolve, reject) => {
+      if (!valid() || !channel) return reject(new Error("Softphone session is unavailable."));
+      if (!/^\+?[0-9]{8,15}$/.test(number)) return reject(new Error("Invalid phone number."));
+      const requestId = crypto.randomUUID();
+      const timer = setTimeout(() => {
+        pending.delete(requestId);
+        reject(new Error("No response from softphone. Open it and try again."));
+      }, 4000);
+      pending.set(requestId, { resolve, reject, timer });
+      send({ type: "PREPARE_NUMBER", requestId, number });
+    });
+  }
+  window.BevatelIndependentPhone = { open, prepareNumber };
   window.BevatelPersistentPhone.toggle = open;
   render();
   send({ type: "REQUEST_STATE" });
