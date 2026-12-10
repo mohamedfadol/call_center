@@ -11,9 +11,9 @@ const rule=z.discriminatedUnion('field',[
  z.object({field:z.enum(['displayName','company','phone','email']),value:z.string().trim().min(1).max(150)}),
  z.object({field:z.literal('channel'),value:z.enum(['WHATSAPP','FACEBOOK','INSTAGRAM'])})
 ]);
-const rules=z.object({mode:z.enum(['AND','OR']),conditions:z.array(rule).min(1).max(10)});
+export const rules=z.object({mode:z.enum(['AND','OR']),conditions:z.array(rule).min(1).max(10)});
 const input=z.object({name:z.string().trim().min(1).max(100),rules});
-function predicate(r:z.infer<typeof rules>,organizationId:string):Prisma.ContactWhereInput {
+export function predicate(r:z.infer<typeof rules>,organizationId:string):Prisma.ContactWhereInput {
  const conditions:Prisma.ContactWhereInput[]=r.conditions.map(c=>{
  if(c.field==='status')return {status:c.value};
  if(c.field==='channel')return {identities:{some:{organizationId,channel:c.value}}};

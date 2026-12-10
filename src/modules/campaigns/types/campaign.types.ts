@@ -1,4 +1,4 @@
-export type CampaignAudienceType = 'ALL_CONTACTS' | 'LABEL';
+export type CampaignAudienceType = 'ALL_CONTACTS' | 'LABEL' | 'SEGMENT';
 
 export type CreateCampaignInput = {
   organizationId: string;
@@ -6,6 +6,7 @@ export type CreateCampaignInput = {
   channelAccountId: string;
   title: string;
   audienceType: CampaignAudienceType;
+  audienceSegmentRules?: import("../../../../generated/prisma/client").Prisma.InputJsonValue;
   audienceLabelId?: string | null;
   templateName: string;
   templateLanguageCode: string;

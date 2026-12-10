@@ -259,6 +259,9 @@ model Contact {
   contactLabels      ContactLabel[]
 
   crmNotes ContactCrmNote[]
+  crmActivities ContactCrmActivity[]
+  marketingConsent ContactMarketingConsent @default(UNKNOWN)
+  marketingConsentAt DateTime?
 
   @@index([organizationId])
   @@index([organizationId, phone])
@@ -1819,4 +1822,21 @@ model ContactCrmNote {
   contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
   @@index([contactId, createdAt])
   @@map("contactcrmnote")
+}
+
+ enum ContactMarketingConsent {
+  UNKNOWN
+  OPTED_IN
+  OPTED_OUT
+}
+model ContactCrmActivity {
+ id String @id @default(uuid()) @db.VarChar(36)
+ contactId String @db.VarChar(36)
+ actorId String @db.VarChar(36)
+ kind String @db.VarChar(50)
+ detail String @db.Text
+ createdAt DateTime @default(now())
+ contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+ @@index([contactId, createdAt])
+ @@map("contactcrmactivity")
 }

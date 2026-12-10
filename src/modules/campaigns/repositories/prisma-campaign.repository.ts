@@ -1,10 +1,7 @@
-import { Prisma } from "../../../../generated/prisma/client";
-import prisma from "../../../../shared/prisma";
-import type { CampaignRepository } from "./campaign.repository";
-import type {
-  CampaignListQuery,
-  CreateCampaignInput,
-} from "../types/campaign.types";
+import { Prisma } from '../../../../generated/prisma/client';
+import prisma from '../../../../shared/prisma';
+import type { CampaignRepository } from './campaign.repository';
+import type { CampaignListQuery, CreateCampaignInput } from '../types/campaign.types';
 
 export class PrismaCampaignRepository implements CampaignRepository {
   async findMany(query: CampaignListQuery) {
@@ -20,16 +17,11 @@ export class PrismaCampaignRepository implements CampaignRepository {
         where,
         include: {
           channelAccount: {
-            select: {
-              id: true,
-              name: true,
-              channel: true,
-              phoneNumberId: true,
-            },
+            select: { id: true, name: true, channel: true, phoneNumberId: true },
           },
           audienceLabel: { select: { id: true, name: true, color: true } },
         },
-        orderBy: { createdAt: "desc" },
+        orderBy: { createdAt: 'desc' },
         skip: (query.page - 1) * query.perPage,
         take: query.perPage,
       }),
@@ -52,7 +44,7 @@ export class PrismaCampaignRepository implements CampaignRepository {
               select: { id: true, displayName: true, phone: true, email: true },
             },
           },
-          orderBy: { createdAt: "desc" },
+          orderBy: { createdAt: 'desc' },
           take: 100,
         },
       },
@@ -66,19 +58,15 @@ export class PrismaCampaignRepository implements CampaignRepository {
         createdByUserId: input.createdByUserId,
         channelAccountId: input.channelAccountId,
         title: input.title,
-        channel: "WHATSAPP",
+        channel: 'WHATSAPP',
         audienceType: input.audienceType,
         audienceLabelId: input.audienceLabelId ?? null,
+        audienceSegmentRules: input.audienceSegmentRules,
         templateName: input.templateName,
         templateLanguageCode: input.templateLanguageCode,
-        templateComponents: input.templateComponents
-          ? (input.templateComponents as Prisma.InputJsonValue)
-          : undefined,
+        templateComponents: input.templateComponents ? (input.templateComponents as Prisma.InputJsonValue) : undefined,
         scheduledAt: input.scheduledAt ?? null,
-        status:
-          input.scheduledAt && input.scheduledAt.getTime() > Date.now()
-            ? "SCHEDULED"
-            : "DRAFT",
+        status: input.scheduledAt && input.scheduledAt.getTime() > Date.now() ? 'SCHEDULED' : 'DRAFT',
       },
     });
   }
@@ -90,26 +78,21 @@ export class PrismaCampaignRepository implements CampaignRepository {
     });
 
     if (!campaign) return null;
-    if (["COMPLETED", "CANCELLED"].includes(campaign.status)) {
+    if (['COMPLETED', 'CANCELLED'].includes(campaign.status)) {
       return prisma.campaign.findUnique({ where: { id: campaign.id } });
     }
 
     return prisma.campaign.update({
       where: { id: campaign.id },
-      data: { status: "CANCELLED" },
+      data: { status: 'CANCELLED' },
     });
   }
 
   async getActiveWhatsAppAccounts(organizationId: string) {
     return prisma.channelAccount.findMany({
-      where: { organizationId, channel: "WHATSAPP", status: "ACTIVE" },
-      select: {
-        id: true,
-        name: true,
-        phoneNumberId: true,
-        externalAccountId: true,
-      },
-      orderBy: { name: "asc" },
+      where: { organizationId, channel: 'WHATSAPP', status: 'ACTIVE' },
+      select: { id: true, name: true, phoneNumberId: true, externalAccountId: true },
+      orderBy: { name: 'asc' },
     });
   }
 
@@ -117,7 +100,7 @@ export class PrismaCampaignRepository implements CampaignRepository {
     return prisma.label.findMany({
       where: { organizationId },
       select: { id: true, name: true, color: true },
-      orderBy: { name: "asc" },
+      orderBy: { name: 'asc' },
     });
   }
 }

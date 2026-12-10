@@ -9,6 +9,8 @@ import { contactCrmRouter } from './contact-crm.routes';
 import { contactSegmentsRouter } from './contact-segments.routes';
 import { contactProductivityRouter } from './contact-productivity.routes';
 
+import { contactEngagementRouter } from "./contact-engagement.routes";
+
 export function createContactRouter(
     contactController: ContactController,
     identityController: ContactIdentityController,
@@ -26,6 +28,7 @@ export function createContactRouter(
  
     router.use(authMiddleware, loadAuthorization);
     router.use(async (_req,res,next)=>{try {const a=res.locals.authorization;const n=Number(await redis.eval("local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n",1,`bevatel:contacts:${a.organizationId}:${a.userId}`));if(n>120){res.set('Retry-After','60').status(429).json({success:false,message:'Too many requests'});return;}next();}catch(e){next(e);}});
+    router.use(contactEngagementRouter);
     router.use(contactSegmentsRouter);
     router.use(contactProductivityRouter);
     router.use(contactCrmRouter); 

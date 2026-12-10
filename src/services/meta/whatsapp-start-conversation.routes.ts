@@ -368,6 +368,7 @@ router.post(
         });
       }
 
+      if (contact?.status === "BLOCKED") return response.status(403).json({success:false,message:"Contact is blocked"});
       const selected = input.conversationId ? await prisma.conversation.findFirst({
         where: { id: input.conversationId, organizationId, channel: 'WHATSAPP', channelAccountId: channelAccount.id },
       }) : null;

@@ -152,7 +152,7 @@
           return `<tr>
           <td><div class="campaign-name-cell"><span class="campaign-row-icon"><i class="bi bi-megaphone"></i></span><div><strong>${escapeHtml(campaign.title)}</strong><small>${escapeHtml(campaign.templateName || "WhatsApp template")}</small></div></div></td>
           <td><span class="campaign-channel"><i class="bi bi-whatsapp"></i>${escapeHtml(campaign.channelAccount?.name || "WhatsApp")}</span></td>
-          <td>${campaign.audienceType === "LABEL" ? escapeHtml(campaign.audienceLabel?.name || "Label") : "All contacts"}</td>
+          <td>${campaign.audienceType === "LABEL" ? escapeHtml(campaign.audienceLabel?.name || "Label") : campaign.audienceType === "SEGMENT" ? "Segment" : "All contacts"}</td>
           <td><span class="campaign-status ${statusClass}">${escapeHtml(campaignStatus || "UNKNOWN")}</span></td>
           <td>${escapeHtml(formatDate(campaign.scheduledAt))}</td>
           <td><span class="campaign-metric">${number(campaign.totalRecipients)}</span></td>
@@ -177,7 +177,7 @@
   async function loadOptions() {
     const result = await api("/api/campaigns/options");
     const channels = result?.data?.channels || [];
-    const labels = result?.data?.labels || [];
+    const labels = $("#audience-type").value === "SEGMENT" ? result?.data?.segments || [] : result?.data?.labels || [];
     const selectedChannel = $("#channel-account-id").value;
     const selectedLabel = $("#audience-label-id").value;
     $("#channel-account-id").innerHTML =
@@ -234,8 +234,9 @@
   $("#audience-type").addEventListener("change", (event) => {
     $("#label-field").classList.toggle(
       "hidden",
-      event.target.value !== "LABEL",
+      event.target.value === "ALL_CONTACTS",
     );
+    loadOptions().catch(showFormError);
   });
   $("#refresh-labels").addEventListener("click", () =>
     loadOptions().catch(showFormError),
@@ -304,7 +305,7 @@
       }
     }
     if (
-      $("#audience-type").value === "LABEL" &&
+      $("#audience-type").value !== "ALL_CONTACTS" &&
       !$("#audience-label-id").value
     ) {
       showFormError("Please select a contact label.");
@@ -319,6 +320,7 @@
         $("#audience-type").value === "LABEL"
           ? $("#audience-label-id").value
           : null,
+      audienceSegmentId: $("#audience-type").value === "SEGMENT" ? $("#audience-label-id").value : null,
       templateName: $("#template-name").value.trim(),
       templateLanguageCode: $("#template-language").value.trim(),
       templateComponents: components,
